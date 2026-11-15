@@ -13,7 +13,7 @@ Atualizado em 2026-11-15.
 
 ## Frente ativa: apresentação para o GT Repositórios (2026-11-26)
 
-A apresentação está implementada e publicada em <https://web.dalc.in/202622gtRepositorios/> (`VERSAO` `2026-11-15a`). Documentos e código em [`docs/divulgacao/202622gtRepositorios/`](./divulgacao/202622gtRepositorios/index.md).
+A apresentação está implementada e publicada em <https://web.dalc.in/202622gtRepositorios/> (`VERSAO` `2026-11-15b`). Documentos e código em [`docs/divulgacao/202622gtRepositorios/`](./divulgacao/202622gtRepositorios/index.md).
 
 **Falta:** revisão do autor (falas, frase final, números do auge) e ensaio com cronômetro.
 
@@ -48,7 +48,7 @@ Total: 58 passos em 20 minutos. A parada 1 tem duas interações: a trilha alarg
 ### Como publicar uma mudança
 
 1. Editar em `docs/divulgacao/202622gtRepositorios/site/`. O conteúdo de tela está todo em `dados.js`. Nunca editar no web root.
-2. Trocar `VERSAO` (`2026-11-15a`) em `sw.js`, `index.html`, `app.js`, `trilha.js` e `paradas.js`.
+2. Trocar `VERSAO` (`2026-11-15b`) em `sw.js`, `index.html`, `app.js`, `trilha.js` e `paradas.js`.
 3. Rodar `node docs/divulgacao/202622gtRepositorios/verificar-dados.js`.
 4. Copiar o conteúdo de `site/` para `S:/appsdata/web.dalc.in/202622gtRepositorios/`.
 

@@ -380,8 +380,26 @@ export const telas = [
     interacao: {
       rotuloExemplos: "Exemplos dos testes do código",
       etapas: [
-        { nome: "Nascentes", oque: "`ipt_sources.csv`: 785 Fontes IPT. 2 de táxons, 783 de ocorrências. 10 hosts IPT" },
-        { nome: "Download", oque: "Baixa o DwC-A. Lê `eml.xml` e `meta.xml`" },
+        {
+          nome: "Nascentes",
+          oque: "`ipt_sources.csv`: 785 Fontes IPT. 2 de táxons, 783 de ocorrências. 10 hosts IPT",
+          exemplos: [
+            {
+              rotulo: "Linha de `ipt_sources.csv` (o inventário, não um teste)",
+              antes: "`taxa`, `Flora e Funga do Brasil`, `jbrj`, …",
+              depois: "1 Fonte IPT de táxons",
+            },
+          ],
+        },
+        {
+          nome: "Download",
+          oque: "Baixa o DwC-A. Lê `eml.xml` e `meta.xml`",
+          exemplos: [
+            { antes: "`503 Service Unavailable`", depois: "nova tentativa" },
+            { antes: "`404 Not Found`", depois: "sem nova tentativa" },
+            { antes: "`pubDate` = `2026-04-30`", depois: "data de publicação da fonte" },
+          ],
+        },
         {
           nome: "Pular",
           oque: "Se o `packageId` é igual ao da última Execução com sucesso, a fonte é pulada",

@@ -1,6 +1,6 @@
 // As 6 paradas. Cada cena é função pura de (tela, passo, extra): a URL é o estado, todo controle é um link.
-import { telas, auge, prompt, colecoes, perguntas, ui } from "./dados.js?v=2026-11-15a";
-import { el, svg, rico, rota, icone, miniTrilha } from "./trilha.js?v=2026-11-15a";
+import { telas, auge, prompt, colecoes, perguntas, ui } from "./dados.js?v=2026-11-15b";
+import { el, svg, rico, rota, icone, miniTrilha } from "./trilha.js?v=2026-11-15b";
 
 const noPasso = (x, p) => p >= (x.de ?? 0) && p <= (x.ate ?? Infinity);
 const fmt = (n) => n.toLocaleString("pt-BR");

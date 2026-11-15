@@ -430,8 +430,8 @@ No estado "depois", 5 placas pequenas com as decisões registradas:
 
 | Passo | Etapa | O que acontece | Exemplo antes → depois |
 |---|---|---|---|
-| 1 | Nascentes | `ipt_sources.csv`: 785 Fontes IPT. 2 de táxons, 783 de ocorrências. 10 hosts IPT | — |
-| 2 | Download | Baixa o DwC-A. Lê `eml.xml` e `meta.xml` | — |
+| 1 | Nascentes | `ipt_sources.csv`: 785 Fontes IPT. 2 de táxons, 783 de ocorrências. 10 hosts IPT | Linha do inventário (não é teste): `taxa`, `Flora e Funga do Brasil`, `jbrj`, … → 1 Fonte IPT de táxons |
+| 2 | Download | Baixa o DwC-A. Lê `eml.xml` e `meta.xml` | `503 Service Unavailable` → nova tentativa · `404 Not Found` → sem nova tentativa · `pubDate` = `2026-04-30` → data de publicação da fonte |
 | 3 | Pular | Se o `packageId` é igual ao da última Execução com sucesso, a fonte é pulada | status `skipped` |
 | 4 | Seleção | Só táxons-folha: espécie, subespécie, variedade, forma | `GENERO`, `FAMILIA` → rejeitado |
 | 5 | Tipos e esquema fixo | Datas, números, nulos. Campos fora do Darwin Core são descartados e contados | `"2026-04-30"` → data · `"-23.5"` → número · `""`, `\N`, `NULL` → omitido |
