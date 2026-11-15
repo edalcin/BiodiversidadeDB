@@ -441,7 +441,7 @@ No estado "depois", 5 placas pequenas com as decisões registradas:
 
 Detalhes do passo 6, em um segundo clique:
 
-- `flatScientificName`: "Paubrasilia echinata (Lam.) Gagnon, H.C.Lima & G.P.Lewis" → `paubrasiliaechinatalamgagnonhclimagplewis`.
+- `canonicalName` (`genus` + `specificEpithet`, sem o autor): "Paubrasilia echinata (Lam.) Gagnon" → `Paubrasilia echinata`.
 - Distribuição: 3 linhas da extensão (`BR-AL`, `BR-BA`, `BR-AL` repetida) → 1 linha com `occurrence = [BR-AL, BR-BA]`, `origin = NATIVA`, `Endemism = Endemica`.
 - Rótulo obrigatório: "Exemplos dos testes do código".
 

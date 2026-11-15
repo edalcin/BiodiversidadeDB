@@ -6,7 +6,7 @@ okf_version: "0.2"
 
 Roteiro, plano e código de uma apresentação interativa sobre o Biodiversidade.Online: "A trilha da base integrada". Remoto, 20 minutos. Publicada em `https://web.dalc.in/202622gtRepositorios/`.
 
-Estado em 2026-11-15: implementada e publicada (`VERSAO` `2026-11-15b`). O código está em `site/`. Para publicar de novo: trocar `VERSAO`, rodar `node verificar-dados.js`, copiar `site/` para o web root (plano, seção 10).
+Estado em 2026-11-15: implementada e publicada (`VERSAO` `2026-11-15c`). O código está em `site/`. Para publicar de novo: trocar `VERSAO`, rodar `node verificar-dados.js`, copiar `site/` para o web root (plano, seção 10).
 
 - [Plano de implementação](./plano-implementacao.md) - Arquitetura, arquivos, especificação das telas, fases, verificação e publicação. Ponto de entrada da sessão de implementação.
 - [Roteiro](./roteiro.md) - Tese, decisões do autor, arco narrativo, tela-hub, 6 paradas, fecho, falas e evidências.

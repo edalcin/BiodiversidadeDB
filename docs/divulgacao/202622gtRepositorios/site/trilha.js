@@ -1,5 +1,5 @@
 // Hub: perfil de elevação da trilha, caminhante, faixa de selos. Também os ajudantes de DOM usados por paradas.js.
-import { telas, fontes, ui } from "./dados.js?v=2026-11-15b";
+import { telas, fontes, ui } from "./dados.js?v=2026-11-15c";
 
 const NS = "http://www.w3.org/2000/svg";
 

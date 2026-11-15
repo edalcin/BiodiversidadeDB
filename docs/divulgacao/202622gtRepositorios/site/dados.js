@@ -429,9 +429,9 @@ export const telas = [
           ],
           detalhe: [
             {
-              rotulo: "`flatScientificName`",
-              antes: '"Paubrasilia echinata (Lam.) Gagnon, H.C.Lima & G.P.Lewis"',
-              depois: "`paubrasiliaechinatalamgagnonhclimagplewis`",
+              rotulo: "`canonicalName`: `genus` + `specificEpithet`, sem o autor",
+              antes: '"Paubrasilia echinata (Lam.) Gagnon"',
+              depois: "`Paubrasilia echinata`",
             },
             {
               rotulo: "Distribuição",

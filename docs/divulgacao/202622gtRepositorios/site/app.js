@@ -1,7 +1,7 @@
 // Estado = URL. #/ hub · #/N parada · #/N/P passo · #/N/P/X extra (pergunta clicada) · #/fecho · #/h/N/P trilha aberta com H.
-import { telas, ui } from "./dados.js?v=2026-11-15b";
-import { desenharHub, desenharSelos, rota } from "./trilha.js?v=2026-11-15b";
-import { desenharParada } from "./paradas.js?v=2026-11-15b";
+import { telas, ui } from "./dados.js?v=2026-11-15c";
+import { desenharHub, desenharSelos, rota } from "./trilha.js?v=2026-11-15c";
+import { desenharParada } from "./paradas.js?v=2026-11-15c";
 
 const $ = (id) => document.getElementById(id);
 const raiz = document.documentElement;
@@ -77,4 +77,4 @@ $("tema").addEventListener("click", alternarTema);
 $("cheia").addEventListener("click", telaCheia);
 
 desenhar();
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?v=2026-11-15b");
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?v=2026-11-15c");

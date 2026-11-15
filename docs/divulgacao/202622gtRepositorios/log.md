@@ -15,3 +15,4 @@
 - **Update**: Parada 5: mensagem nova ("Hospedar envolve responsabilidades", "O projeto escolheu encolher") e 1 passo sobre a migração para desenvolvimento 100% por IA, com as skills `darwin-core` e `iczn`.
 - **Update**: 58 passos, 8 telas. `VERSAO` `2026-11-15a`. Verificada em 1280×720 e 1920×1080.
 - **Update**: Parada 6: as etapas Nascentes e Download ganham exemplos (antes, o quadro de exemplos ficava vazio). `VERSAO` `2026-11-15b`.
+- **Update**: Parada 6, detalhe da etapa 6: `canonicalName` no lugar de `flatScientificName`. `VERSAO` `2026-11-15c`.
