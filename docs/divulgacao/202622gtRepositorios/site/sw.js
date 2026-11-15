@@ -1,5 +1,5 @@
 // Cache do shell para uso offline. VERSAO muda a cada publicação (plano, seção 6.10).
-const VERSAO = "2026-11-14a";
+const VERSAO = "2026-11-15a";
 const CACHE = `trilha-${VERSAO}`;
 const v = `?v=${VERSAO}`;
 const SHELL = [

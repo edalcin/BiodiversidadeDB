@@ -9,11 +9,11 @@ generated: { by: claude-code/fable-5-2, at: 2026-11-14T00:00:00Z }
 
 # Próximos passos
 
-Atualizado em 2026-11-14.
+Atualizado em 2026-11-15.
 
 ## Frente ativa: apresentação para o GT Repositórios (2026-11-26)
 
-A apresentação está implementada e publicada em <https://web.dalc.in/202622gtRepositorios/> (`VERSAO` `2026-11-14a`). Documentos e código em [`docs/divulgacao/202622gtRepositorios/`](./divulgacao/202622gtRepositorios/index.md).
+A apresentação está implementada e publicada em <https://web.dalc.in/202622gtRepositorios/> (`VERSAO` `2026-11-15a`). Documentos e código em [`docs/divulgacao/202622gtRepositorios/`](./divulgacao/202622gtRepositorios/index.md).
 
 **Falta:** revisão do autor (falas, frase final, números do auge) e ensaio com cronômetro.
 
@@ -35,20 +35,20 @@ A URL guarda o ponto da apresentação (`#/4/7` = parada 4, passo 8). Recarregar
 | Tela | Título | Tempo | Passos | Segundos por passo |
 |---|---|---|---|---|
 | Hub | A trilha (abertura) | 1:00 | 1 | 60 |
-| 1 | A semente: DWC2JSON | 2:30 | 4 | 37 |
+| 1 | A semente: DWC2JSON | 2:30 | 7 | 21 |
 | 2 | Base de Dados Integrada + interface de acesso | 2:30 | 7 | 21 |
 | 3 | Fontes temáticas | 2:00 | 6 | 20 |
 | 4 | O mirante: ChatBB (auge da fase 1) | 5:00 | 19 | 16 |
-| 5 | A virada: simplicidade e dados locais | 2:30 | 3 | 50 |
+| 5 | A virada: simplicidade e dados locais | 2:30 | 4 | 37 |
 | 6 | A clareira: ingestão hoje | 3:00 | 10 | 18 |
 | Fecho | Próximas estações (volta ao hub) | 1:30 | 4 | 22 |
 
-Total: 54 passos em 20 minutos. O mirante tem quatro seções: a base no auge (1 passo), como funcionava (4), o prompt (9: 7 blocos, o grafo do bloco 6 e as 3 lições) e as perguntas (5: a lista e os 4 destaques). As seções "como funcionava" (11 s por passo) e "o prompt" (13 s por passo) são as mais densas: ensaiar primeiro.
+Total: 58 passos em 20 minutos. A parada 1 tem duas interações: a trilha alarga (passos 1 a 3) e a ficha de espécie em JSON (passos 4 a 6: agregação, ocorrências na ficha, atributos temáticos). A parada 5 termina com um passo sobre a migração para desenvolvimento 100% por IA e as skills de biodiversidade. O mirante tem quatro seções: a base no auge (1 passo), como funcionava (4), o prompt (9: 7 blocos, o grafo do bloco 6 e as 3 lições) e as perguntas (5: a lista e os 4 destaques). As seções "como funcionava" (11 s por passo) e "o prompt" (13 s por passo) são as mais densas: ensaiar primeiro. A parada 1 ficou com o mesmo tempo e mais 3 passos: ensaiar também.
 
 ### Como publicar uma mudança
 
 1. Editar em `docs/divulgacao/202622gtRepositorios/site/`. O conteúdo de tela está todo em `dados.js`. Nunca editar no web root.
-2. Trocar `VERSAO` (`2026-11-14a`) em `sw.js`, `index.html`, `app.js`, `trilha.js` e `paradas.js`.
+2. Trocar `VERSAO` (`2026-11-15a`) em `sw.js`, `index.html`, `app.js`, `trilha.js` e `paradas.js`.
 3. Rodar `node docs/divulgacao/202622gtRepositorios/verificar-dados.js`.
 4. Copiar o conteúdo de `site/` para `S:/appsdata/web.dalc.in/202622gtRepositorios/`.
 

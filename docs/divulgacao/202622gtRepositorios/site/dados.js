@@ -49,7 +49,7 @@ export const telas = [
   },
   {
     id: "1",
-    passos: 4,
+    passos: 7,
     minutos: 2.5,
     curto: "A semente",
     data: "2022-12 → 2024-03",
@@ -90,6 +90,48 @@ export const telas = [
         },
       ],
       figura: { antes: "1 core + N extensões, com JOINs", depois: "1 documento JSON" },
+      // Passos 4 a 6. Nomes de campo: v6.1:docs/schema-dwc2json-taxa-mongoDBJSON.json. `ocorrencias` e `threatStatus`: saída dos
+      // $lookup de v0.2-alpha:referencias/agregacoes/taxa/. Categoria EN: v0.2-alpha:referencias/threatStatus.csv.
+      ficha: {
+        titulo: "Ficha de espécie: 1 documento na coleção `taxa` do MongoDB",
+        nota: "Exemplo ilustrativo. Nomes de campo do schema da coleção `taxa`. Valores abreviados.",
+        camadas: [
+          {
+            rotulo: "Agregação",
+            texto: "O core e as extensões do DwC-A ficam em um documento. Nomes populares, sinônimos e distribuição se leem sem JOIN.",
+            json: [
+              '  "scientificName": "Paubrasilia echinata (Lam.) Gagnon, H.C.Lima & G.P.Lewis",',
+              '  "canonicalName": "Paubrasilia echinata", "family": "Fabaceae",',
+              '  "vernacularname": [{ "vernacularName": "pau-brasil" }],',
+              '  "othernames": [{ "scientificName": "Caesalpinia echinata Lam." }],',
+              '  "distribution": { "origin": "Nativa", "Endemism": "Endemica",',
+              '                    "occurrence": ["BR-AL", "BR-BA", "…"] },',
+              '  "speciesprofile": { "lifeForm": { "lifeForm": ["Árvore"] } }',
+            ],
+          },
+          {
+            rotulo: "Ocorrências na ficha",
+            texto: "Um `$lookup` por `scientificName` põe os registros de ocorrência dentro da ficha (`taxaOccurence.js`, 2024-01).",
+            json: [
+              '  "ocorrencias": [',
+              '    { "institutionCode": "…", "catalogNumber": "…", "recordedBy": "…",',
+              '      "stateProvince": "…", "locality": "…", "eventDate": "…" }, …',
+              "  ]",
+            ],
+          },
+          {
+            rotulo: "Atributos temáticos",
+            texto:
+              "Outro `$lookup`, por `canonicalName`, traz a categoria de ameaça (`taxaThreatStatus.js`). Em 2026-02, `threatStatus` e `invasiveStatus` passam a ser gravados na ficha.",
+            json: [
+              '  "threatStatus": [',
+              '    { "threatStatus": "EN",',
+              '      "source": "Portaria MMA Nº 148, de 7 de junho de 2022" }',
+              "  ]",
+            ],
+          },
+        ],
+      },
     },
     ingestao: [
       { ate: 1, texto: "Seleção: só táxons-folha (`ESPECIE`, `VARIEDADE`, `FORMA`, `SUB_ESPECIE`)." },
@@ -101,7 +143,8 @@ export const telas = [
       { texto: "Motor: Deno + TypeScript → MongoDB. Atualização por GitHub Actions." },
       { de: 2, texto: "\"todo o banco de dados é atualizado em poucos minutos, apenas clicando nas 'actions'\"" },
     ],
-    evidencia: "`da275a7:README.md` · `v0.1-alpha:README.md` · `v0.2-alpha:README.md` · `v0.2-alpha:referencias/matrizSelecaoFontes.md`",
+    evidencia:
+      "`da275a7:README.md` · `v0.1-alpha:README.md` · `v0.2-alpha:README.md` · `v0.2-alpha:referencias/matrizSelecaoFontes.md` · `v0.2-alpha:referencias/agregacoes/taxa/`",
     selos: ["especies", "ocorrencias"],
   },
   {
@@ -264,13 +307,13 @@ export const telas = [
   },
   {
     id: "5",
-    passos: 3,
+    passos: 4,
     minutos: 2.5,
     curto: "A virada",
     data: "2026-05 → 2026-09",
     titulo: "A virada: simplicidade e dados locais",
     marco: "Spec V7 (2026-05-06) → V7 em Go (2026-05-07) → DuckDB e script único (2026-09-14)",
-    mensagem: "Hospedar ferramentas não era o importante. O importante é o conjunto de dados integrado. O projeto escolheu descer.",
+    mensagem: "Hospedar envolve responsabilidades. O importante é o conjunto de dados integrado. O projeto escolheu encolher.",
     citacoes: [
       {
         texto:
@@ -302,6 +345,18 @@ export const telas = [
         { n: "0004", decisao: "Tabelas normalizadas para extensões", motivo: "Cada extensão do táxon em tabela própria" },
         { n: "0005", decisao: "Atualização manual de `ipt_sources.csv`", motivo: "Hosts IPT caem; o inventário não bloqueia a ingestão" },
       ],
+      // Passo 3. Declaração do autor em 2026-11-15; descrições das skills: README de edalcin/biodiversityDataSkills.
+      ia: {
+        titulo: "A virada também mudou quem escreve o código",
+        antes: "Desenvolvimento 100% por humanos",
+        depois: "Desenvolvimento 100% por IA",
+        texto: "O que tornou isso viável: skills criadas para lidar com dados de biodiversidade.",
+        skills: [
+          { nome: "darwin-core", oque: "Darwin Core, DwC-A, DwC-DP e modelo conceitual: termos, mapeamento de colunas, validação" },
+          { nome: "iczn", oque: "Código Internacional de Nomenclatura Zoológica: disponibilidade, prioridade, homonímia, tipificação" },
+        ],
+        repo: "`github.com/edalcin/biodiversityDataSkills`",
+      },
     },
     honesta: "Fontes temáticas: ainda não migradas. A migração está em curso. Elas voltam nas próximas versões.",
     ingestao: [

@@ -12,7 +12,7 @@ const ler = (nome) => readFileSync(site + nome, "utf8");
 assert.equal(telas.reduce((s, t) => s + t.minutos, 0), 20, "a soma de minutos deve ser 20");
 const paradas = telas.filter((t) => /^\d$/.test(t.id));
 assert.equal(paradas.length, 6, "6 paradas");
-assert.deepEqual(telas.map((t) => t.passos), [1, 4, 7, 6, 19, 3, 10, 4], "passos por tela (plano, tabela 7.3)");
+assert.deepEqual(telas.map((t) => t.passos), [1, 7, 7, 6, 19, 4, 10, 4], "passos por tela (proximosPassos.md)");
 assert.equal(prompt.blocos.length, 7, "7 blocos de prompt");
 assert.equal(prompt.ligacoes.length, 5, "5 ligações");
 assert.equal(perguntas.length, 14, "14 perguntas");
@@ -20,14 +20,14 @@ assert.deepEqual(perguntas.map((q) => q.destaque).filter(Boolean).sort(), [1, 2,
 
 // Passos declarados batem com o conteúdo que cada cena percorre
 const [, p1, p2, p3, p4, p5, p6, fecho] = telas;
-assert.equal(p1.passos, 1 + p1.interacao.faixas.length);
+assert.equal(p1.passos, 1 + p1.interacao.faixas.length + p1.interacao.ficha.camadas.length, "diagrama + faixas + camadas da ficha");
 assert.equal(p2.passos, 1 + p2.interacao.placas.length);
 assert.equal(p3.passos, 1 + p3.interacao.cartoes.length);
 assert.equal(p4.passos, p4.secoes.reduce((s, x) => s + x.passos, 0));
 assert.equal(p4.secoes[1].passos, p4.fluxo.length);
 assert.equal(p4.secoes[2].passos, prompt.blocos.length + 2, "7 blocos + grafo do bloco 6 + lições");
 assert.equal(p4.secoes[3].passos, 1 + 4, "lista + 4 destaques");
-assert.equal(p5.passos, 1 + p5.interacao.estados.length);
+assert.equal(p5.passos, 1 + p5.interacao.estados.length + 1, "lemas + antes/depois + desenvolvimento por IA");
 assert.equal(p6.passos, p6.interacao.etapas.length + 2, "8 etapas + detalhe da etapa 6 + grafias");
 assert.equal(fecho.passos, fecho.marcos.length + 1);
 for (const t of paradas) {

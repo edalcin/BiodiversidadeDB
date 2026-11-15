@@ -1,6 +1,6 @@
 // As 6 paradas. Cada cena é função pura de (tela, passo, extra): a URL é o estado, todo controle é um link.
-import { telas, auge, prompt, colecoes, perguntas, ui } from "./dados.js?v=2026-11-14a";
-import { el, svg, rico, rota, icone, miniTrilha } from "./trilha.js?v=2026-11-14a";
+import { telas, auge, prompt, colecoes, perguntas, ui } from "./dados.js?v=2026-11-15a";
+import { el, svg, rico, rota, icone, miniTrilha } from "./trilha.js?v=2026-11-15a";
 
 const noPasso = (x, p) => p >= (x.de ?? 0) && p <= (x.ate ?? Infinity);
 const fmt = (n) => n.toLocaleString("pt-BR");
@@ -136,6 +136,18 @@ const CENAS = {
         el("figure", { class: "diag2" }, el("div", { class: "diag2-nos" }, el("span", {}, i.diagrama.nos[0]), icone("bx-down-arrow-alt"), el("span", {}, i.diagrama.nos[1])), el("figcaption", {}, i.diagrama.legenda)),
       );
     }
+    if (p > i.faixas.length) {
+      const f = i.ficha, base = i.faixas.length + 1, n = p - base; // n = camada aberta; as anteriores ficam na ficha
+      return duas(
+        esquerda(t, p, el("ol", { class: "camadas" }, f.camadas.map((c, k) =>
+          el("li", {}, el("a", { class: "camada", href: rota("1", base + k), "aria-current": k === n && "step", "data-foco": `camada${k}` },
+            blaze(k + 1, true), el("strong", {}, c.rotulo), k <= n && el("span", {}, rico(c.texto)))),
+        ))),
+        el("h2", { class: "ficha-titulo" }, rico(f.titulo)),
+        el("pre", { class: "json" }, el("span", {}, "{"), f.camadas.slice(0, n + 1).map((c, k) => el("span", { class: k === n ? "aceso" : null }, c.json.join("\n") + (k < n ? "," : ""))), el("span", {}, "}")),
+        el("p", { class: "nota-fixa" }, f.nota),
+      );
+    }
     return duas(
       esquerda(t, p),
       el("ol", { class: "faixas" }, i.faixas.map((f, k) =>
@@ -209,6 +221,19 @@ const CENAS = {
   5(t, p) {
     const i = t.interacao, lado = p - 1; // 0 = antes, 1 = depois
     if (p === 0) return duas(esquerda(t, p), el("div", { class: "lemas" }, i.lemas.map(citacao)));
+    if (p === 3) {
+      const a = i.ia;
+      return duas(
+        esquerda(t, p),
+        el("div", { class: "ia" },
+          el("h2", { class: "ficha-titulo" }, a.titulo),
+          el("div", { class: "figura" }, el("span", { class: "fig-lado" }, icone("bx-user"), a.antes), icone("bx-right-arrow-alt"), el("span", { class: "fig-lado" }, icone("bx-bot"), a.depois)),
+          el("p", { class: "painel-texto" }, a.texto),
+          el("ul", { class: "adrs skills" }, a.skills.map((s) => el("li", {}, el("span", { class: "etiqueta" }, s.nome), el("span", {}, s.oque)))),
+          el("p", { class: "nota" }, rico(a.repo)),
+        ),
+      );
+    }
     return duas(
       esquerda(t, p),
       el("div", { class: "seletor" }, i.estados.map((s, k) =>

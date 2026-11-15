@@ -1207,6 +1207,80 @@ a.cartao:focus-visible rect {
   background: none;
   font-size: 0.82em;
 }
+.ia {
+  height: 100%;
+  display: grid;
+  align-content: center;
+  gap: 1.2rem;
+}
+.ia .figura {
+  margin: 0;
+  padding: 1rem;
+}
+.ia .fig-lado {
+  font: 600 1.4rem/1.2 var(--serif);
+}
+.adrs.skills {
+  grid-template-columns: 1fr 1fr;
+}
+.adrs.skills li {
+  font-size: 1.05rem;
+}
+
+/* ---------- Parada 1, passos 4 a 6: a ficha de espécie em JSON ---------- */
+.camadas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.5rem;
+}
+.camada {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.2rem 0.7rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--linha);
+  background: var(--painel);
+  color: var(--tinta);
+  text-decoration: none;
+}
+.camada strong {
+  font: 600 1.3rem/1.2 var(--serif);
+}
+.camada > span:last-child {
+  grid-column: 2;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+.camada[aria-current] {
+  border-left: 0.6rem solid var(--aceso);
+}
+.ficha-titulo {
+  margin: 0;
+  font: 600 1.4rem/1.2 var(--serif);
+}
+.json {
+  margin: 0;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--linha);
+  background: var(--painel);
+  font: 0.8rem/1.45 var(--mono);
+  white-space: pre-wrap;
+  overflow: hidden;
+}
+.json span {
+  display: block;
+  padding-left: 0.6rem;
+  border-left: 0.3rem solid transparent;
+  color: var(--apagado);
+}
+.json .aceso {
+  border-left-color: var(--aceso);
+  color: var(--tinta);
+  font-weight: 600;
+}
 
 /* ---------- Parada 6: siga um registro pelo riacho ---------- */
 .riacho {

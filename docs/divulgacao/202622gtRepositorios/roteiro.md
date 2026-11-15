@@ -180,6 +180,18 @@ Citações entre aspas são literais. Não editar.
 
 Em cada passo, a figura troca de "1 core + N extensões, com JOINs" para "1 documento JSON".
 
+**Segunda interação: "a ficha de espécie"** (pedido do autor, 2026-11-15). Três passos depois da trilha alargada. À direita, um registro JSON da coleção `taxa` do MongoDB (_Paubrasilia echinata_). Cada passo acrescenta uma camada à ficha.
+
+| Passo | Camada | O que mostra | Campos |
+|---|---|---|---|
+| 4 | Agregação | O core e as extensões do DwC-A em um documento, sem JOIN | `vernacularname`, `othernames`, `distribution`, `speciesprofile` |
+| 5 | Ocorrências na ficha | Um `$lookup` por `scientificName` põe os registros de ocorrência dentro da ficha (`taxaOccurence.js`, 2024-01) | `ocorrencias[]` |
+| 6 | Atributos temáticos | Outro `$lookup`, por `canonicalName`, traz a categoria de ameaça (`taxaThreatStatus.js`). Em 2026-02, `threatStatus` e `invasiveStatus` passam a ser gravados na ficha | `threatStatus[]` |
+
+Rótulo obrigatório: "Exemplo ilustrativo. Nomes de campo do schema da coleção `taxa`. Valores abreviados." Os nomes de campo vêm de `v6.1:docs/schema-dwc2json-taxa-mongoDBJSON.json`. A categoria EN e a fonte vêm de `v0.2-alpha:referencias/threatStatus.csv`. Os valores dos registros de ocorrência ficam em "…": não há registro real copiado.
+
+**Cuidado.** No MongoDB, `taxa` e `ocorrencias` eram coleções separadas. As ocorrências entram na ficha pela agregação, não pelo armazenamento.
+
 **Ingestão nesta época.**
 
 - Seleção: só táxons-folha (`ESPECIE`, `VARIEDADE`, `FORMA`, `SUB_ESPECIE`).
@@ -187,9 +199,9 @@ Em cada passo, a figura troca de "1 core + N extensões, com JOINs" para "1 docu
 - Seleção de fontes: "matriz de seleção" para herbários publicados em mais de um IPT. Ordem: JABOT > REFLORA > speciesLink. Lista de 124 siglas.
 - Motor: Deno + TypeScript → MongoDB. Atualização por GitHub Actions. "todo o banco de dados é atualizado em poucos minutos, apenas clicando nas 'actions'".
 
-**Fala.** "Tudo começou com um incômodo: o Darwin Core Archive da Flora é relacional, e toda análise começa com JOINs. Fizemos um conversor para JSON, só para a Flora. O parser saiu genérico. Então a Fauna entrou. Depois as ocorrências. Em março de 2024 havia 278 mil nomes e 12 milhões de registros, de 458 recursos em 10 IPTs. E já havia uma decisão de curadoria: o mesmo herbário aparece em mais de um IPT, e era preciso escolher uma origem."
+**Fala.** "Tudo começou com um incômodo: o Darwin Core Archive da Flora é relacional, e toda análise começa com JOINs. Fizemos um conversor para JSON, só para a Flora. O parser saiu genérico. Então a Fauna entrou. Depois as ocorrências. Em março de 2024 havia 278 mil nomes e 12 milhões de registros, de 458 recursos em 10 IPTs. E já havia uma decisão de curadoria: o mesmo herbário aparece em mais de um IPT, e era preciso escolher uma origem. Vejam o resultado: a ficha do pau-brasil é um documento. Nomes populares, sinônimos e distribuição estão dentro dele. Uma agregação põe as ocorrências na mesma ficha. Outra agregação põe a categoria de ameaça. Esta facilidade é a semente de tudo que vem depois."
 
-**Evidência.** `da275a7:README.md` · `v0.1-alpha:README.md` · `v0.2-alpha:README.md` · `v0.2-alpha:referencias/matrizSelecaoFontes.md`.[^historico]
+**Evidência.** `da275a7:README.md` · `v0.1-alpha:README.md` · `v0.2-alpha:README.md` · `v0.2-alpha:referencias/matrizSelecaoFontes.md` · `v0.2-alpha:referencias/agregacoes/taxa/`.[^historico]
 
 **Cuidado.** O README narra Flora → Fauna → ocorrências. Os commits mostram ocorrências (2023-11-05) antes da fauna (2023-12-13). Seguir a ordem do README e não mostrar datas por passo.
 
@@ -363,7 +375,7 @@ Perguntas que o apresentador clica, nesta ordem:
 
 - **Marco.** Spec V7 (2026-05-06) → V7 em Go (2026-05-07) → DuckDB e script único (2026-09-14).
 - **Tempo.** 2:30.
-- **Mensagem única.** Hospedar ferramentas não era o importante. O importante é o conjunto de dados integrado. O projeto escolheu descer.
+- **Mensagem única.** Hospedar envolve responsabilidades. O importante é o conjunto de dados integrado. O projeto escolheu encolher.
 
 **Na tela.**
 
@@ -394,9 +406,16 @@ No estado "depois", 5 placas pequenas com as decisões registradas:
 
 **A linha honesta** (fixa, no rodapé da cena): "Fontes temáticas: ainda não migradas. A migração está em curso. Elas voltam nas próximas versões."
 
+**Último passo: "a virada também mudou quem escreve o código"** (declaração do autor, 2026-11-15). A virada foi marcada pela migração do desenvolvimento 100% por humanos para o desenvolvimento 100% por IA. Skills criadas para lidar com dados de biodiversidade facilitaram a migração: `github.com/edalcin/biodiversityDataSkills`. Na tela, duas skills como exemplo:
+
+| Skill | O que cobre |
+|---|---|
+| `darwin-core` | Darwin Core, DwC-A, DwC-DP e modelo conceitual: termos, mapeamento de colunas, validação |
+| `iczn` | Código Internacional de Nomenclatura Zoológica: disponibilidade, prioridade, homonímia, tipificação |
+
 **Ingestão nesta época.** V7 (2026-05): três binários Go, ainda com MongoDB. Nasce a Harmonização PT→EN (2026-05-11) e o registro de cada Execução em `ingest_runs`. Em 2026-09-14 o MongoDB sai.
 
-**Fala.** "Do mirante, a trilha on-line continuava. Nós não continuamos. Manter um chat, um dashboard e uma API no ar exige servidor, chaves, atualização de dependências, vigilância. Isso não era o importante. O importante é o conjunto de dados. Então fizemos uma refatoração drástica: um script, um arquivo, na máquina de quem analisa. Começamos pelo que é acessível e já padronizado: o que está em IPT. O preço, digo com clareza: ameaçadas, invasoras e Unidades de Conservação ainda não chegaram na plataforma nova. Vão chegar."
+**Fala.** "Do mirante, a trilha on-line continuava. Nós não continuamos. Hospedar envolve responsabilidades: manter um chat, um dashboard e uma API no ar exige servidor, chaves, atualização de dependências, vigilância. O importante é o conjunto de dados. Então o projeto encolheu, por escolha: um script, um arquivo, na máquina de quem analisa. Começamos pelo que é acessível e já padronizado: o que está em IPT. O preço, digo com clareza: ameaçadas, invasoras e Unidades de Conservação ainda não chegaram na plataforma nova. Vão chegar. E a virada teve outra marca: o desenvolvimento, que era 100% feito por humanos, passou a ser 100% feito por IA. O que tornou isso viável foram skills escritas para dados de biodiversidade, como a `darwin-core` e a `iczn`. Elas estão abertas no GitHub."
 
 **Evidência.** commit `9cd4337` · commits `20e32a3`, `b782b55`, `dd14da5` · `README.md` (HEAD) · `docs/adr/0001` a `0005`.[^historico]
 
