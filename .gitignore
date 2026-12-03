@@ -1,12 +1,12 @@
 .env
-# ...exceto bibliotecas vendorizadas das páginas de divulgação (sem npm, sem CDN)
-!docs/divulgacao/*/site/vendor/
 
 # Go build artifacts
 *.exe
 *.test
 coverage.out
 vendor/
+# ...exceto bibliotecas vendorizadas das páginas de divulgação (sem npm, sem CDN)
+!docs/divulgacao/*/site/vendor/
 
 # Generated database (built by running the script, never committed)
 *.duckdb
