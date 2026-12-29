@@ -5,10 +5,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"io"
 	"net/http"
 	"net/url"
 	"os"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -226,6 +228,9 @@ func mergeSources(sources []IPTSource, found []candidate, verdicts []verdict, ho
 			out.Undetermined = append(out.Undetermined, SourceChange{s, "mantida sem verificação"})
 		}
 		c := found[i]
+		if stripScheme(s.BaseURL) == stripScheme(c.BaseURL) && strings.HasPrefix(s.BaseURL, "https://") {
+			c.BaseURL = s.BaseURL // never downgrade to http
+		}
 		if s.BaseURL != c.BaseURL {
 			old := s.BaseURL
 			s.BaseURL = c.BaseURL
@@ -239,7 +244,8 @@ func mergeSources(sources []IPTSource, found []candidate, verdicts []verdict, ho
 	owner := make(map[string]int)
 	rowPriority := func(r row) int {
 		if r.cand < 0 {
-			return -1 // not seen in any inventory nor in GBIF
+			// State unknown, e.g. its IPT is down: never displaced.
+			return math.MaxInt
 		}
 		return priority(found[r.cand])
 	}
@@ -528,7 +534,7 @@ func fetchInventory(ctx context.Context, client *http.Client, h inventoryHost) (
 
 	var out []candidate
 	for _, r := range payload.Resources {
-		if r.AdditionalProperties.Core != "OCCURRENCE" {
+		if r.AdditionalProperties.Core != "OCCURRENCE" || !validTag(r.ID) {
 			continue
 		}
 		out = append(out, candidate{
@@ -561,7 +567,7 @@ func classifyArchive(ctx context.Context, c candidate) verdict {
 	defer reader.Close()
 
 	var total, specimens int
-	for total < basisSampleSize {
+	for read := 0; total < basisSampleSize && read < 10*basisSampleSize; read++ {
 		rec, err := reader.Read()
 		if err == io.EOF {
 			break
@@ -629,6 +635,14 @@ func getJSON(ctx context.Context, client *http.Client, rawURL string, v any) err
 	return nil
 }
 
+var tagPattern = regexp.MustCompile(`^[A-Za-z0-9_-]+$`)
+
+// validTag accepts IPT resource shortnames, except the one reserved for the
+// foreign-collections download.
+func validTag(tag string) bool {
+	return tagPattern.MatchString(tag) && !strings.EqualFold(tag, GBIFSourceTag)
+}
+
 // splitArchiveURL splits an IPT archive URL ("https://host/ipt/archive.do?r=tag")
 // into its base URL and tag. ok is false for archives not served by an IPT.
 func splitArchiveURL(raw string) (base, tag string, ok bool) {
@@ -641,7 +655,7 @@ func splitArchiveURL(raw string) (base, tag string, ok bool) {
 		return "", "", false
 	}
 	tag = u.Query().Get("r")
-	if tag == "" {
+	if !validTag(tag) {
 		return "", "", false
 	}
 	return u.Scheme + "://" + u.Host + strings.TrimSuffix(u.Path, "archive.do"), tag, true

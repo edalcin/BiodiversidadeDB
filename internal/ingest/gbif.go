@@ -214,13 +214,3 @@ func isGlobalID(id string) bool {
 	id = strings.TrimSpace(id)
 	return strings.Contains(id, ":") || (len(id) == 36 && strings.Count(id, "-") == 4)
 }
-
-// dropUncoerced removes values that did not fit their typed column. A single
-// one would make DuckDB reject the whole batch.
-func dropUncoerced(doc map[string]any, schema CollectionSchema) {
-	for _, f := range schema.Fields {
-		if _, isText := doc[f.Name].(string); isText && f.Type != ftString {
-			delete(doc, f.Name)
-		}
-	}
-}

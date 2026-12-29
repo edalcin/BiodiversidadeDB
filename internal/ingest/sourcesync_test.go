@@ -70,6 +70,21 @@ func TestMergeSources(t *testing.T) {
 			want:     map[string][]string{"x": {sibbrURL}},
 		},
 		{
+			name:     "rows of an IPT that is down are not displaced by another IPT",
+			rows:     []IPTSource{occ("furb", jabotURL)},
+			found:    []candidate{{Tag: "furb", BaseURL: criaURL, Records: 90}},
+			verdicts: []verdict{preserved},
+			hostErrs: map[string]error{jabotURL: errors.New("503")},
+			want:     map[string][]string{"furb": {jabotURL}},
+		},
+		{
+			name:     "https is never downgraded",
+			rows:     []IPTSource{occ("x", "https://ipt.fiocruz.br/ipt/")},
+			found:    []candidate{{Tag: "x", BaseURL: "http://ipt.fiocruz.br/ipt/", Records: 1}},
+			verdicts: []verdict{preserved},
+			want:     map[string][]string{"x": {"https://ipt.fiocruz.br/ipt/"}},
+		},
+		{
 			name:     "undetermined keeps existing rows but adds nothing",
 			rows:     []IPTSource{occ("old", jabotURL)},
 			found:    []candidate{{Tag: "old", BaseURL: jabotURL}, {Tag: "new", BaseURL: jabotURL}},
@@ -163,6 +178,17 @@ func TestFetchGBIF(t *testing.T) {
 	for key, want := range map[string]verdict{"col": preserved, "obs": notPreserved, "mix": notPreserved, "inv": undetermined, "": undetermined} {
 		if got := g.verdict(key); got != want {
 			t.Errorf("verdict(%q) = %v, want %v", key, got, want)
+		}
+	}
+}
+
+func TestSplitArchiveURLRejects(t *testing.T) {
+	for _, u := range []string{
+		"https://x.org/ipt/archive.do", "https://x.org/ipt/archive.do?r=../a", "https://x.org/ipt/archive.do?r=a%26b",
+		"https://x.org/ipt/archive.do?r=" + GBIFSourceTag, "file:///ipt/archive.do?r=a", "https://u:p@x.org/ipt/archive.do?r=a",
+	} {
+		if base, tag, ok := splitArchiveURL(u); ok {
+			t.Errorf("%s accepted as %s, %s", u, base, tag)
 		}
 	}
 }

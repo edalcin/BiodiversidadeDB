@@ -1,6 +1,7 @@
 package ingest
 
 import (
+	"reflect"
 	"testing"
 	"time"
 )
@@ -161,5 +162,16 @@ func TestCoerceRecord_DropsUnknownFields(t *testing.T) {
 	}
 	if _, ok := doc["taxonID"]; !ok {
 		t.Error("taxonID should be present")
+	}
+}
+
+func TestDropUncoerced(t *testing.T) {
+	doc, _ := coerceRecord(map[string]string{
+		"eventDate": "8-XI-2007", "decimalLatitude": "10 S", "year": "2007", "locality": "Rio",
+	}, occurrencesSchema)
+	dropUncoerced(doc, occurrencesSchema)
+	want := map[string]any{"verbatimEventDate": "8-XI-2007", "year": int64(2007), "locality": "Rio"}
+	if !reflect.DeepEqual(doc, want) {
+		t.Errorf("doc = %v, want %v", doc, want)
 	}
 }

@@ -23,6 +23,7 @@ func TestRejectNonPublic(t *testing.T) {
 	for addr, blocked := range map[string]bool{
 		"127.0.0.1:80": true, "10.0.0.1:80": true, "192.168.1.1:443": true, "169.254.169.254:80": true,
 		"[::1]:80": true, "[fd00::1]:80": true, "0.0.0.0:80": true, "[::ffff:127.0.0.1]:80": true,
+		"100.64.0.1:80": true, "198.18.0.1:80": true, "[64:ff9b::7f00:1]:80": true, "[2002:7f00:1::]:80": true, "[fe80::1%eth0]:80": true,
 		"8.8.8.8:443": false, "[2001:4860:4860::8888]:443": false,
 	} {
 		if got := rejectNonPublic(addr) != nil; got != blocked {

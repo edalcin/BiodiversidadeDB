@@ -274,6 +274,7 @@ func Run(ctx context.Context, rc RunConfig) (duckstore.RunRecord, error) {
 		if dropped > 0 {
 			counters.RecordsWithUnknownFields++
 		}
+		dropUncoerced(doc, schema)
 		truncateLargeFields(doc)
 
 		// Set the primary key column.
@@ -289,7 +290,6 @@ func Run(ctx context.Context, rc RunConfig) (duckstore.RunRecord, error) {
 		doc["datasetID"] = sourceStr
 		doc["datasetName"] = rc.DatasetName
 		if rc.GBIF != nil {
-			dropUncoerced(doc, schema)
 			doc["datasetID"] = gbifDatasetPrefix + record["datasetKey"]
 			doc["datasetName"] = gbifTitles[record["datasetKey"]]
 		}

@@ -92,6 +92,23 @@ func truncateLargeFields(doc map[string]any) {
 	}
 }
 
+// dropUncoerced removes values that did not fit their typed column (e.g. an
+// eventDate of "8-XI-2007"). A single one would make DuckDB reject the batch
+// and fail the whole source. The original eventDate moves to
+// verbatimEventDate when that is empty.
+func dropUncoerced(doc map[string]any, schema CollectionSchema) {
+	for _, f := range schema.Fields {
+		text, isText := doc[f.Name].(string)
+		if !isText || f.Type == ftString {
+			continue
+		}
+		delete(doc, f.Name)
+		if _, has := doc["verbatimEventDate"]; f.Name == "eventDate" && !has {
+			doc["verbatimEventDate"] = text
+		}
+	}
+}
+
 // coerceRecord converts a raw CSV record into a typed row restricted to the
 // fixed column list in schema. Fields not present in schema are dropped; the
 // second return value is the count of dropped fields (contributes to

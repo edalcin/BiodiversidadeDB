@@ -20,17 +20,21 @@ type rowReader interface {
 // declare fieldsEnclosedBy="". Reading those as CSV would make a field that
 // starts with a quote swallow the records after it.
 type plainReader struct {
-	r   *bufio.Reader
+	s   *bufio.Scanner
 	sep string
 }
 
+// maxLineBytes bounds one record, so a corrupt archive cannot exhaust memory.
+const maxLineBytes = 64 << 20
+
 func (p *plainReader) Read() ([]string, error) {
-	line, err := p.r.ReadString('\n')
-	if err != nil && (err != io.EOF || line == "") {
-		return nil, err
+	if !p.s.Scan() {
+		if err := p.s.Err(); err != nil {
+			return nil, err
+		}
+		return nil, io.EOF
 	}
-	line = strings.TrimSuffix(strings.TrimSuffix(line, "\n"), "\r")
-	return strings.Split(line, p.sep), nil
+	return strings.Split(p.s.Text(), p.sep), nil
 }
 
 type Reader struct {
@@ -59,7 +63,9 @@ func newReader(zr *zip.ReadCloser, f *zip.File, fields []Field, idIndex int, sep
 
 	var rows rowReader
 	if enclosedBy != nil && *enclosedBy == "" {
-		rows = &plainReader{r: bufio.NewReaderSize(rc, 1<<20), sep: string(delimiter)}
+		s := bufio.NewScanner(rc)
+		s.Buffer(make([]byte, 1<<20), maxLineBytes)
+		rows = &plainReader{s: s, sep: string(delimiter)}
 	} else {
 		cr := csv.NewReader(rc)
 		cr.Comma = delimiter

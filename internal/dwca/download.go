@@ -6,10 +6,12 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/netip"
 	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
 )
@@ -26,7 +28,7 @@ func Download(ctx context.Context, rawURL, cacheDir string, timeoutMin int) (str
 		return "", fmt.Errorf("create cache dir: %w", err)
 	}
 
-	client := newClient(rawURL, time.Duration(timeoutMin)*time.Minute)
+	client := newClient(time.Duration(timeoutMin)*time.Minute)
 
 	var lastErr error
 	backoff := []time.Duration{1 * time.Second, 4 * time.Second, 16 * time.Second}
@@ -56,36 +58,66 @@ func Download(ctx context.Context, rawURL, cacheDir string, timeoutMin int) (str
 // newClient returns a client that refuses to connect to non-public addresses:
 // source URLs can come from GBIF, where third parties register them. The check
 // runs on each resolved address, so it also covers redirects and DNS tricks.
-// Behind a configured proxy the connection goes to the proxy, which is the one
-// resolving the target, so the check does not apply.
-func newClient(rawURL string, timeout time.Duration) *http.Client {
-	client := &http.Client{Timeout: timeout}
-	if req, err := http.NewRequest(http.MethodGet, rawURL, nil); err == nil {
-		if proxy, err := http.ProxyFromEnvironment(req); err != nil || proxy != nil {
-			return client
+// Only the operator's own proxy, if configured, is exempt.
+func newClient(timeout time.Duration) *http.Client {
+	var proxies sync.Map // host:port of the proxies in use
+	plain := &net.Dialer{Timeout: 30 * time.Second, KeepAlive: 30 * time.Second}
+	guarded := *plain
+	guarded.Control = func(_, address string, _ syscall.RawConn) error {
+		return rejectNonPublic(address)
+	}
+
+	transport := http.DefaultTransport.(*http.Transport).Clone()
+	transport.Proxy = func(req *http.Request) (*url.URL, error) {
+		proxy, err := http.ProxyFromEnvironment(req)
+		if proxy != nil {
+			proxies.Store(proxyAddress(proxy), true)
+		}
+		return proxy, err
+	}
+	transport.DialContext = func(ctx context.Context, network, address string) (net.Conn, error) {
+		if _, ok := proxies.Load(address); ok {
+			return plain.DialContext(ctx, network, address)
+		}
+		return guarded.DialContext(ctx, network, address)
+	}
+	return &http.Client{Timeout: timeout, Transport: transport}
+}
+
+func proxyAddress(u *url.URL) string {
+	port := u.Port()
+	if port == "" {
+		port = map[string]string{"https": "443", "socks5": "1080", "socks5h": "1080"}[u.Scheme]
+		if port == "" {
+			port = "80"
 		}
 	}
-	dialer := &net.Dialer{
-		Timeout:   30 * time.Second,
-		KeepAlive: 30 * time.Second,
-		Control: func(_, address string, _ syscall.RawConn) error {
-			return rejectNonPublic(address)
-		},
-	}
-	transport := http.DefaultTransport.(*http.Transport).Clone()
-	transport.Proxy = nil
-	transport.DialContext = dialer.DialContext
-	client.Transport = transport
-	return client
+	return net.JoinHostPort(u.Hostname(), port)
+}
+
+// specialPurpose lists non-public ranges that netip does not classify.
+var specialPurpose = []netip.Prefix{
+	netip.MustParsePrefix("0.0.0.0/8"),
+	netip.MustParsePrefix("100.64.0.0/10"), // carrier-grade NAT
+	netip.MustParsePrefix("192.0.0.0/24"),
+	netip.MustParsePrefix("198.18.0.0/15"),
+	netip.MustParsePrefix("240.0.0.0/4"),
+	netip.MustParsePrefix("64:ff9b::/96"), // NAT64 and 6to4 embed IPv4 addresses
+	netip.MustParsePrefix("64:ff9b:1::/48"),
+	netip.MustParsePrefix("2002::/16"),
 }
 
 func rejectNonPublic(address string) error {
-	host, _, err := net.SplitHostPort(address)
+	ap, err := netip.ParseAddrPort(address)
 	if err != nil {
 		return err
 	}
-	ip := net.ParseIP(host)
-	if ip == nil || !ip.IsGlobalUnicast() || ip.IsPrivate() {
+	ip := ap.Addr().Unmap().WithZone("")
+	blocked := !ip.IsGlobalUnicast() || ip.IsPrivate()
+	for _, p := range specialPurpose {
+		blocked = blocked || p.Contains(ip)
+	}
+	if blocked {
 		return fmt.Errorf("blocked non-public address %s", address)
 	}
 	return nil
