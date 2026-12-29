@@ -149,7 +149,7 @@ Arquivo DuckDB local, gerado pela execução do script e **não versionado** (ve
 
 | Tabela | Conteúdo | Chave |
 |---|---|---|
-| `taxon` | Táxons-folha (fauna + flora) com colunas DwC fixas, `canonicalName`/`flatScientificName` computados, e colunas de proveniência (`datasetID`, `datasetName`, `ingestRunId`, `ingestedAt`) | `taxonID` |
+| `taxon` | Táxons-folha (fauna + flora), com `taxonID` prefixado por `P` (flora) ou `A` (fauna), com colunas DwC fixas, `canonicalName`/`flatScientificName` computados, e colunas de proveniência (`datasetID`, `datasetName`, `ingestRunId`, `ingestedAt`) | `taxonID` |
 | `occurrence` | Registros de ocorrência das fontes `ocorrencias` | `occurrenceID` |
 | `taxon_vernacular_name`, `taxon_distribution`, `taxon_species_profile`, `taxon_reference`, `taxon_types_and_specimen`, `taxon_resource_relationship` | Extensões DwC-A do táxon, normalizadas em tabelas próprias (ver [ADR 0004](docs/adr/0004-tabelas-normalizadas-para-extensoes.md)) | FK `taxonID` |
 | `ingest_runs` | Auditoria de cada execução por fonte: contadores, status, avisos, bookkeeping de versão para pular execuções repetidas | — |

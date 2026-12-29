@@ -193,6 +193,7 @@ func run() int {
 			Cfg:            cfg,
 			Source:         sourceKind,
 			SourceID:       src.Tag,
+			TaxonIDPrefix:  src.TaxonIDPrefix(),
 			DatasetName:    src.Nome,
 			Tipo:           src.Tipo,
 			IPTURLOverride: src.DwCAURL(),

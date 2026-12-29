@@ -22,6 +22,7 @@ type RunConfig struct {
 	Source         Source
 	SourceID       string        // datasetID; overrides string(Source) as the "source" value in ingest_runs
 	DatasetName    string        // datasetName; the IPT source's display name (CSV "nome" column)
+	TaxonIDPrefix  string // see IPTSource.TaxonIDPrefix
 	GBIF           *GBIFDownload // set when the source is a GBIF download instead of an IPT archive
 	Tipo           string        // "taxa" or "ocorrencias", recorded on the ingest_runs audit row
 	IPTURLOverride string        // DwC-A download URL for this run (built from the IPT sources CSV)
@@ -306,6 +307,7 @@ func Run(ctx context.Context, rc RunConfig) (duckstore.RunRecord, error) {
 		if rc.Source == SourceTaxon {
 			coreID := record["taxonID"]
 			enrichTaxonDoc(doc, taxonExt[coreID])
+			prefixTaxonIDs(doc, rc.TaxonIDPrefix)
 		}
 
 		// Validate coordinates for occurrences

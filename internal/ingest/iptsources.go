@@ -19,6 +19,20 @@ type IPTSource struct {
 	URLGBIF     string // archive URL registered in GBIF; empty if not published there
 }
 
+// TaxonIDPrefix returns the prefix that makes the taxonIDs of a `taxa` source
+// unique. Flora and Fauna number their taxa independently and share tens of
+// thousands of IDs, so 12345 is stored as P12345 (flora) or A12345 (fauna).
+func (s IPTSource) TaxonIDPrefix() string {
+	switch {
+	case strings.Contains(s.Kingdom, "Plantae"):
+		return "P"
+	case strings.Contains(s.Kingdom, "Animalia"):
+		return "A"
+	default:
+		return s.Tag + ":"
+	}
+}
+
 // DwCAURL returns the full DwC-A archive download URL for this source.
 func (s IPTSource) DwCAURL() string {
 	base := s.BaseURL

@@ -185,6 +185,24 @@ func normalizeSpeciesProfile(rows []map[string]string) map[string]any {
 	return map[string]any{"lifeForm": inner}
 }
 
+// prefixTaxonIDs adds prefix to the taxon's ID and to every reference to
+// another taxon of the same checklist, so that joins between them still work.
+func prefixTaxonIDs(doc map[string]any, prefix string) {
+	add := func(m map[string]any, key string) {
+		if id, ok := m[key].(string); ok && id != "" {
+			m[key] = prefix + id
+		}
+	}
+	for _, key := range []string{"taxonID", "acceptedNameUsageID", "parentNameUsageID", "originalNameUsageID"} {
+		add(doc, key)
+	}
+	if others, ok := doc["othernames"].([]map[string]any); ok {
+		for _, o := range others {
+			add(o, "taxonID")
+		}
+	}
+}
+
 // normalizeOthernames maps resourcerelationship rows to {taxonID, scientificName, taxonomicStatus}.
 func normalizeOthernames(rows []map[string]string) []map[string]any {
 	if len(rows) == 0 {

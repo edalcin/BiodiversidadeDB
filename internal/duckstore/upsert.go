@@ -3,9 +3,12 @@ package duckstore
 import (
 	"context"
 	"database/sql"
+	"database/sql/driver"
 	"fmt"
 	"strings"
 	"time"
+
+	"github.com/marcboeker/go-duckdb/v2"
 )
 
 // taxonColumns and occurrenceColumns list every fixed Darwin Core column, in
@@ -47,68 +50,127 @@ type UpsertResult struct {
 	Updated  int64
 }
 
-// upsertChunkSize caps how many rows go into a single multi-row INSERT
-// statement. DuckDB's local-transaction constraint checking degrades
-// superlinearly with rows-per-statement (measured: chunk=500 -> 17.9ms/row,
-// chunk=20 -> ~0.4ms/row for a 78-column table), so batches stay small.
-const upsertChunkSize = 20
-
-// insertValuesSQL builds `INSERT INTO table (...) VALUES (...),(...),...`
-// for `rows` value tuples of cols.
-func insertValuesSQL(table string, cols []string, rows int) string {
-	quoted := make([]string, len(cols))
-	for i, c := range cols {
-		quoted[i] = `"` + c + `"`
-	}
-	tuple := "(" + strings.TrimSuffix(strings.Repeat("?,", len(cols)), ",") + ")"
-	values := make([]string, rows)
-	for i := range values {
-		values[i] = tuple
-	}
-	return fmt.Sprintf(`INSERT INTO %s (%s) VALUES %s`, table, strings.Join(quoted, ","), strings.Join(values, ","))
+// nonTextColumns are the taxon and occurrence columns whose DuckDB type is not
+// VARCHAR. Keep in sync with schema.go.
+var nonTextColumns = map[string]bool{
+	"modified": true, "ingestedAt": true, "eventDate": true, "dateIdentified": true,
+	"individualCount": true, "year": true, "month": true, "day": true,
+	"decimalLatitude": true, "decimalLongitude": true, "coordinateUncertaintyInMeters": true,
+	"hasSuspectCoordinates": true,
 }
 
-// deleteByIDs removes any existing rows matching ids from table, ahead of a
-// bulk re-insert. Upserting via DuckDB's `ON CONFLICT DO UPDATE` measured
-// ~400ms/row on this driver (a full local-storage constraint re-check per
-// statement); delete-then-insert avoids that path entirely and measured
-// ~750us/row for the same workload.
-func deleteByIDs(ctx context.Context, tx *sql.Tx, table, pk string, ids []string) error {
-	if len(ids) == 0 {
+// stage bulk-loads rows into a temporary copy of table, without constraints,
+// and returns its name. The Appender writes columns directly, far faster than
+// INSERT with parameters, but cannot replace existing rows; hence the staging.
+func stage(ctx context.Context, conn *sql.Conn, table string, cols []string, rows [][]driver.Value) (string, error) {
+	name := "stage_" + table
+	quoted := `"` + strings.Join(cols, `","`) + `"`
+	if _, err := conn.ExecContext(ctx, fmt.Sprintf(
+		`CREATE OR REPLACE TEMP TABLE %s AS SELECT %s FROM %s LIMIT 0`, name, quoted, table)); err != nil {
+		return "", fmt.Errorf("create %s: %w", name, err)
+	}
+	err := conn.Raw(func(dc any) (err error) {
+		app, err := duckdb.NewAppender(dc.(driver.Conn), "temp", "main", name)
+		if err != nil {
+			return err
+		}
+		defer func() {
+			if cerr := app.Close(); err == nil {
+				err = cerr
+			}
+		}()
+		for _, r := range rows {
+			if err := app.AppendRow(r...); err != nil {
+				return err
+			}
+		}
 		return nil
+	})
+	if err != nil {
+		return "", fmt.Errorf("append to %s: %w", name, err)
 	}
-	placeholders := make([]string, len(ids))
-	args := make([]any, len(ids))
-	for i, id := range ids {
-		placeholders[i] = "?"
-		args[i] = id
-	}
-	_, err := tx.ExecContext(ctx,
-		fmt.Sprintf(`DELETE FROM %s WHERE "%s" IN (%s)`, table, pk, strings.Join(placeholders, ",")), args...)
-	return err
+	return name, nil
 }
 
-// execBatchUpsert upserts docs into table by deleting any pre-existing rows
-// (by ids) and bulk re-inserting all docs in chunks of upsertChunkSize rows.
-func execBatchUpsert(ctx context.Context, tx *sql.Tx, table string, cols []string, ids []string, docs []map[string]any) error {
-	if err := deleteByIDs(ctx, tx, table, cols[0], ids); err != nil {
-		return fmt.Errorf("delete existing %s rows: %w", table, err)
-	}
-	for start := 0; start < len(docs); start += upsertChunkSize {
-		end := start + upsertChunkSize
-		if end > len(docs) {
-			end = len(docs)
-		}
-		chunk := docs[start:end]
-		args := make([]any, 0, len(chunk)*len(cols))
-		for _, d := range chunk {
-			args = append(args, columnValues(d, cols)...)
-		}
-		if _, err := tx.ExecContext(ctx, insertValuesSQL(table, cols, len(chunk)), args...); err != nil {
-			return fmt.Errorf("batch insert %s: %w", table, err)
-		}
+// insertStaged copies a staged table into its destination.
+func insertStaged(ctx context.Context, conn *sql.Conn, table, staged string, cols []string) error {
+	quoted := `"` + strings.Join(cols, `","`) + `"`
+	if _, err := conn.ExecContext(ctx, fmt.Sprintf(`INSERT INTO %s (%s) SELECT %s FROM %s`, table, quoted, quoted, staged)); err != nil {
+		return fmt.Errorf("batch insert %s: %w", table, err)
 	}
 	return nil
+}
+
+// upsert replaces the rows of table matching docs by primary key (cols[0]).
+// children are tables with a foreign key to it: their rows for the same keys
+// are deleted first and then loaded from the given rows.
+//
+// Those deletes are committed on their own: DuckDB checks foreign keys against
+// committed data, so deleting children and parent in one transaction always
+// fails. The rest runs in a single transaction. A crash in between leaves some
+// taxa without extension rows until the next run, which redoes the source
+// because this one was not recorded as successful.
+func (s *Store) upsert(ctx context.Context, table string, cols []string, docs []map[string]any, children []childRows) (UpsertResult, error) {
+	conn, err := s.DB.Conn(ctx)
+	if err != nil {
+		return UpsertResult{}, err
+	}
+	defer conn.Close()
+
+	rows := make([][]driver.Value, len(docs))
+	for i, d := range docs {
+		rows[i] = columnValues(d, cols)
+	}
+	staged, err := stage(ctx, conn, table, cols, rows)
+	if err != nil {
+		return UpsertResult{}, err
+	}
+
+	pk := cols[0]
+	matching := fmt.Sprintf(`WHERE "%s" IN (SELECT "%s" FROM %s)`, pk, pk, staged)
+	var updated int64
+	if err := conn.QueryRowContext(ctx, fmt.Sprintf(`SELECT count(*) FROM %s %s`, table, matching)).Scan(&updated); err != nil {
+		return UpsertResult{}, fmt.Errorf("check existing %s: %w", table, err)
+	}
+	if updated > 0 {
+		for _, c := range children {
+			if _, err := conn.ExecContext(ctx, fmt.Sprintf(`DELETE FROM %s %s`, c.table, matching)); err != nil {
+				return UpsertResult{}, fmt.Errorf("delete %s: %w", c.table, err)
+			}
+		}
+	}
+
+	tx, err := conn.BeginTx(ctx, nil)
+	if err != nil {
+		return UpsertResult{}, err
+	}
+	defer tx.Rollback() //nolint:errcheck
+
+	if updated > 0 {
+		if _, err := conn.ExecContext(ctx, fmt.Sprintf(`DELETE FROM %s %s`, table, matching)); err != nil {
+			return UpsertResult{}, fmt.Errorf("delete existing %s rows: %w", table, err)
+		}
+	}
+	if err := insertStaged(ctx, conn, table, staged, cols); err != nil {
+		return UpsertResult{}, err
+	}
+	for _, c := range children {
+		if len(c.rows) == 0 {
+			continue
+		}
+		staged, err := stage(ctx, conn, c.table, c.cols, c.rows)
+		if err != nil {
+			return UpsertResult{}, err
+		}
+		if err := insertStaged(ctx, conn, c.table, staged, c.cols); err != nil {
+			return UpsertResult{}, err
+		}
+	}
+
+	if err := tx.Commit(); err != nil {
+		return UpsertResult{}, err
+	}
+	return UpsertResult{Inserted: int64(len(docs)) - updated, Updated: updated}, nil
 }
 
 // lastByID keeps the last document of each ID. Publishers repeat IDs, and a
@@ -128,51 +190,23 @@ func lastByID(docs []map[string]any, key string) []map[string]any {
 	return out
 }
 
-func collectIDs(docs []map[string]any, key string) []string {
-	ids := make([]string, 0, len(docs))
-	for _, d := range docs {
-		if id, ok := d[key].(string); ok && id != "" {
-			ids = append(ids, id)
-		}
-	}
-	return ids
-}
-
-func columnValues(doc map[string]any, cols []string) []any {
-	values := make([]any, len(cols))
+// columnValues returns the values of doc in column order. The Appender does
+// not cast, so values of VARCHAR columns are always turned into text.
+func columnValues(doc map[string]any, cols []string) []driver.Value {
+	values := make([]driver.Value, len(cols))
 	for i, c := range cols {
-		values[i] = doc[c]
+		v := doc[c]
+		if v == nil || nonTextColumns[c] {
+			values[i] = v
+			continue
+		}
+		s, ok := v.(string)
+		if !ok {
+			s = fmt.Sprint(v)
+		}
+		values[i] = strings.ToValidUTF8(s, "\uFFFD") // DuckDB rejects invalid UTF-8
 	}
 	return values
-}
-
-// existingIDs returns the subset of ids already present in table, used to
-// split a batch's upsert result into inserted vs updated counts.
-func existingIDs(ctx context.Context, tx *sql.Tx, table, pk string, ids []string) (map[string]bool, error) {
-	out := make(map[string]bool, len(ids))
-	if len(ids) == 0 {
-		return out, nil
-	}
-	placeholders := make([]string, len(ids))
-	args := make([]any, len(ids))
-	for i, id := range ids {
-		placeholders[i] = "?"
-		args[i] = id
-	}
-	rows, err := tx.QueryContext(ctx,
-		fmt.Sprintf(`SELECT "%s" FROM %s WHERE "%s" IN (%s)`, pk, table, pk, strings.Join(placeholders, ",")), args...)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	for rows.Next() {
-		var id string
-		if err := rows.Scan(&id); err != nil {
-			return nil, err
-		}
-		out[id] = true
-	}
-	return out, rows.Err()
 }
 
 // UpsertTaxa writes a batch of taxon documents plus their extension rows
@@ -182,56 +216,13 @@ func (s *Store) UpsertTaxa(ctx context.Context, runID string, docs []map[string]
 	if len(docs) == 0 {
 		return UpsertResult{}, nil
 	}
-	now := time.Now().UTC()
-	ids := collectIDs(docs, "taxonID")
-
-	tx, err := s.DB.BeginTx(ctx, nil)
+	docs = lastByID(docs, "taxonID")
+	stampRun(docs, runID)
+	res, err := s.upsert(ctx, "taxon", taxonColumns, docs, taxonExtensionRows(docs))
 	if err != nil {
-		return UpsertResult{}, err
-	}
-	defer tx.Rollback() //nolint:errcheck
-
-	existing, err := existingIDs(ctx, tx, "taxon", "taxonID", ids)
-	if err != nil {
-		return UpsertResult{}, fmt.Errorf("check existing taxa: %w", err)
-	}
-
-	if err := deleteExtensionsBatch(ctx, tx, ids); err != nil {
-		return UpsertResult{}, err
-	}
-
-	for _, d := range docs {
-		d["ingestRunId"] = runID
-		d["ingestedAt"] = now
-	}
-	if err := execBatchUpsert(ctx, tx, "taxon", taxonColumns, ids, docs); err != nil {
 		return UpsertResult{}, fmt.Errorf("upsert taxa: %w", err)
 	}
-
-	ext, err := prepareExtensionStmts(ctx, tx)
-	if err != nil {
-		return UpsertResult{}, err
-	}
-	defer ext.Close()
-
-	var inserted, updated int64
-	for _, d := range docs {
-		taxonID, _ := d["taxonID"].(string)
-		if existing[taxonID] {
-			updated++
-		} else {
-			inserted++
-		}
-
-		if err := ext.write(ctx, taxonID, d); err != nil {
-			return UpsertResult{}, fmt.Errorf("write extensions for %s: %w", taxonID, err)
-		}
-	}
-
-	if err := tx.Commit(); err != nil {
-		return UpsertResult{}, err
-	}
-	return UpsertResult{Inserted: inserted, Updated: updated}, nil
+	return res, nil
 }
 
 // UpsertOccurrences writes a batch of occurrence documents inside one transaction.
@@ -240,190 +231,94 @@ func (s *Store) UpsertOccurrences(ctx context.Context, runID string, docs []map[
 		return UpsertResult{}, nil
 	}
 	docs = lastByID(docs, "occurrenceID")
+	stampRun(docs, runID)
+	res, err := s.upsert(ctx, "occurrence", occurrenceColumns, docs, nil)
+	if err != nil {
+		return UpsertResult{}, fmt.Errorf("upsert occurrences: %w", err)
+	}
+	return res, nil
+}
+
+func stampRun(docs []map[string]any, runID string) {
 	now := time.Now().UTC()
-	ids := collectIDs(docs, "occurrenceID")
-
-	tx, err := s.DB.BeginTx(ctx, nil)
-	if err != nil {
-		return UpsertResult{}, err
-	}
-	defer tx.Rollback() //nolint:errcheck
-
-	existing, err := existingIDs(ctx, tx, "occurrence", "occurrenceID", ids)
-	if err != nil {
-		return UpsertResult{}, fmt.Errorf("check existing occurrences: %w", err)
-	}
-
 	for _, d := range docs {
 		d["ingestRunId"] = runID
 		d["ingestedAt"] = now
 	}
-	if err := execBatchUpsert(ctx, tx, "occurrence", occurrenceColumns, ids, docs); err != nil {
-		return UpsertResult{}, fmt.Errorf("upsert occurrences: %w", err)
-	}
-
-	var inserted, updated int64
-	for _, d := range docs {
-		id, _ := d["occurrenceID"].(string)
-		if existing[id] {
-			updated++
-		} else {
-			inserted++
-		}
-	}
-
-	if err := tx.Commit(); err != nil {
-		return UpsertResult{}, err
-	}
-	return UpsertResult{Inserted: inserted, Updated: updated}, nil
 }
 
-func deleteExtensionsBatch(ctx context.Context, tx *sql.Tx, ids []string) error {
-	if len(ids) == 0 {
-		return nil
-	}
-	placeholders := make([]string, len(ids))
-	args := make([]any, len(ids))
-	for i, id := range ids {
-		placeholders[i] = "?"
-		args[i] = id
-	}
-	in := strings.Join(placeholders, ",")
-	for _, table := range extensionTables {
-		if _, err := tx.ExecContext(ctx, fmt.Sprintf(`DELETE FROM %s WHERE "taxonID" IN (%s)`, table, in), args...); err != nil {
-			return fmt.Errorf("delete %s: %w", table, err)
-		}
-	}
-	return nil
+// childRows are the rows to load into a table with a foreign key to taxon.
+type childRows struct {
+	table string
+	cols  []string
+	rows  [][]driver.Value
 }
 
-// extensionStmts holds one prepared INSERT per taxon extension table, reused
-// across an entire batch for performance.
-type extensionStmts struct {
-	distribution   *sql.Stmt
-	speciesProfile *sql.Stmt
-	vernacular     *sql.Stmt
-	reference      *sql.Stmt
-	types          *sql.Stmt
-	relationship   *sql.Stmt
-}
-
-func prepareExtensionStmts(ctx context.Context, tx *sql.Tx) (*extensionStmts, error) {
-	var e extensionStmts
-	var err error
-
-	if e.distribution, err = tx.PrepareContext(ctx, `INSERT INTO taxon_distribution
-		("taxonID","origin","endemism","phytogeographicDomains","vegetationType","countryCode","occurrence")
-		VALUES (?,?,?,?,?,?,?)`); err != nil {
-		return nil, fmt.Errorf("prepare taxon_distribution: %w", err)
-	}
-	if e.speciesProfile, err = tx.PrepareContext(ctx, `INSERT INTO taxon_species_profile
-		("taxonID","lifeForm","habitat") VALUES (?,?,?)`); err != nil {
-		return nil, fmt.Errorf("prepare taxon_species_profile: %w", err)
-	}
-	if e.vernacular, err = tx.PrepareContext(ctx, `INSERT INTO taxon_vernacular_name
-		("taxonID","vernacularName","language","locality") VALUES (?,?,?,?)`); err != nil {
-		return nil, fmt.Errorf("prepare taxon_vernacular_name: %w", err)
-	}
-	if e.reference, err = tx.PrepareContext(ctx, `INSERT INTO taxon_reference
-		("taxonID","bibliographicCitation","title","creator","date","type","identifier") VALUES (?,?,?,?,?,?,?)`); err != nil {
-		return nil, fmt.Errorf("prepare taxon_reference: %w", err)
-	}
-	if e.types, err = tx.PrepareContext(ctx, `INSERT INTO taxon_types_and_specimen
-		("taxonID","locality","recordedBy","catalogNumber","collectionCode","source","typeStatus") VALUES (?,?,?,?,?,?,?)`); err != nil {
-		return nil, fmt.Errorf("prepare taxon_types_and_specimen: %w", err)
-	}
-	if e.relationship, err = tx.PrepareContext(ctx, `INSERT INTO taxon_resource_relationship
-		("taxonID","relatedTaxonID","scientificName","taxonomicStatus") VALUES (?,?,?,?)`); err != nil {
-		return nil, fmt.Errorf("prepare taxon_resource_relationship: %w", err)
-	}
-	return &e, nil
-}
-
-func (e *extensionStmts) Close() {
-	for _, st := range []*sql.Stmt{e.distribution, e.speciesProfile, e.vernacular, e.reference, e.types, e.relationship} {
-		if st != nil {
-			st.Close()
-		}
-	}
-}
-
-// write inserts extension rows for taxonID from the enriched taxon doc.
-// doc carries the shapes produced by taxa_transform.go's normalize* helpers:
+// taxonExtensionRows builds the extension rows of the enriched taxon docs.
+// They carry the shapes produced by taxa_transform.go's normalize* helpers:
 // "distribution" (map), "speciesprofile" (map with nested "lifeForm" map),
 // "vernacularname"/"reference"/"typesandspecimen"/"othernames" ([]map).
-func (e *extensionStmts) write(ctx context.Context, taxonID string, doc map[string]any) error {
-	if dist, ok := doc["distribution"].(map[string]any); ok && dist != nil {
-		if _, err := e.distribution.ExecContext(ctx, taxonID,
-			strVal(dist["origin"]), strVal(dist["Endemism"]),
-			sliceVal(strSlice(dist["phytogeographicDomains"])),
-			sliceVal(strSlice(dist["vegetationType"])),
-			sliceVal(strSlice(dist["countryCode"])),
-			sliceVal(strSlice(dist["occurrence"])),
-		); err != nil {
-			return fmt.Errorf("taxon_distribution: %w", err)
+func taxonExtensionRows(docs []map[string]any) []childRows {
+	distribution := childRows{table: "taxon_distribution", cols: []string{
+		"taxonID", "origin", "endemism", "phytogeographicDomains", "vegetationType", "countryCode", "occurrence"}}
+	profile := childRows{table: "taxon_species_profile", cols: []string{"taxonID", "lifeForm", "habitat"}}
+	for _, doc := range docs {
+		id := doc["taxonID"]
+		if dist, ok := doc["distribution"].(map[string]any); ok && dist != nil {
+			distribution.rows = append(distribution.rows, []driver.Value{id,
+				strVal(dist["origin"]), strVal(dist["Endemism"]),
+				sliceVal(strSlice(dist["phytogeographicDomains"])),
+				sliceVal(strSlice(dist["vegetationType"])),
+				sliceVal(strSlice(dist["countryCode"])),
+				sliceVal(strSlice(dist["occurrence"])),
+			})
+		}
+		if prof, ok := doc["speciesprofile"].(map[string]any); ok && prof != nil {
+			inner, _ := prof["lifeForm"].(map[string]any)
+			profile.rows = append(profile.rows, []driver.Value{id,
+				sliceVal(strSlice(inner["lifeForm"])), sliceVal(strSlice(inner["habitat"])),
+			})
 		}
 	}
 
-	if prof, ok := doc["speciesprofile"].(map[string]any); ok && prof != nil {
-		var lifeForm, habitat []string
-		if inner, ok := prof["lifeForm"].(map[string]any); ok && inner != nil {
-			lifeForm = strSlice(inner["lifeForm"])
-			habitat = strSlice(inner["habitat"])
+	out := []childRows{distribution, profile}
+	for _, l := range []struct {
+		table, docKey string
+		cols, keys    []string
+	}{
+		{"taxon_vernacular_name", "vernacularname",
+			[]string{"vernacularName", "language", "locality"}, nil},
+		{"taxon_reference", "reference",
+			[]string{"bibliographicCitation", "title", "creator", "date", "type", "identifier"}, nil},
+		{"taxon_types_and_specimen", "typesandspecimen",
+			[]string{"locality", "recordedBy", "catalogNumber", "collectionCode", "source", "typeStatus"}, nil},
+		{"taxon_resource_relationship", "othernames",
+			[]string{"relatedTaxonID", "scientificName", "taxonomicStatus"},
+			[]string{"taxonID", "scientificName", "taxonomicStatus"}},
+	} {
+		keys := l.keys
+		if keys == nil {
+			keys = l.cols
 		}
-		if _, err := e.speciesProfile.ExecContext(ctx, taxonID, sliceVal(lifeForm), sliceVal(habitat)); err != nil {
-			return fmt.Errorf("taxon_species_profile: %w", err)
-		}
-	}
-
-	if verns, ok := doc["vernacularname"].([]map[string]any); ok {
-		for _, v := range verns {
-			if _, err := e.vernacular.ExecContext(ctx, taxonID,
-				strVal(v["vernacularName"]), strVal(v["language"]), strVal(v["locality"]),
-			); err != nil {
-				return fmt.Errorf("taxon_vernacular_name: %w", err)
+		c := childRows{table: l.table, cols: append([]string{"taxonID"}, l.cols...)}
+		for _, doc := range docs {
+			items, _ := doc[l.docKey].([]map[string]any)
+			for _, item := range items {
+				row := []driver.Value{doc["taxonID"]}
+				for _, k := range keys {
+					row = append(row, strVal(item[k]))
+				}
+				c.rows = append(c.rows, row)
 			}
 		}
+		out = append(out, c)
 	}
-
-	if refs, ok := doc["reference"].([]map[string]any); ok {
-		for _, r := range refs {
-			if _, err := e.reference.ExecContext(ctx, taxonID,
-				strVal(r["bibliographicCitation"]), strVal(r["title"]), strVal(r["creator"]),
-				strVal(r["date"]), strVal(r["type"]), strVal(r["identifier"]),
-			); err != nil {
-				return fmt.Errorf("taxon_reference: %w", err)
-			}
-		}
-	}
-
-	if types, ok := doc["typesandspecimen"].([]map[string]any); ok {
-		for _, t := range types {
-			if _, err := e.types.ExecContext(ctx, taxonID,
-				strVal(t["locality"]), strVal(t["recordedBy"]), strVal(t["catalogNumber"]),
-				strVal(t["collectionCode"]), strVal(t["source"]), strVal(t["typeStatus"]),
-			); err != nil {
-				return fmt.Errorf("taxon_types_and_specimen: %w", err)
-			}
-		}
-	}
-
-	if others, ok := doc["othernames"].([]map[string]any); ok {
-		for _, o := range others {
-			if _, err := e.relationship.ExecContext(ctx, taxonID,
-				strVal(o["taxonID"]), strVal(o["scientificName"]), strVal(o["taxonomicStatus"]),
-			); err != nil {
-				return fmt.Errorf("taxon_resource_relationship: %w", err)
-			}
-		}
-	}
-
-	return nil
+	return out
 }
 
 func strVal(v any) any {
 	if s, ok := v.(string); ok && s != "" {
-		return s
+		return strings.ToValidUTF8(s, "\uFFFD")
 	}
 	return nil
 }

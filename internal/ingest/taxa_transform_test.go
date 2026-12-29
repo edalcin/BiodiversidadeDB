@@ -293,3 +293,18 @@ func TestEnrichTaxonDoc_Harmonize(t *testing.T) {
 		t.Errorf("taxonRank = %v, want species", doc["taxonRank"])
 	}
 }
+
+func TestPrefixTaxonIDs(t *testing.T) {
+	doc := map[string]any{
+		"taxonID": "1", "acceptedNameUsageID": "2", "scientificName": "Aus bus",
+		"othernames": []map[string]any{{"taxonID": "3", "scientificName": "Aus cus"}, {"scientificName": "Aus dus"}},
+	}
+	prefixTaxonIDs(doc, "P")
+	want := map[string]any{
+		"taxonID": "P1", "acceptedNameUsageID": "P2", "scientificName": "Aus bus",
+		"othernames": []map[string]any{{"taxonID": "P3", "scientificName": "Aus cus"}, {"scientificName": "Aus dus"}},
+	}
+	if !reflect.DeepEqual(doc, want) {
+		t.Errorf("doc = %v, want %v", doc, want)
+	}
+}
