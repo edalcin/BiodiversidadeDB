@@ -1,204 +1,215 @@
-# Biodiversidade.Online — Base DuckDB de Espécies e Ocorrências
+<p align="center">
+  <img src="recursos/icone.svg" alt="Ícone do Biodiversidade.Online" width="128" height="128">
+</p>
 
-[Eduardo Dalcin](https://github.com/edalcin) · [Henrique Pinheiro](https://github.com/Phenome)
+<h1 align="center">Biodiversidade.Online</h1>
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.18668804.svg)](https://doi.org/10.5281/zenodo.18668804)
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+<p align="center">
+  <strong>A biodiversidade do Brasil em um único arquivo.</strong><br>
+  Fauna, flora, fungos e coleções científicas, reunidos em um banco DuckDB no seu computador.
+</p>
 
----
+<p align="center">
+  <a href="https://doi.org/10.5281/zenodo.18668804"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.18668804.svg" alt="DOI 10.5281/zenodo.18668804"></a>
+  <img src="https://img.shields.io/badge/Go-1.25%2B-00ADD8?logo=go&logoColor=white" alt="Go 1.25 ou mais novo">
+  <img src="https://img.shields.io/badge/DuckDB-arquivo%20local-FFF000?logo=duckdb&logoColor=black" alt="DuckDB, arquivo local">
+  <img src="https://img.shields.io/badge/padr%C3%A3o-Darwin%20Core-2C7A58" alt="Padrão Darwin Core">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-GPL%20v3-2EA44F" alt="Licença GPL v3"></a>
+</p>
 
-## Visão Geral
+<p align="center">
+  <a href="#o-que-você-pode-perguntar">Exemplos</a> ·
+  <a href="#de-onde-vêm-os-dados">Fontes</a> ·
+  <a href="#instalar-e-executar">Instalar</a> ·
+  <a href="#o-banco-de-dados">Banco de dados</a> ·
+  <a href="#como-funciona-por-dentro">Arquitetura</a> ·
+  <a href="#documentação">Documentação</a>
+</p>
 
-**Biodiversidade.Online** é uma ferramenta de linha de comando, de propósito único: um script Go que baixa Darwin Core Archives (DwC-A) publicados por fontes IPT — fauna, flora e 512 coleções de ocorrências — e grava um único arquivo [DuckDB](https://duckdb.org/) local, com dados harmonizados e nomeados segundo o padrão Darwin Core.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/carga-escuro.png">
+  <img src="docs/imagens/carga-claro.png" alt="Terminal com uma carga em andamento: cinco fontes concluídas e a sexta em 65 por cento">
+</picture>
 
-Não há mais suite multi-contexto, banco compartilhado ou serviço hospedado: é um binário que você executa manualmente (ou agenda como preferir) e que produz um arquivo `.duckdb` pronto para consulta via SQL.
+Dados sobre espécies brasileiras estão espalhados por centenas de coleções, cada uma com o seu arquivo. O Biodiversidade.Online baixa esses arquivos, padroniza os registros em [Darwin Core](https://dwc.tdwg.org/) e grava tudo em um banco que você consulta com SQL. Não há servidor nem serviço hospedado.
 
----
+## O que você pode perguntar
 
-## Diagrama C4 — Contexto do Sistema
+As telas desta página vêm de uma carga de demonstração com 10 das 653 fontes: 1,8 milhão de registros gravados em 3 min 33 s.
 
-```mermaid
-C4Context
-    title Biodiversidade.Online — Contexto do Sistema
+### O que se sabe sobre uma espécie?
 
-    Person(operador, "Operador", "Executa o script manualmente ou via agendador próprio")
+Nome aceito, estados e nomes populares, a partir dos catálogos oficiais. Para plantas, algas e fungos, também endemismo e domínios fitogeográficos.
 
-    System(script, "main.go", "Script único: baixa, harmoniza e grava dados de biodiversidade")
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/especie-escuro.png">
+  <img width="720" src="docs/imagens/especie-claro.png" alt="Consulta sobre o pau-brasil, com endemismo, domínio Mata Atlântica, oito estados e quatro nomes populares">
+</picture>
 
-    System_Ext(ipt_taxa, "IPTs de Táxons", "Flora e Funga do Brasil · Catálogo Taxonômico da Fauna do Brasil")
-    System_Ext(ipt_occ, "512 IPTs de Ocorrências", "INPA, MPEG, SIBBR, speciesLink e outros")
-    SystemDb(duckdb, "biodiversidade.duckdb", "Arquivo local único, harmonizado em Darwin Core")
+### Onde e quando ela foi coletada?
 
-    Rel(operador, script, "executa")
-    Rel(script, ipt_taxa, "baixa DwC-A via HTTP")
-    Rel(script, ipt_occ, "baixa DwC-A via HTTP, uma fonte por vez")
-    Rel(script, duckdb, "grava com conexão única de escrita")
-    Rel(operador, duckdb, "consulta via SQL (DuckDB CLI / driver)")
+Cada registro guarda data, local, coletor e a coleção de origem.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/coletas-escuro.png">
+  <img width="720" src="docs/imagens/coletas-claro.png" alt="Consulta com seis das coletas mais antigas de pau-brasil, de 1900 a 1928">
+</picture>
+
+### O que as coleções guardam?
+
+Cruze as coleções com os catálogos para resumir registros por família, estado, década ou instituição.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/familias-escuro.png">
+  <img width="720" src="docs/imagens/familias-claro.png" alt="Consulta com as seis famílias com mais registros; Fabaceae lidera com 112.096">
+</picture>
+
+Mais exemplos em [Banco de dados](docs/banco-de-dados.md#consultas).
+
+## De onde vêm os dados
+
+| Origem | O que traz |
+|---|---|
+| [Flora e Funga do Brasil](https://ipt.jbrj.gov.br/jbrj/resource?r=lista_especies_flora_brasil) | Plantas, algas e fungos: nomes, sinônimos e distribuição |
+| [Catálogo Taxonômico da Fauna do Brasil](https://ipt.jbrj.gov.br/jbrj/resource?r=catalogo_taxonomico_da_fauna_do_brasil) | Animais: nomes, sinônimos e distribuição |
+| 651 coleções brasileiras | Espécimes de herbários, museus e coleções zoológicas, publicados em IPTs como SiBBr, JABOT e speciesLink |
+| Coleções estrangeiras, via [GBIF](https://www.gbif.org/) | Cerca de 3,3 milhões de espécimes coletados no Brasil e guardados em outros países. Requer uma conta gratuita |
+
+Entram só coleções formadas principalmente por espécimes preservados (`PRESERVED_SPECIMEN`). A lista fica em [`ipt_sources.csv`](ipt_sources.csv) e se atualiza no início de cada carga, a partir dos inventários dos IPTs e do GBIF. Contagens de 2026-12-29.
+
+> [!IMPORTANT]
+> Os dados pertencem às instituições que os publicam. Ao usá-los, cite as coleções de origem. Para as coleções estrangeiras, cite também o DOI do download do GBIF, que aparece no relatório final e na tabela `ingest_runs`.
+
+## O que ele faz com os registros
+
+| Etapa | O que muda |
+|---|---|
+| **Seleção** | Dos catálogos, ficam espécies, subespécies, variedades e formas. |
+| **Vocabulário** | `NOME_ACEITO` vira `accepted`, `ESPECIE` vira `species`, e assim por diante. |
+| **Tipos** | Datas, coordenadas e contagens deixam de ser texto. Uma data de coleta ilegível vai para `verbatimEventDate`, se esse campo estiver vazio. |
+| **Coordenadas** | Valores impossíveis são marcados em `hasSuspectCoordinates`, não apagados. |
+| **Identificadores** | Flora e Fauna repetem números. O `taxonID` ganha o prefixo `P` ou `A`. |
+| **Atualização** | Fontes sem mudança são puladas. Registros retirados da origem saem do banco. |
+
+Grafias de país e estado ficam como cada coleção as publicou. A lista completa está em [Harmonizações](docs/harmonizacoes-darwin-core.md).
+
+## Instalar e executar
+
+**Requisitos:** [Go](https://go.dev/dl/) 1.25 ou mais novo e um compilador C, exigido pelo driver do DuckDB. No Windows:
+
+```powershell
+winget install -e --id BrechtSanders.WinLibs.POSIX.UCRT
 ```
 
-## Diagrama C4 — Pacotes Internos
-
-```mermaid
-C4Container
-    title main.go — Fluxo de Pacotes Internos
-
-    Person(operador, "Operador")
-
-    System_Ext(ipt, "Fontes IPT", "Fontes listadas em ipt_sources.csv")
-    SystemDb_Ext(duckdb, "biodiversidade.duckdb", "taxon · occurrence · 6 tabelas de extensão · ingest_runs")
-
-    System_Boundary(app, "Script único") {
-        Container(main_bin, "main", "Go entrypoint", "Lê ipt_sources.csv; processa todas as fontes taxa e depois todas as ocorrências, sequencialmente")
-        Container(config_pkg, "internal/config", "Go package", "Carrega .env e variáveis de ambiente")
-        Container(dwca_pkg, "internal/dwca", "Go package", "Download e parsing streaming de DwC-A (meta.xml, eml.xml, core + extensões)")
-        Container(ingest_pkg, "internal/ingest", "Go package", "Harmonização: filtro de rank-folha, normalização PT→EN, coerção de tipos, merge de extensões")
-        Container(duckstore_pkg, "internal/duckstore", "Go package", "Escrita DuckDB: upsert idempotente, delete-not-seen, auditoria em ingest_runs")
-        Container(verbose_pkg, "internal/verbose", "Go package", "Logging estruturado e tratamento de sinais")
-        Container(version_pkg, "internal/version", "Go package", "Versão injetável via ldflags")
-    }
-
-    Rel(operador, main_bin, "executa")
-    Rel(main_bin, config_pkg, "usa")
-    Rel(main_bin, dwca_pkg, "usa")
-    Rel(main_bin, ingest_pkg, "usa")
-    Rel(main_bin, duckstore_pkg, "usa")
-    Rel(dwca_pkg, ipt, "GET archive.do?r={tag}")
-    Rel(ingest_pkg, dwca_pkg, "consome registros")
-    Rel(duckstore_pkg, duckdb, "conexão única de escrita")
-```
-
----
-
-## O que faz
-
-Uma única execução de `main.go`:
-
-1. Atualiza `ipt_sources.csv` (registro único de todas as fontes IPT) a partir dos inventários dos IPTs e do GBIF. Se a atualização falhar, segue com o CSV atual (ver [ADR 0006](docs/adr/0006-atualizacao-de-fontes-antes-da-ingestao.md)).
-2. Processa, em sequência, todas as fontes do tipo `taxa` e depois todas do tipo `ocorrencias` — nessa ordem, numa única conexão de escrita DuckDB (ver [ADR 0002](docs/adr/0002-script-unico-sequencial.md)).
-3. Para cada fonte: baixa o DwC-A mais recente, lê `meta.xml`/`eml.xml`, e pula a fonte se a versão do pacote não mudou desde a última execução bem-sucedida.
-4. Harmoniza cada registro para o vocabulário Darwin Core: mantém apenas táxons-folha (espécie/sub-espécie/variedade/forma), normaliza valores PT→EN, corrige tipos (datas, floats, ints), sinaliza (sem descartar) coordenadas suspeitas, e deduplica/mescla as extensões de táxon antes de gravar.
-5. Grava com upsert idempotente nas tabelas `taxon`/`occurrence` e nas tabelas de extensão, removendo (delete-not-seen) registros da mesma fonte ausentes na execução atual.
-6. Registra a execução na tabela de auditoria `ingest_runs` (contadores, avisos, status).
-
-## Pré-requisitos
-
-- **Go 1.25+**
-- **Um compilador C no `PATH`** — o driver DuckDB (`github.com/marcboeker/go-duckdb`) exige CGO.
-  - Windows: instale uma distribuição MinGW-w64, por exemplo `winget install -e --id BrechtSanders.WinLibs.POSIX.UCRT`.
-  - Linux/macOS: o gcc/clang padrão do sistema normalmente já é suficiente.
-
-## Bootstrap rápido
+No Linux e no macOS, o gcc ou o clang do sistema costuma bastar.
 
 ```bash
-# 1. Clonar o repositório
-git clone https://github.com/biopinda/Biodiversidade-Online.git
-cd Biodiversidade-Online
-
-# 2. (Opcional) copiar/editar variáveis de ambiente — todas têm defaults sensatos
-export LOG_LEVEL=debug
-
-# 3. Compilar
-go build -trimpath -ldflags="-s -w" -o bin/ .
-
-# 4. Executar
-./bin/biodiversidade-online
-# ou, sem compilar:
+git clone https://github.com/edalcin/BiodiversidadeDB.git
+cd BiodiversidadeDB
 go run .
 ```
 
-Ao final, o arquivo `biodiversidade.duckdb` (por padrão, na raiz do repositório) contém todos os dados harmonizados.
+A primeira compilação demora mais, por causa do DuckDB. No fim da carga, o banco está em `biodiversidade.duckdb` e o terminal mostra o resumo:
 
-## Configuração (variáveis de ambiente)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/relatorio-escuro.png">
+  <img src="docs/imagens/relatorio-claro.png" alt="Fim da carga: dez fontes com sucesso e 1.811.921 registros inseridos em 3 minutos e 33 segundos">
+</picture>
 
-Todas opcionais, com defaults documentados:
+Pode interromper com <kbd>Ctrl</kbd>+<kbd>C</kbd>. Na próxima execução, as fontes concluídas são puladas.
 
-```dotenv
-DB_PATH=./biodiversidade.duckdb     # caminho do arquivo DuckDB gerado
-IPT_SOURCES_CSV=./ipt_sources.csv   # registro único de fontes IPT
-BULK_BATCH_SIZE=5000                # tamanho de lote para escrita em massa
-HTTP_TIMEOUT_MIN=30                 # timeout HTTP por download, em minutos
-LOG_LEVEL=info                      # debug | info | warn | error
-LOG_FORMAT=text                     # text | json
-CACHE_DIR=                          # opcional — deixe vazio para não cachear downloads
-GBIF_USER=                          # opcional — conta gbif.org (nome de usuário, não o e-mail)
-GBIF_PWD=                           # opcional — senha da conta gbif.org
-```
+### Opções
 
-Não há mais `MONGO_URI`, `MONGO_DATABASE`, `IPT_FAUNA_URL`, `IPT_FLORA_URL` nem `IPT_OCCURRENCES_CSV`: o par fauna/flora e as coleções de ocorrências vivem agora num único registro (`ipt_sources.csv`).
+| Comando | O que faz |
+|---|---|
+| `go run .` | Atualiza a lista de fontes e depois o banco |
+| `go run . -skip-update-sources` | Atualiza só o banco, com a lista atual |
+| `go run . -update-sources` | Atualiza só a lista de fontes |
+| `go run . -update-sources -dry-run` | Mostra o que mudaria na lista, sem gravar |
+| `go run . -dry-run` | Baixa e valida tudo, sem gravar |
 
-## Fontes IPT (`ipt_sources.csv`)
+Para gerar um executável em `bin/`: `go build -trimpath -ldflags="-s -w" -o bin/ .`
 
-Registro único na raiz do repositório, colunas `tipo,nome,repositorio,kingdom,tag,url,url_gbif`, onde `tipo` é `taxa` ou `ocorrencias` e `url_gbif` é a URL do recurso registrada no GBIF (vazia se ele não foi encontrado lá). Contagem em 2026-12-29: **653 fontes**, 2 do tipo `taxa` (Flora e Funga do Brasil, Catálogo Taxonômico da Fauna do Brasil) e 651 do tipo `ocorrencias`.
+### Configuração
 
-As fontes `ocorrencias` são atualizadas no início de cada execução: só entram coleções formadas principalmente por `PRESERVED_SPECIMEN`, sem `SAMPLING_EVENT`. Regras no [ADR 0006](docs/adr/0006-atualizacao-de-fontes-antes-da-ingestao.md).
+Tudo é opcional. Para mudar algo, copie [`.env.example`](.env.example) para `.env`.
+
+| Variável | Padrão | Para que serve |
+|---|---|---|
+| `DB_PATH` | `./biodiversidade.duckdb` | Onde gravar o banco |
+| `IPT_SOURCES_CSV` | `./ipt_sources.csv` | Lista de fontes |
+| `GBIF_USER`, `GBIF_PWD` | vazio | Conta do gbif.org para as coleções estrangeiras. Use o nome de usuário, não o e-mail |
+| `CACHE_DIR` | cache do usuário | Pasta dos downloads. Cada arquivo é apagado depois de processado |
+| `BULK_BATCH_SIZE` | `5000` | Registros por lote, até 10.000 |
+| `HTTP_TIMEOUT_MIN` | `30` | Limite de cada download, em minutos |
+| `LOG_LEVEL`, `LOG_FORMAT` | `info`, `text` | Detalhe e formato do log |
+
+> [!WARNING]
+> Bancos criados antes de 2026-12-29 usam `taxonID` sem prefixo. Apague o arquivo e faça uma carga nova.
+
+## O banco de dados
+
+Abra o arquivo com a [CLI do DuckDB](https://duckdb.org/docs/installation/), Python, R ou qualquer ferramenta compatível:
 
 ```bash
-go run .                              # atualiza o CSV e depois a base
-go run . -update-sources              # só atualiza o CSV
-go run . -update-sources -dry-run     # mostra o que mudaria no CSV, sem gravar
-go run . -skip-update-sources         # só atualiza a base, com o CSV atual
+duckdb -readonly biodiversidade.duckdb
 ```
 
-## Coleções estrangeiras (GBIF)
+| Tabela | Conteúdo |
+|---|---|
+| `taxon` | Nomes de animais, plantas, algas e fungos, aceitos e sinônimos |
+| `occurrence` | Espécimes das coleções |
+| `taxon_distribution` | Estados de ocorrência; na Flora, também endemismo, domínios e vegetação |
+| `taxon_vernacular_name` | Nomes populares |
+| `taxon_species_profile` | Forma de vida e habitat |
+| `taxon_reference` | Referências bibliográficas |
+| `taxon_types_and_specimen` | Tipos e espécimes de referência |
+| `taxon_resource_relationship` | Relações entre nomes |
+| `ingest_runs` | Histórico das cargas, por fonte |
 
-Com `GBIF_USER` e `GBIF_PWD` no `.env`, cada execução também importa os espécimes coletados no Brasil e guardados em herbários e coleções zoológicas de outros países (NY, Kew, Smithsonian, Paris etc.), por um download único do GBIF. Esses registros têm `datasetID` começando por `gbif:`. Regras no [ADR 0007](docs/adr/0007-colecoes-estrangeiras-via-download-do-gbif.md).
+As colunas seguem os termos do Darwin Core. Chaves, cuidados e consultas prontas estão em [Banco de dados](docs/banco-de-dados.md).
 
-## Banco de Dados (`biodiversidade.duckdb`)
+## Como funciona por dentro
 
-Arquivo DuckDB local, gerado pela execução do script e **não versionado** (veja `.gitignore`). Esquema fixo em Darwin Core, não passthrough (ver [ADR 0003](docs/adr/0003-esquema-fixo-darwin-core.md)):
+```mermaid
+flowchart LR
+    I["IPTs<br/>catálogos e coleções"] --> L["Leitura<br/>arquivos DwC-A"]
+    G["GBIF<br/>coleções estrangeiras"] --> L
+    L --> H["Harmonização<br/>Darwin Core"]
+    H --> D[("biodiversidade.duckdb")]
+    D --> Q["Suas consultas SQL"]
+```
 
-| Tabela | Conteúdo | Chave |
-|---|---|---|
-| `taxon` | Táxons-folha (fauna + flora), com `taxonID` prefixado por `P` (flora) ou `A` (fauna), com colunas DwC fixas, `canonicalName`/`flatScientificName` computados, e colunas de proveniência (`datasetID`, `datasetName`, `ingestRunId`, `ingestedAt`) | `taxonID` |
-| `occurrence` | Registros de ocorrência das fontes `ocorrencias` | `occurrenceID` |
-| `taxon_vernacular_name`, `taxon_distribution`, `taxon_species_profile`, `taxon_reference`, `taxon_types_and_specimen`, `taxon_resource_relationship` | Extensões DwC-A do táxon, normalizadas em tabelas próprias (ver [ADR 0004](docs/adr/0004-tabelas-normalizadas-para-extensoes.md)) | FK `taxonID` |
-| `ingest_runs` | Auditoria de cada execução por fonte: contadores, status, avisos, bookkeeping de versão para pular execuções repetidas | — |
+Um único programa em Go processa as fontes em sequência, porque o DuckDB aceita um processo de escrita por vez.
 
-Por que DuckDB em vez de SQLite: [ADR 0001](docs/adr/0001-duckdb-sobre-sqlite.md). Glossário de domínio completo em [`CONTEXT.md`](CONTEXT.md).
+| Parte | Responsabilidade |
+|---|---|
+| [`main.go`](main.go) | Opções, ordem das fontes, progresso e relatório |
+| [`internal/ingest`](internal/ingest) | Lista de fontes, GBIF e harmonização |
+| [`internal/dwca`](internal/dwca) | Download e leitura dos arquivos Darwin Core |
+| [`internal/duckstore`](internal/duckstore) | Esquema, gravação em massa e auditoria |
+| [`internal/config`](internal/config) | Variáveis de ambiente |
+
+Diagramas C4 e tratamento de falhas em [Arquitetura](docs/arquitetura.md).
+
+### Verificar o código
+
+```bash
+go test ./...
+go vet ./...
+```
 
 ## Documentação
 
-| Arquivo | Descrição |
-|---|---|
-| [`openwiki/quickstart.md`](openwiki/quickstart.md) | Ponto de entrada da wiki interna do repositório |
-| [`openwiki/architecture/pipeline.md`](openwiki/architecture/pipeline.md) | Modelo de execução do script único e seus pacotes internos |
-| [`openwiki/domain/data-flow.md`](openwiki/domain/data-flow.md) | Domínios de negócio, inventário de fontes e regras de harmonização |
-| [`openwiki/data-model/duckdb.md`](openwiki/data-model/duckdb.md) | Esquema DuckDB, semântica de upsert e auditoria |
-| [`openwiki/operations/cli.md`](openwiki/operations/cli.md) | Execução, variáveis de ambiente e build |
-| [`openwiki/testing.md`](openwiki/testing.md) | Cobertura de testes e verificação |
-| [`docs/adr/`](docs/adr) | Decisões de arquitetura registradas (DuckDB, script único, esquema fixo, tabelas de extensão) |
-| [`CONTEXT.md`](CONTEXT.md) | Glossário de domínio |
+- [Banco de dados](docs/banco-de-dados.md): tabelas, chaves e consultas.
+- [Harmonizações](docs/harmonizacoes-darwin-core.md): o que muda em cada registro.
+- [Arquitetura](docs/arquitetura.md): diagramas, etapas e falhas.
+- [Decisões de arquitetura](docs/adr/index.md): os motivos das escolhas.
+- [Glossário](CONTEXT.md): termos do projeto.
+- [Próximos passos](docs/proximosPassos.md): estado atual e pendências.
 
-## Estrutura do Repositório
+Encontrou um problema ou tem uma ideia? [Abra uma issue](https://github.com/edalcin/BiodiversidadeDB/issues).
 
-```
-/
-├── main.go                    # Único ponto de entrada
-├── ipt_sources.csv            # Registro único de fontes IPT (taxa + ocorrências)
-├── biodiversidade.duckdb      # Gerado pela execução — não versionado
-├── internal/
-│   ├── config/                 # Carregamento e validação de variáveis de ambiente
-│   ├── dwca/                   # Download e parsing streaming de DwC-A
-│   ├── ingest/                 # Harmonização Darwin Core (filtro, normalização, coerção, merge)
-│   ├── duckstore/               # Escrita DuckDB: upsert, delete-not-seen, auditoria
-│   ├── verbose/                 # Logger + tratamento de sinais
-│   └── version/                 # Versão injetável via ldflags
-├── docs/
-│   └── adr/                    # Decisões de arquitetura (ADRs)
-├── openwiki/                   # Documentação interna navegável
-├── CONTEXT.md                  # Glossário de domínio
-└── go.mod / go.sum             # Módulo Go
-```
+## Autores e licença
 
-## Testes
-
-```bash
-go test ./...    # testes unitários (dwca, ingest, duckstore)
-go vet ./...     # análise estática
-```
-
----
-
-## Licença
-
-GPL v3 — ver [LICENSE](LICENSE).
+[Eduardo Dalcin](https://github.com/edalcin) e [Henrique Pinheiro](https://github.com/Phenome). Código sob a licença [GPL v3](LICENSE).

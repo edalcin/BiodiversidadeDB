@@ -1,3 +1,9 @@
+---
+type: Glossary
+title: "Glossário do Biodiversidade.Online"
+description: "Termos do domínio e os sinônimos a evitar."
+---
+
 # Biodiversidade.Online — Base DuckDB de Espécies e Ocorrências
 
 Ferramenta de linha de comando que baixa dados de fauna, flora e ocorrências publicados por fontes IPT em Darwin Core Archive, harmoniza esses dados e os grava em um único arquivo DuckDB, com nomes de atributo no padrão Darwin Core.
@@ -25,7 +31,7 @@ Uma passada completa do script sobre uma Fonte IPT, registrada na tabela `ingest
 _Avoid_: "job", "task" isolados sem indicar que é uma execução de ingestão auditada.
 
 **Taxon / Occurrence (núcleo)**:
-As duas classes centrais do Darwin Core que este projeto persiste como tabelas próprias (`taxon`, `occurrence`), com colunas fixas correspondendo aos termos DwC — não um passthrough livre de qualquer campo que a fonte trouxer.
+As duas classes centrais do Darwin Core que este projeto persiste como tabelas próprias (`taxon`, `occurrence`), com colunas fixas correspondendo aos termos DwC — não um passthrough livre de qualquer campo que a fonte trouxer. O `taxonID` leva um prefixo de origem: `P` (Flora) ou `A` (Fauna).
 
 **Tabela de extensão**:
 Tabela DuckDB que espelha uma extensão DwC-A do núcleo `taxon` (ex.: `taxon_vernacular_name`, `taxon_distribution`), ligada por `taxonID`, contendo valores já harmonizados — não uma cópia crua do arquivo de extensão.

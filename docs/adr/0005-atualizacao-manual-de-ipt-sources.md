@@ -1,3 +1,11 @@
+---
+type: ADR
+title: "Atualização de ipt_sources.csv via flag manual, isolada por host"
+description: "Substituída pela 0006. Atualização do CSV por flag manual."
+tags: [adr, fontes]
+status: deprecated
+---
+
 # Atualização de ipt_sources.csv via flag manual, isolada por host
 
 > Substituído pelo [ADR 0006](0006-atualizacao-de-fontes-antes-da-ingestao.md).

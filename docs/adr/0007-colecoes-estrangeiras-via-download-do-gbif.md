@@ -1,3 +1,11 @@
+---
+type: ADR
+title: "Coleções estrangeiras via download do GBIF"
+description: "Como entram as coletas do Brasil guardadas em coleções de outros países."
+tags: [adr, fontes]
+status: stable
+---
+
 # Coleções estrangeiras via download do GBIF
 
 Coletas feitas no Brasil e guardadas em herbários e coleções zoológicas de outros países entram por um download de ocorrências do GBIF, e não pelo `ipt_sources.csv`: o arquivo de cada instituição traz a coleção do mundo inteiro, e só o GBIF permite filtrar antes de baixar. Isso substitui o material repatriado que vinha do REFLORA.

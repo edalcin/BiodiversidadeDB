@@ -1,3 +1,9 @@
+---
+type: Playbook
+title: "Domain docs"
+description: "Como as skills consomem o glossário e as ADRs deste repositório."
+---
+
 # Domain Docs
 
 How the engineering skills should consume this repo's domain documentation when exploring the codebase.

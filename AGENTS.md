@@ -1,10 +1,9 @@
-## OpenWiki
+# Biodiversidade.Online
 
-This repository has documentation located in the /openwiki directory.
+As instruções deste repositório para agentes estão em [`CLAUDE.md`](CLAUDE.md): stack, comandos, regras obrigatórias e convenções.
 
-Start here:
-- [OpenWiki quickstart](openwiki/quickstart.md)
+Leia antes de trabalhar:
 
-OpenWiki includes repository overview, architecture notes, workflows, domain concepts, operations, integrations, testing guidance, and source maps.
-
-When working in this repository, read the OpenWiki quickstart first, then follow its links to the relevant architecture, workflow, domain, operation, and testing notes.
+- [`docs/proximosPassos.md`](docs/proximosPassos.md): estado atual e pendências.
+- [`docs/index.md`](docs/index.md): índice da documentação.
+- [`CONTEXT.md`](CONTEXT.md): glossário do domínio.

@@ -2,16 +2,11 @@
 
 Script Go único que baixa DwC-A de fontes IPT (taxa + ocorrências) e grava um arquivo DuckDB local, harmonizado em Darwin Core. Sem frontend, sem Bun, sem TypeScript, sem MongoDB, sem Docker/CI.
 
-## OpenWiki
+## Documentação
 
-This repository has documentation located in the /openwiki directory.
+Comece por [`docs/proximosPassos.md`](docs/proximosPassos.md) (estado atual) e [`docs/index.md`](docs/index.md) (índice). O README traz a visão geral; [`docs/arquitetura.md`](docs/arquitetura.md), os diagramas C4; [`docs/banco-de-dados.md`](docs/banco-de-dados.md), as tabelas e consultas.
 
-Start here:
-- [OpenWiki quickstart](openwiki/quickstart.md)
-
-OpenWiki includes repository overview, architecture notes, workflows, domain concepts, operations, integrations, testing guidance, and source maps.
-
-When working in this repository, read the OpenWiki quickstart first, then follow its links to the relevant architecture, workflow, domain, operation, and testing notes.
+Ao mudar o comportamento do programa, atualize esses documentos no mesmo commit.
 
 ## Stack
 
@@ -33,7 +28,10 @@ When working in this repository, read the OpenWiki quickstart first, then follow
 │   ├── verbose/                # slog wrapper + signal handling
 │   └── version/                 # versão via ldflags
 ├── docs/adr/               # Decisões de arquitetura
-├── openwiki/                # Documentação interna navegável
+├── docs/arquitetura.md      # Diagramas C4 e fluxo da carga
+├── docs/banco-de-dados.md   # Tabelas, chaves e consultas
+├── docs/imagens/            # Telas do README (claro e escuro)
+├── recursos/icone.svg       # Ícone do projeto
 ├── CONTEXT.md                 # Glossário de domínio
 └── go.mod / go.sum
 ```
@@ -90,12 +88,13 @@ IPT_SOURCES_CSV=./ipt_sources.csv
 
 Este repositório é de propósito único: baixar, harmonizar e gravar dados de espécies e ocorrências num único arquivo DuckDB. Não há mais suite multi-contexto (Curadoria/Enriquecimento/Apresentação foram removidos do escopo).
 
-Ver `README.md` para os diagramas C4. Ver `docs/adr/` para as decisões de arquitetura (DuckDB, script único, esquema fixo, tabelas de extensão).
+Ver `docs/arquitetura.md` para os diagramas C4. Ver `docs/adr/` para as decisões de arquitetura (DuckDB, script único, esquema fixo, tabelas de extensão).
 
 ## Regras de transformação de `taxon` (fauna/flora)
 
 - **Filtro de rank**: aceitar somente `ESPECIE`, `SUB_ESPECIE`, `VARIEDADE`, `FORMA` (PT) ou `SPECIES`, `SUBSPECIES`, `VARIETY`, `FORM` (EN), case-insensitive. Grupos supra-específicos rejeitados (`internal/ingest/taxa_transform.go:shouldKeepTaxon`).
 - **Extensões normalizadas**: `distribution.txt`, `vernacularname.txt`, `speciesprofile.txt`, `resourcerelationship.txt`, `reference.txt`, `typesandspecimen.txt` viram tabelas próprias (`taxon_*`), FK `taxonID`, com a mesma lógica de merge/dedup de antes.
+- **IDs**: `taxonID` e as referências a outros táxons levam prefixo de origem, `P` (flora) ou `A` (fauna) (`prefixTaxonIDs`).
 - **Campos computados**: `canonicalName` (`genus + specificEpithet [+ infraspecificEpithet]`), `flatScientificName` (`scientificName` lowercase + strip non-alphanum).
 - **Schema-alvo**: colunas fixas Darwin Core em `internal/duckstore/schema.go` (ver [ADR 0003](docs/adr/0003-esquema-fixo-darwin-core.md)).
 

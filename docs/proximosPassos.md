@@ -9,9 +9,13 @@ generated: { by: claude-code/fable-5-2, at: 2026-11-14T00:00:00Z }
 
 # Próximos passos
 
-Atualizado em 2026-11-15.
+Atualizado em 2026-12-29.
 
-## Frente ativa: apresentação para o GT Repositórios (2026-11-26)
+## Em andamento: primeira carga completa
+
+Falta concluir a carga com o código atual e conferir totais por fonte, coleções estrangeiras, datas e coordenadas. Depois, atualizar os números do README, que hoje mostra uma carga de demonstração com 10 fontes.
+
+## Apresentação ao GT Repositórios (2026-11-26)
 
 A apresentação está implementada e publicada em <https://web.dalc.in/202622gtRepositorios/> (`VERSAO` `2026-11-15c`). Documentos e código em [`docs/divulgacao/202622gtRepositorios/`](./divulgacao/202622gtRepositorios/index.md).
 
@@ -63,7 +67,7 @@ Total: 58 passos em 20 minutos. A parada 1 tem duas interações: a trilha alarg
 
 ### Pendências do autor (nenhuma bloqueia)
 
-1. URL do repositório no fecho: está `github.com/edalcin/BiodiversidadeDB`; o README manda clonar `biopinda/Biodiversidade-Online`.
+1. URL do repositório no fecho: está `github.com/edalcin/BiodiversidadeDB`, o mesmo do README desde 2026-12-29.
 2. Rever as falas (ficam no roteiro, fora da página) e a frase final ("Integrar é o que gera informação. Hospedar não é.").
 3. Ensaio com cronômetro.
 4. `git push` dos commits locais. O link do `<noscript>` para o roteiro no GitHub só funciona depois do push.

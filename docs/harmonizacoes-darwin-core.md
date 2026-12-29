@@ -1,3 +1,9 @@
+---
+type: Reference
+title: "Harmonizações na importação de Darwin Core"
+description: "O que muda entre o arquivo publicado e o registro gravado."
+---
+
 # Harmonizações na importação de Darwin Core
 
 O Biodiversidade.Online integrou dois catálogos taxonômicos, Flora e Funga do Brasil e Catálogo Taxonômico da Fauna do Brasil, e coleções de ocorrência publicadas em vários IPTs. A lista reúne as regras do importador DuckDB e os casos tratados nas versões anteriores.
@@ -17,15 +23,17 @@ O Biodiversidade.Online integrou dois catálogos taxonômicos, Flora e Funga do 
 | Harmonização | Como chegava | O que fizemos na importação |
 | --- | --- | --- |
 | Colunas de cada fonte | A ordem das colunas, o separador e o número de linhas de cabeçalho podiam variar entre arquivos. | O leitor usa o `meta.xml` para associar cada coluna ao termo Darwin Core. No DuckDB, campos fora do esquema da tabela são omitidos e os registros afetados são contabilizados. [Leitor do DwC-A][leitor], [esquema na ingestão][esquema] |
-| Tipos e valores ausentes | Datas, coordenadas e contagens vinham como texto. Algumas fontes usavam marcadores como `\N`, `NULL` e `NA`. | Convertemos datas e números nos campos previstos. Para um intervalo de datas, usamos o início. Os marcadores passam a ser tratados como valores ausentes. [Conversões no código][tipos] |
+| Tipos e valores ausentes | Datas, coordenadas e contagens vinham como texto. Algumas fontes usavam marcadores como `\N`, `NULL` e `NA`. | Convertemos datas e números nos campos previstos. Para um intervalo de datas, usamos o início. Uma data que não se converte, como `8-XI-2007`, fica vazia em `eventDate`, e o texto original vai para `verbatimEventDate`, se este estiver vazio. Os marcadores passam a ser tratados como valores ausentes. [Conversões no código][tipos] |
 | Coordenadas suspeitas | Algumas ocorrências tinham latitude ou longitude numérica fora dos limites possíveis. | A ocorrência é mantida e recebe `hasSuspectCoordinates` quando a latitude fica fora de −90 a 90 ou a longitude fica fora de −180 a 180. [Sinalização na ingestão][coordenadas], [limites aplicados][limites] |
+| IDs de táxon repetidos entre catálogos | Flora e Fauna numeram os táxons de forma independente e compartilham 84.468 números. | O `taxonID` ganha o prefixo `P` (Flora) ou `A` (Fauna). O prefixo também entra nos campos que apontam para outros táxons, como `acceptedNameUsageID` e `relatedTaxonID`. |
+| Coleções estrangeiras no GBIF | O arquivo do GBIF traz só o código do país, e os números de ocorrência de instituições diferentes podem coincidir. | `country` recebe `Brasil`. O `occurrenceID` é mantido se for global (URI, URN ou UUID); caso contrário, usamos o endereço do registro no GBIF. Regras na [ADR 0007](./adr/0007-colecoes-estrangeiras-via-download-do-gbif.md). |
 
 ## Casos dos importadores anteriores
 
 | Harmonização | Como chegava | O que fizemos na importação |
 | --- | --- | --- |
 | Distribuição da fauna e da flora em campos diferentes | A fauna publicava a distribuição em `locality`, com valores separados por ponto e vírgula. A flora usava várias linhas com `locationID`. | Os dois formatos alimentavam a lista `distribution.occurrence`. O importador da fauna também deixou de acrescentar `BR-` automaticamente ao ser adaptado a um novo formato da fonte. [Importador da flora][flora], [ajuste na fauna][fauna] |
-| Colisão de IDs entre catálogos | Flora e fauna podiam publicar o mesmo `taxonID` numérico, o que levava à sobrescrita de registros no MongoDB. | A chave do MongoDB passou a ter um prefixo de origem. O mesmo número virava `P12345` na flora e `A12345` na fauna. [Registro da correção][ids] No DuckDB o prefixo voltou em 2026-12-29, aplicado também aos IDs que apontam para outros táxons. |
+| Colisão de IDs entre catálogos | Flora e fauna podiam publicar o mesmo `taxonID` numérico, o que levava à sobrescrita de registros no MongoDB. | A chave do MongoDB passou a ter um prefixo de origem. O mesmo número virava `P12345` na flora e `A12345` na fauna. [Registro da correção][ids] A regra atual está em "Estrutura e ocorrências". |
 | Herbários publicados em vários IPTs | O mesmo herbário podia aparecer no JABOT, no REFLORA e no SpeciesLink. | Para evitar duplicar a importação, a seleção do recurso seguia a ordem de prioridade JABOT → REFLORA → SpeciesLink. [Matriz de seleção de fontes][matriz] |
 | Grafias de países e estados | `brazil` e `BRASIL` indicavam o mesmo país. `RJ` e `rio de janeiro` indicavam o mesmo estado. | O importador anterior gravava `Brasil` e `Rio de Janeiro` nesses casos. A versão DuckDB guarda as grafias publicadas pelas fontes. [Normalização no importador anterior][geografia], [relatório DuckDB][relatorio] |
 

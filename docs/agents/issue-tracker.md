@@ -1,3 +1,9 @@
+---
+type: Playbook
+title: "Issue tracker"
+description: "Como as skills usam as issues do GitHub deste repositório."
+---
+
 # Issue tracker: GitHub
 
 Issues and PRDs for this repo live as GitHub issues. Use the `gh` CLI for all operations.

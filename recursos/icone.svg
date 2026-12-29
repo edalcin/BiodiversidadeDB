@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- Um banco de dados de onde brota uma planta: muitas coleções, um arquivo. -->
+  <defs>
+    <linearGradient id="fundo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2c7a58"/>
+      <stop offset="1" stop-color="#0f2f24"/>
+    </linearGradient>
+    <clipPath id="corpo"><path d="M60 134v64c0 14 30 25 68 25s68-11 68-25v-64z"/></clipPath>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="54" fill="url(#fundo)"/>
+  <path d="M60 134v64c0 14 30 25 68 25s68-11 68-25v-64z" fill="#fbf3d6"/>
+  <path clip-path="url(#corpo)" d="M60 166c0 14 30 25 68 25s68-11 68-25" fill="none" stroke="#1f5a43" stroke-width="9"/>
+  <ellipse cx="128" cy="134" rx="68" ry="25" fill="#f5b800"/>
+  <path d="M128 136V84" fill="none" stroke="#0f2f24" stroke-width="11" stroke-linecap="round"/>
+  <path d="M128 98C92 100 68 80 64 42c38 0 64 20 64 56z" fill="#8fdc9f"/>
+  <path d="M128 84c2-30 24-48 62-48 0 34-24 54-62 48z" fill="#5fc583"/>
+</svg>

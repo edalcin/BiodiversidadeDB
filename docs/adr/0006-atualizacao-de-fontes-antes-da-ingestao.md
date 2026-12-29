@@ -1,3 +1,11 @@
+---
+type: ADR
+title: "Atualização das fontes antes de cada ingestão, com GBIF e só PRESERVED_SPECIMEN"
+description: "Como o CSV de fontes se atualiza antes de cada carga, e o que entra nele."
+tags: [adr, fontes]
+status: stable
+---
+
 # Atualização das fontes antes de cada ingestão, com GBIF e só PRESERVED_SPECIMEN
 
 Substitui o [ADR 0005](0005-atualizacao-manual-de-ipt-sources.md).
