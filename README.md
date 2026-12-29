@@ -35,7 +35,16 @@ Dados sobre espécies brasileiras estão espalhados por centenas de coleções, 
 
 ## O que você pode perguntar
 
-As telas desta página vêm de uma carga de demonstração com 10 das 653 fontes: 1,8 milhão de registros gravados em 3 min 33 s.
+A carga de 2026-12-29 reuniu:
+
+| Registros | |
+|---:|---|
+| **15.438.723** | espécimes de coleções brasileiras e estrangeiras |
+| **3.288.328** | deles guardados em 1.516 coleções de outros países |
+| **314.188** | nomes de animais, plantas, algas e fungos |
+| **189.694** | desses nomes são espécies aceitas |
+
+As consultas abaixo foram feitas nessa base.
 
 ### O que se sabe sobre uma espécie?
 
@@ -46,13 +55,13 @@ Nome aceito, estados e nomes populares, a partir dos catálogos oficiais. Para p
   <img width="720" src="docs/imagens/especie-claro.png" alt="Consulta sobre o pau-brasil, com endemismo, domínio Mata Atlântica, oito estados e quatro nomes populares">
 </picture>
 
-### Onde e quando ela foi coletada?
+### Quais coleções a guardam?
 
-Cada registro guarda data, local, coletor e a coleção de origem.
+Cada registro informa a coleção de origem, a data, o local e o coletor. Coleções brasileiras e estrangeiras aparecem juntas.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/coletas-escuro.png">
-  <img width="720" src="docs/imagens/coletas-claro.png" alt="Consulta com seis das coletas mais antigas de pau-brasil, de 1900 a 1928">
+  <img width="720" src="docs/imagens/coletas-claro.png" alt="Consulta com as seis coleções que têm mais registros de pau-brasil">
 </picture>
 
 ### O que as coleções guardam?
@@ -61,7 +70,7 @@ Cruze as coleções com os catálogos para resumir registros por família, estad
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/familias-escuro.png">
-  <img width="720" src="docs/imagens/familias-claro.png" alt="Consulta com as seis famílias com mais registros; Fabaceae lidera com 112.096">
+  <img width="720" src="docs/imagens/familias-claro.png" alt="Consulta com as seis famílias com mais registros; Fabaceae lidera com 800.797">
 </picture>
 
 Mais exemplos em [Banco de dados](docs/banco-de-dados.md#consultas).
@@ -72,7 +81,7 @@ Mais exemplos em [Banco de dados](docs/banco-de-dados.md#consultas).
 |---|---|
 | [Flora e Funga do Brasil](https://ipt.jbrj.gov.br/jbrj/resource?r=lista_especies_flora_brasil) | Plantas, algas e fungos: nomes, sinônimos e distribuição |
 | [Catálogo Taxonômico da Fauna do Brasil](https://ipt.jbrj.gov.br/jbrj/resource?r=catalogo_taxonomico_da_fauna_do_brasil) | Animais: nomes, sinônimos e distribuição |
-| 651 coleções brasileiras | Espécimes de herbários, museus e coleções zoológicas, publicados em IPTs como SiBBr, JABOT e speciesLink |
+| 647 coleções brasileiras | Espécimes de herbários, museus e coleções zoológicas, publicados em IPTs como SiBBr, JABOT e speciesLink |
 | Coleções estrangeiras, via [GBIF](https://www.gbif.org/) | Cerca de 3,3 milhões de espécimes coletados no Brasil e guardados em outros países. Requer uma conta gratuita |
 
 Entram só coleções formadas principalmente por espécimes preservados (`PRESERVED_SPECIMEN`). A lista fica em [`ipt_sources.csv`](ipt_sources.csv) e se atualiza no início de cada carga, a partir dos inventários dos IPTs e do GBIF. Contagens de 2026-12-29.
@@ -88,7 +97,7 @@ Entram só coleções formadas principalmente por espécimes preservados (`PRESE
 | **Vocabulário** | `NOME_ACEITO` vira `accepted`, `ESPECIE` vira `species`, e assim por diante. |
 | **Tipos** | Datas, coordenadas e contagens deixam de ser texto. Uma data de coleta ilegível vai para `verbatimEventDate`, se esse campo estiver vazio. |
 | **Coordenadas** | Valores impossíveis são marcados em `hasSuspectCoordinates`, não apagados. |
-| **Identificadores** | Flora e Fauna repetem números. O `taxonID` ganha o prefixo `P` ou `A`. |
+| **Identificadores** | Flora e Fauna repetem números. O `taxonID` ganha o prefixo `P` ou `A`. Ocorrências sem identificador recebem um, formado pelo número de catálogo. |
 | **Atualização** | Fontes sem mudança são puladas. Registros retirados da origem saem do banco. |
 
 Grafias de país e estado ficam como cada coleção as publicou. A lista completa está em [Harmonizações](docs/harmonizacoes-darwin-core.md).
@@ -109,12 +118,14 @@ cd BiodiversidadeDB
 go run .
 ```
 
-A primeira compilação demora mais, por causa do DuckDB. No fim da carga, o banco está em `biodiversidade.duckdb` e o terminal mostra o resumo:
+A primeira compilação demora mais, por causa do DuckDB. A carga completa levou cerca de 1 hora e gerou um arquivo de 3,8 GB. No fim, o terminal mostra o resumo, como nesta demonstração com 10 fontes:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/relatorio-escuro.png">
   <img src="docs/imagens/relatorio-claro.png" alt="Fim da carga: dez fontes com sucesso e 1.811.921 registros inseridos em 3 minutos e 33 segundos">
 </picture>
+
+Se alguma fonte estiver fora do ar, o programa termina com `exit status 3`, mas grava todas as outras. Execute de novo mais tarde para tentar as que faltaram.
 
 Pode interromper com <kbd>Ctrl</kbd>+<kbd>C</kbd>. Na próxima execução, as fontes concluídas são puladas.
 

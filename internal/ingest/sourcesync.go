@@ -54,6 +54,24 @@ var inventoryHosts = []inventoryHost{
 // its rows are removed from the CSV and its GBIF datasets are skipped.
 const refloraIPT = "ipt.jbrj.gov.br/reflora/"
 
+// repatriatedTags are tag prefixes of SiBBr resources that republish old GBIF
+// and Tropicos extracts of foreign collections. The GBIF download already
+// brings those records, current and with their original identifiers.
+var repatriatedTags = []string{"repatriados_brasil_", "tropicos_01"}
+
+// ignoredReason says why a resource is never a source, or returns "".
+func ignoredReason(baseURL, tag string) string {
+	if strings.HasPrefix(stripScheme(baseURL), refloraIPT) {
+		return "REFLORA é ignorado"
+	}
+	for _, p := range repatriatedTags {
+		if strings.HasPrefix(strings.ToLower(tag), p) {
+			return "dados repatriados já vêm do GBIF"
+		}
+	}
+	return ""
+}
+
 // ignoredGBIF lists GBIF-registered archives (URL prefixes, without scheme)
 // that never become sources.
 var ignoredGBIF = []string{
@@ -202,8 +220,8 @@ func mergeSources(sources []IPTSource, found []candidate, verdicts []verdict, ho
 			rows = append(rows, row{src: s, cand: -1})
 			continue
 		}
-		if strings.HasPrefix(stripScheme(s.BaseURL), refloraIPT) {
-			out.Removed = append(out.Removed, SourceChange{s, "REFLORA é ignorado"})
+		if reason := ignoredReason(s.BaseURL, s.Tag); reason != "" {
+			out.Removed = append(out.Removed, SourceChange{s, reason})
 			continue
 		}
 		i, ok := byKey[resourceKey(s.BaseURL, s.Tag)]
@@ -277,7 +295,7 @@ func mergeSources(sources []IPTSource, found []candidate, verdicts []verdict, ho
 		out.Skipped = append(out.Skipped, SourceChange{newSource(found[i]), "tag já usada por " + by})
 	}
 	for i, c := range found {
-		if inCSV[i] || verdicts[i] == notPreserved {
+		if inCSV[i] || verdicts[i] == notPreserved || ignoredReason(c.BaseURL, c.Tag) != "" {
 			continue
 		}
 		if verdicts[i] == undetermined {

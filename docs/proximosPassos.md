@@ -11,9 +11,14 @@ generated: { by: claude-code/fable-5-2, at: 2026-11-14T00:00:00Z }
 
 Atualizado em 2026-12-29.
 
-## Em andamento: primeira carga completa
+## Primeira carga completa
 
-Falta concluir a carga com o código atual e conferir totais por fonte, coleções estrangeiras, datas e coordenadas. Depois, atualizar os números do README, que hoje mostra uma carga de demonstração com 10 fontes.
+Concluída e conferida em 2026-12-29: 15.438.723 ocorrências (3.288.328 de 1.516 coleções estrangeiras) e 314.188 táxons. Pendente:
+
+- Quatro fontes não baixam por problema no servidor: `lapcol_refauna1` e `lablep_ec` (503), `dactylomys_lama_esalq_usp` e `geographical_distribution_phlebotomine_vectors_sp_2011` (404).
+- Nove fontes publicam arquivos vazios.
+- Seis fontes têm registros com `occurrenceID` igual ao de outra e ficam sem parte deles, ou sem nenhum: `mnrj_arachnidakury`, `uel_fuel_algae_01`, `mammaliaumida`, `arachnida_ordens_menores_do_museu_nacional`, `lissamphibia` e `reptiliaufmt`. Parecem coleções publicadas duas vezes; falta confirmar.
+- Limites dos dados de origem: 26.830 coordenadas impossíveis (marcadas) e 609.250 registros sem `scientificName`.
 
 ## Apresentação ao GT Repositórios (2026-11-26)
 
@@ -74,11 +79,11 @@ Total: 58 passos em 20 minutos. A parada 1 tem duas interações: a trilha alarg
 
 ## Pendências do projeto (fora da apresentação)
 
-- **Fontes atualizadas antes de cada ingestão** (2026-12-29, [ADR 0006](./adr/0006-atualizacao-de-fontes-antes-da-ingestao.md)): o CSV passou de 785 para 653 fontes, só com coleções de `PRESERVED_SPECIMEN`, e ganhou a coluna `url_gbif`. Pendente:
-  - 231 linhas saíram do CSV. Os registros já ingeridos de fontes retiradas continuam no DuckDB até uma limpeza.
+- **Fontes atualizadas antes de cada ingestão** (2026-12-29, [ADR 0006](./adr/0006-atualizacao-de-fontes-antes-da-ingestao.md)): o CSV passou de 785 para 649 fontes, só com coleções de `PRESERVED_SPECIMEN`, e ganhou a coluna `url_gbif`. Pendente:
+  - 235 linhas saíram do CSV. O banco atual já não tem registros delas. Em outros bancos, retirar uma fonte do CSV não apaga o que já foi gravado.
   - Dois herbários saíram porque declaram outro `basisOfRecord`: RSPF (`FossilSpecimen`) e `mnrj_herbarior`, do Museu Nacional (`MaterialSample`). Parece erro de publicação; voltam sozinhos se o publicador corrigir.
   - O REFLORA passou a ser sempre ignorado. O material estrangeiro agora vem do GBIF.
-- **Coleções estrangeiras via GBIF** (2026-12-29, [ADR 0007](./adr/0007-colecoes-estrangeiras-via-download-do-gbif.md)): implementado e testado com downloads públicos de até 64.590 registros. Login e pedido validados; o arquivo tem 3.292.899 registros. Falta conferir a primeira carga completa.
+- **Coleções estrangeiras via GBIF** (2026-12-29, [ADR 0007](./adr/0007-colecoes-estrangeiras-via-download-do-gbif.md)): implementado e testado com downloads públicos de até 64.590 registros. Login e pedido validados; o arquivo tem 3.292.899 registros, conferidos na primeira carga completa.
 - **Gravação em massa** (2026-12-29): os lotes passam por uma tabela temporária carregada com o Appender do DuckDB, 16 a 21 vezes mais rápido que o `INSERT` anterior. Bancos criados antes desta data devem ser recriados, porque o `taxonID` passou a ter prefixo `P` (flora) ou `A` (fauna).
 - **Fontes temáticas não migradas para o DuckDB:** espécies ameaçadas (CNCFlora, MMA), espécies invasoras (Instituto Hórus) e Unidades de Conservação (CNUC). Previstas para as próximas versões.
 - **Ocorrências sem Harmonização de localidade:** `stateProvince` com 7.729 grafias e `country` com 955 (`reports/occurrence_unique_values.md`, 2026-09-17).

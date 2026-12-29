@@ -98,6 +98,10 @@ Ver `docs/arquitetura.md` para os diagramas C4. Ver `docs/adr/` para as decisõe
 - **Campos computados**: `canonicalName` (`genus + specificEpithet [+ infraspecificEpithet]`), `flatScientificName` (`scientificName` lowercase + strip non-alphanum).
 - **Schema-alvo**: colunas fixas Darwin Core em `internal/duckstore/schema.go` (ver [ADR 0003](docs/adr/0003-esquema-fixo-darwin-core.md)).
 
+## Identificador de `occurrence`
+
+`resolveID` (`internal/ingest/pipeline.go`): `occurrenceID` só com dígitos ganha o prefixo `<tag>:`; ausente, vira `instituição:coleção:catálogo`. A chave é única entre todas as fontes, então um ID local repetido sobrescreve o registro de outra coleção.
+
 ## Agent skills
 
 ### Issue tracker

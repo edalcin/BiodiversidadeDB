@@ -119,6 +119,13 @@ func TestMergeSources(t *testing.T) {
 			verdicts: []verdict{preserved},
 			want:     map[string][]string{"ufg": {jabotURL}},
 		},
+		{
+			name:     "repatriated extracts leave the CSV and do not come back",
+			rows:     []IPTSource{occ("repatriados_brasil_ccby_01", ccURL), occ("aves", ccURL)},
+			found:    []candidate{{Tag: "repatriados_brasil_ccby_01", BaseURL: ccURL, Records: 9}, {Tag: "tropicos_01", BaseURL: ccURL, Records: 9}, {Tag: "aves", BaseURL: ccURL, Records: 9}},
+			verdicts: []verdict{preserved, preserved, preserved},
+			want:     map[string][]string{"aves": {ccURL}},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

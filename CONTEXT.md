@@ -20,7 +20,7 @@ _Avoid_: "catálogo" isolado sem indicar que é por host IPT, não um catálogo 
 
 **Coleção estrangeira**:
 Herbário ou coleção zoológica de instituição de fora do Brasil com espécimes coletados no país. Vem de um download filtrado do GBIF, não de uma Fonte IPT; seus registros têm `datasetID` com prefixo `gbif:`.
-_Avoid_: "repatriado" (termo do REFLORA, que não é mais fonte).
+_Avoid_: "repatriado" (termo do REFLORA e dos extratos do SiBBr, que não são mais fontes).
 
 **Harmonização**:
 O processo de normalizar um registro bruto de uma Fonte IPT para o vocabulário, os tipos e a estrutura do Darwin Core antes da gravação no banco — inclui coerção de tipos, tradução PT→EN de valores canônicos, filtragem de táxons não-folha, e descarte de campos fora do padrão DwC.

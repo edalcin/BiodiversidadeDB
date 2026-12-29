@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"time"
 
 	"biodiversidade-online/internal/config"
@@ -22,7 +23,7 @@ type RunConfig struct {
 	Source         Source
 	SourceID       string        // datasetID; overrides string(Source) as the "source" value in ingest_runs
 	DatasetName    string        // datasetName; the IPT source's display name (CSV "nome" column)
-	TaxonIDPrefix  string // see IPTSource.TaxonIDPrefix
+	TaxonIDPrefix  string        // see IPTSource.TaxonIDPrefix
 	GBIF           *GBIFDownload // set when the source is a GBIF download instead of an IPT archive
 	Tipo           string        // "taxa" or "ocorrencias", recorded on the ingest_runs audit row
 	IPTURLOverride string        // DwC-A download URL for this run (built from the IPT sources CSV)
@@ -382,8 +383,17 @@ func Run(ctx context.Context, rc RunConfig) (duckstore.RunRecord, error) {
 func resolveID(doc map[string]any, idField, source string, record map[string]string) (string, bool) {
 	if v, ok := doc[idField]; ok {
 		if s, ok := v.(string); ok && s != "" {
+			// occurrenceID is the key of a table shared by all sources, and
+			// some number their records 1, 2, 3...
+			if idField == "occurrenceID" && isDigits(s) {
+				return source + ":" + s, true
+			}
 			return s, true
 		}
+	}
+
+	if idField == "occurrenceID" {
+		return catalogID(source, record)
 	}
 
 	// Fallback for taxa: source:scientificNameID
@@ -399,6 +409,25 @@ func resolveID(doc map[string]any, idField, source string, record map[string]str
 	}
 
 	return "", false
+}
+
+// catalogID identifies an occurrence published without occurrenceID by its
+// institution, collection and catalog number. The source tag stands in for the
+// first two when either is missing.
+func catalogID(source string, record map[string]string) (string, bool) {
+	catalog := strings.TrimSpace(record["catalogNumber"])
+	if nullValues[catalog] {
+		return "", false
+	}
+	inst, coll := strings.TrimSpace(record["institutionCode"]), strings.TrimSpace(record["collectionCode"])
+	if nullValues[inst] || nullValues[coll] {
+		return source + ":" + catalog, true
+	}
+	return inst + ":" + coll + ":" + catalog, true
+}
+
+func isDigits(s string) bool {
+	return strings.Trim(s, "0123456789") == ""
 }
 
 func checkCoordinates(doc map[string]any, recNum int64, log *slog.Logger, warnings *[]string, maxW int) int64 {
