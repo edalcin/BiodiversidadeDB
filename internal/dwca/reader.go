@@ -2,6 +2,7 @@ package dwca
 
 import (
 	"archive/zip"
+	"bufio"
 	"encoding/csv"
 	"fmt"
 	"io"
@@ -11,16 +12,37 @@ import (
 // Record maps DwC term URIs to string values.
 type Record map[string]string
 
+type rowReader interface {
+	Read() ([]string, error)
+}
+
+// plainReader splits lines on the delimiter with no quoting, for files that
+// declare fieldsEnclosedBy="". Reading those as CSV would make a field that
+// starts with a quote swallow the records after it.
+type plainReader struct {
+	r   *bufio.Reader
+	sep string
+}
+
+func (p *plainReader) Read() ([]string, error) {
+	line, err := p.r.ReadString('\n')
+	if err != nil && (err != io.EOF || line == "") {
+		return nil, err
+	}
+	line = strings.TrimSuffix(strings.TrimSuffix(line, "\n"), "\r")
+	return strings.Split(line, p.sep), nil
+}
+
 type Reader struct {
 	zr        *zip.ReadCloser
 	rc        io.ReadCloser
-	csv       *csv.Reader
+	rows      rowReader
 	indexTerm map[int]string // column index → DwC term
 	idIndex   int
 	done      bool
 }
 
-func newReader(zr *zip.ReadCloser, f *zip.File, fields []Field, idIndex int, sep string, skipLines int) (*Reader, error) {
+func newReader(zr *zip.ReadCloser, f *zip.File, fields []Field, idIndex int, sep string, enclosedBy *string, skipLines int) (*Reader, error) {
 	rc, err := f.Open()
 	if err != nil {
 		zr.Close()
@@ -35,14 +57,20 @@ func newReader(zr *zip.ReadCloser, f *zip.File, fields []Field, idIndex int, sep
 		}
 	}
 
-	cr := csv.NewReader(rc)
-	cr.Comma = delimiter
-	cr.LazyQuotes = true
-	cr.FieldsPerRecord = -1
+	var rows rowReader
+	if enclosedBy != nil && *enclosedBy == "" {
+		rows = &plainReader{r: bufio.NewReaderSize(rc, 1<<20), sep: string(delimiter)}
+	} else {
+		cr := csv.NewReader(rc)
+		cr.Comma = delimiter
+		cr.LazyQuotes = true
+		cr.FieldsPerRecord = -1
+		rows = cr
+	}
 
 	// Skip header lines
 	for i := 0; i < skipLines; i++ {
-		if _, err := cr.Read(); err != nil {
+		if _, err := rows.Read(); err != nil {
 			if err == io.EOF {
 				break
 			}
@@ -63,7 +91,7 @@ func newReader(zr *zip.ReadCloser, f *zip.File, fields []Field, idIndex int, sep
 	return &Reader{
 		zr:        zr,
 		rc:        rc,
-		csv:       cr,
+		rows:      rows,
 		indexTerm: indexTerm,
 		idIndex:   idIndex,
 	}, nil
@@ -74,7 +102,7 @@ func (r *Reader) Read() (Record, error) {
 		return nil, io.EOF
 	}
 
-	row, err := r.csv.Read()
+	row, err := r.rows.Read()
 	if err != nil {
 		r.done = true
 		return nil, err

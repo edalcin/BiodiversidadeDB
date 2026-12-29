@@ -20,6 +20,8 @@ var dateFormats = []string{
 	"2006",
 	"2006-01-02T15:04:05Z",
 	"2006-01-02T15:04:05-07:00",
+	"2006-01-02T15:04:05",
+	"2006-01-02T15:04",
 }
 
 func parseDate(s string) (time.Time, bool) {

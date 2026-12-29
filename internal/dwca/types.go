@@ -13,6 +13,7 @@ type Core struct {
 	RowType            string  `xml:"rowType,attr"`
 	FieldsTerminatedBy string  `xml:"fieldsTerminatedBy,attr"`
 	LinesTerminatedBy  string  `xml:"linesTerminatedBy,attr"`
+	FieldsEnclosedBy   *string `xml:"fieldsEnclosedBy,attr"` // nil if absent
 	Encoding           string  `xml:"encoding,attr"`
 	IgnoreHeaderLines  int     `xml:"ignoreHeaderLines,attr"`
 	Files              Files   `xml:"files"`
@@ -24,6 +25,7 @@ type Extension struct {
 	RowType            string  `xml:"rowType,attr"`
 	FieldsTerminatedBy string  `xml:"fieldsTerminatedBy,attr"`
 	LinesTerminatedBy  string  `xml:"linesTerminatedBy,attr"`
+	FieldsEnclosedBy   *string `xml:"fieldsEnclosedBy,attr"` // nil if absent
 	Encoding           string  `xml:"encoding,attr"`
 	IgnoreHeaderLines  int     `xml:"ignoreHeaderLines,attr"`
 	Files              Files   `xml:"files"`

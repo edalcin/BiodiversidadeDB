@@ -111,6 +111,23 @@ func execBatchUpsert(ctx context.Context, tx *sql.Tx, table string, cols []strin
 	return nil
 }
 
+// lastByID keeps the last document of each ID. Publishers repeat IDs, and a
+// repeat within one INSERT violates the primary key and fails the whole
+// source; across batches the last one already wins.
+func lastByID(docs []map[string]any, key string) []map[string]any {
+	pos := make(map[any]int, len(docs))
+	out := make([]map[string]any, 0, len(docs))
+	for _, d := range docs {
+		if i, ok := pos[d[key]]; ok {
+			out[i] = d
+			continue
+		}
+		pos[d[key]] = len(out)
+		out = append(out, d)
+	}
+	return out
+}
+
 func collectIDs(docs []map[string]any, key string) []string {
 	ids := make([]string, 0, len(docs))
 	for _, d := range docs {
@@ -222,6 +239,7 @@ func (s *Store) UpsertOccurrences(ctx context.Context, runID string, docs []map[
 	if len(docs) == 0 {
 		return UpsertResult{}, nil
 	}
+	docs = lastByID(docs, "occurrenceID")
 	now := time.Now().UTC()
 	ids := collectIDs(docs, "occurrenceID")
 

@@ -38,6 +38,16 @@ func (s *Store) DeleteNotSeenTaxon(ctx context.Context, datasetID, runID string)
 	return n, nil
 }
 
+// DeleteNotSeenOccurrenceByPrefix is DeleteNotSeenOccurrence for a source that
+// spans many datasets, whose datasetIDs share a prefix.
+func (s *Store) DeleteNotSeenOccurrenceByPrefix(ctx context.Context, prefix, runID string) (int64, error) {
+	res, err := s.DB.ExecContext(ctx, `DELETE FROM occurrence WHERE starts_with("datasetID", ?) AND "ingestRunId" <> ?`, prefix, runID)
+	if err != nil {
+		return 0, err
+	}
+	return res.RowsAffected()
+}
+
 // DeleteNotSeenOccurrence removes occurrence rows scoped to datasetID that
 // were not touched by runID.
 func (s *Store) DeleteNotSeenOccurrence(ctx context.Context, datasetID, runID string) (int64, error) {

@@ -16,6 +16,8 @@ type Config struct {
 	LogFormat      string
 	HTTPTimeoutMin int
 	CacheDir       string
+	GBIFUser       string // both empty: foreign collections are not imported
+	GBIFPassword   string
 }
 
 // ConfigError signals exit code 2 (configuration error).
@@ -77,6 +79,11 @@ func Load(path string, dryRun bool) (*Config, error) {
 		IPTSourcesCSV: resolveDataPath(envOr("IPT_SOURCES_CSV", "./ipt_sources.csv")),
 		LogLevel:      envOr("LOG_LEVEL", "info"),
 		LogFormat:     envOr("LOG_FORMAT", "text"),
+		GBIFUser:      os.Getenv("GBIF_USER"),
+		GBIFPassword:  os.Getenv("GBIF_PWD"),
+	}
+	if (cfg.GBIFUser == "") != (cfg.GBIFPassword == "") {
+		return nil, &ConfigError{Msg: "GBIF_USER and GBIF_PWD must be set together"}
 	}
 
 	if v := os.Getenv("BULK_BATCH_SIZE"); v != "" {

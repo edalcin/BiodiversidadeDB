@@ -137,7 +137,7 @@ func CoreReader(zipPath string) (*Reader, error) {
 	}
 
 	return newReader(zr, f, archive.Core.Fields, archive.Core.ID.Index,
-		archive.Core.FieldsTerminatedBy, archive.Core.IgnoreHeaderLines)
+		archive.Core.FieldsTerminatedBy, archive.Core.FieldsEnclosedBy, archive.Core.IgnoreHeaderLines)
 }
 
 // ExtensionReader returns a Reader for the named extension rowType.
@@ -170,7 +170,36 @@ func ExtensionReader(zipPath, rowType string) (*Reader, error) {
 	}
 
 	return newReader(zr, f, ext.Fields, ext.CoreID.Index,
-		ext.FieldsTerminatedBy, ext.IgnoreHeaderLines)
+		ext.FieldsTerminatedBy, ext.FieldsEnclosedBy, ext.IgnoreHeaderLines)
+}
+
+// DatasetTitles returns the titles of the datasets that make up a GBIF
+// download, by dataset key. Such archives carry one dataset/<key>.xml each.
+func DatasetTitles(zipPath string) (map[string]string, error) {
+	zr, err := zip.OpenReader(zipPath)
+	if err != nil {
+		return nil, err
+	}
+	defer zr.Close()
+
+	titles := make(map[string]string)
+	for _, f := range zr.File {
+		name, ok := strings.CutPrefix(f.Name, "dataset/")
+		if !ok || !strings.HasSuffix(name, ".xml") {
+			continue
+		}
+		rc, err := f.Open()
+		if err != nil {
+			return nil, err
+		}
+		data, err := io.ReadAll(rc)
+		rc.Close()
+		if err != nil {
+			return nil, err
+		}
+		titles[strings.TrimSuffix(name, ".xml")] = parseEml(data).Title
+	}
+	return titles, nil
 }
 
 func findFile(zr *zip.ReadCloser, name string) *zip.File {

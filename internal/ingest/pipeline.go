@@ -20,10 +20,11 @@ const progressLogThreshold = 50000
 type RunConfig struct {
 	Cfg            *config.Config
 	Source         Source
-	SourceID       string // datasetID; overrides string(Source) as the "source" value in ingest_runs
-	DatasetName    string // datasetName; the IPT source's display name (CSV "nome" column)
-	Tipo           string // "taxa" or "ocorrencias", recorded on the ingest_runs audit row
-	IPTURLOverride string // DwC-A download URL for this run (built from the IPT sources CSV)
+	SourceID       string        // datasetID; overrides string(Source) as the "source" value in ingest_runs
+	DatasetName    string        // datasetName; the IPT source's display name (CSV "nome" column)
+	GBIF           *GBIFDownload // set when the source is a GBIF download instead of an IPT archive
+	Tipo           string        // "taxa" or "ocorrencias", recorded on the ingest_runs audit row
+	IPTURLOverride string        // DwC-A download URL for this run (built from the IPT sources CSV)
 	DryRun         bool
 	Log            *slog.Logger
 	Store          *duckstore.Store
@@ -57,6 +58,31 @@ func Run(ctx context.Context, rc RunConfig) (duckstore.RunRecord, error) {
 	logVerbose := rc.Log.Info
 	if rc.SilentPipeline {
 		logVerbose = rc.Log.Debug
+	}
+
+	// unchanged reports whether packageID was already ingested, marking the
+	// run as skipped if so.
+	unchanged := func(packageID string) bool {
+		if rc.DryRun || rc.Store == nil || packageID == "" {
+			return false
+		}
+		last, err := rc.Store.LastSuccessfulRun(ctx, sourceStr)
+		if err != nil || packageID != last.DwCA.PackageID {
+			return false
+		}
+		logVerbose("versao identica, fonte ignorada",
+			"packageId", packageID,
+			"last_run_at", last.FinishedAt,
+		)
+		run.Status = "skipped"
+		run.FinishedAt = time.Now()
+		run.DurationSec = time.Since(started).Seconds()
+		return true
+	}
+
+	// The key of a GBIF download is known upfront: skip before fetching it.
+	if rc.GBIF != nil && unchanged(rc.GBIF.Key) {
+		return run, nil
 	}
 
 	iptURL := rc.IPTURLOverride
@@ -98,6 +124,19 @@ func Run(ctx context.Context, rc RunConfig) (duckstore.RunRecord, error) {
 		return run, fmt.Errorf("open archive: %w", err)
 	}
 
+	var gbifTitles map[string]string
+	if rc.GBIF != nil {
+		archive.Metadata = dwca.EmlMetadata{
+			PackageID: rc.GBIF.Key,
+			PubDate:   rc.GBIF.Created,
+			Title:     "GBIF Occurrence Download https://doi.org/" + rc.GBIF.DOI,
+		}
+		if gbifTitles, err = dwca.DatasetTitles(zipPath); err != nil {
+			run.ErrorMessage = err.Error()
+			return run, fmt.Errorf("read archive datasets: %w", err)
+		}
+	}
+
 	run.DwCA.PackageID = archive.Metadata.PackageID
 	run.DwCA.PubDate = archive.Metadata.PubDate
 	run.DwCA.Version = archive.Metadata.Version
@@ -117,20 +156,8 @@ func Run(ctx context.Context, rc RunConfig) (duckstore.RunRecord, error) {
 
 	// Skip if dataset version unchanged since last successful ingest.
 	// Uses packageId (EML root attribute) as primary version fingerprint.
-	if !rc.DryRun && rc.Store != nil {
-		if last, err := rc.Store.LastSuccessfulRun(ctx, sourceStr); err == nil {
-			curPkg := archive.Metadata.PackageID
-			if curPkg != "" && curPkg == last.DwCA.PackageID {
-				logVerbose("versao identica, fonte ignorada",
-					"packageId", curPkg,
-					"last_run_at", last.FinishedAt,
-				)
-				run.Status = "skipped"
-				run.FinishedAt = time.Now()
-				run.DurationSec = time.Since(started).Seconds()
-				return run, nil
-			}
-		}
+	if unchanged(archive.Metadata.PackageID) {
+		return run, nil
 	}
 
 	schema := schemaForSource(rc.Source)
@@ -238,6 +265,10 @@ func Run(ctx context.Context, rc RunConfig) (duckstore.RunRecord, error) {
 			}
 		}
 
+		if rc.GBIF != nil {
+			normalizeGBIFRecord(record)
+		}
+
 		// Build document, dropping any field outside the fixed schema.
 		doc, dropped := coerceRecord(record, schema)
 		if dropped > 0 {
@@ -257,6 +288,11 @@ func Run(ctx context.Context, rc RunConfig) (duckstore.RunRecord, error) {
 		doc[idField] = id
 		doc["datasetID"] = sourceStr
 		doc["datasetName"] = rc.DatasetName
+		if rc.GBIF != nil {
+			dropUncoerced(doc, schema)
+			doc["datasetID"] = gbifDatasetPrefix + record["datasetKey"]
+			doc["datasetName"] = gbifTitles[record["datasetKey"]]
+		}
 
 		// Validate required fields
 		if rc.Source != SourceOccurrence {
@@ -308,7 +344,11 @@ func Run(ctx context.Context, rc RunConfig) (duckstore.RunRecord, error) {
 		case SourceTaxon:
 			removed, err = rc.Store.DeleteNotSeenTaxon(ctx, sourceStr, runID)
 		case SourceOccurrence:
-			removed, err = rc.Store.DeleteNotSeenOccurrence(ctx, sourceStr, runID)
+			if rc.GBIF != nil {
+				removed, err = rc.Store.DeleteNotSeenOccurrenceByPrefix(ctx, gbifDatasetPrefix, runID)
+			} else {
+				removed, err = rc.Store.DeleteNotSeenOccurrence(ctx, sourceStr, runID)
+			}
 		}
 		if err != nil {
 			run.ErrorMessage = err.Error()

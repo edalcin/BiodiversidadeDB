@@ -9,8 +9,12 @@ Um repositório publicado via IPT (Integrated Publishing Toolkit) que expõe um 
 _Avoid_: "dataset" ou "repositório" isolado sem deixar claro que é uma fonte IPT.
 
 **Inventário do IPT**:
-A lista de recursos publicados por um IPT, obtida do endpoint `inventory/v2/dataset?type=dwca` daquele host. Usada para descobrir e atualizar as linhas de `ipt_sources.csv` (uma por recurso `core=OCCURRENCE`), nunca para preencher campos que a API não fornece (`kingdom`, `repositorio` continuam curados à mão).
-_Avoid_: "catálogo" isolado sem indicar que é por host IPT, não um catálogo global.
+A lista de recursos publicados por um IPT, obtida do endpoint `inventory/v2/dataset?type=dwca` daquele host. Usada para descobrir e atualizar as linhas de `ipt_sources.csv` (uma por recurso `core=OCCURRENCE` formado principalmente por `PRESERVED_SPECIMEN`), nunca para preencher campos que a API não fornece (`kingdom`, `repositorio` continuam curados à mão).
+_Avoid_: "catálogo" isolado sem indicar que é por host IPT, não um catálogo global. O catálogo global é o registro do GBIF, que complementa os inventários e preenche a coluna `url_gbif`.
+
+**Coleção estrangeira**:
+Herbário ou coleção zoológica de instituição de fora do Brasil com espécimes coletados no país. Vem de um download filtrado do GBIF, não de uma Fonte IPT; seus registros têm `datasetID` com prefixo `gbif:`.
+_Avoid_: "repatriado" (termo do REFLORA, que não é mais fonte).
 
 **Harmonização**:
 O processo de normalizar um registro bruto de uma Fonte IPT para o vocabulário, os tipos e a estrutura do Darwin Core antes da gravação no banco — inclui coerção de tipos, tradução PT→EN de valores canônicos, filtragem de táxons não-folha, e descarte de campos fora do padrão DwC.

@@ -51,8 +51,12 @@ go build -trimpath -ldflags="-s -w" -o bin/ .
 go test ./...
 go vet ./...
 
-# Dry run (sem gravação no DuckDB)
+# Dry run (sem gravação no DuckDB nem no ipt_sources.csv)
 go run . --dry-run
+
+# Só atualizar ipt_sources.csv / só ingerir com o CSV atual
+go run . -update-sources
+go run . -skip-update-sources
 ```
 
 ## Regras obrigatórias
@@ -77,7 +81,7 @@ IPT_SOURCES_CSV=./ipt_sources.csv
 ## Convenções de código
 
 - Pacotes em `internal/` são compartilhados por todo o pipeline (um único binário agora, não mais três)
-- `main.go`: parse flags → config.Load → duckstore.Connect → LoadIPTSources → ingest.Run por fonte → exit code
+- `main.go`: parse flags → config.Load → duckstore.Connect → LoadIPTSources → refreshSources (atualiza o CSV, ADR 0006) → ingest.Run por fonte → download do GBIF com coleções estrangeiras (ADR 0007, exige GBIF_USER/GBIF_PWD) → exit code
 - Logging via `log/slog` com handler configurável (text/json); usar `log.Info/Warn/Error` com campos estruturados
 - Erros tipados: `*config.ConfigError` → exit 2; download → exit 3; archive → exit 4; duckdb → exit 5
 - Testes unitários em `internal/dwca/` e `internal/ingest/` usando stdlib `testing`; sem mocks de banco

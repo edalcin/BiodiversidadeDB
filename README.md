@@ -44,7 +44,7 @@ C4Container
 
     Person(operador, "Operador")
 
-    System_Ext(ipt, "Fontes IPT", "514 fontes listadas em ipt_sources.csv")
+    System_Ext(ipt, "Fontes IPT", "Fontes listadas em ipt_sources.csv")
     SystemDb_Ext(duckdb, "biodiversidade.duckdb", "taxon · occurrence · 6 tabelas de extensão · ingest_runs")
 
     System_Boundary(app, "Script único") {
@@ -73,7 +73,7 @@ C4Container
 
 Uma única execução de `main.go`:
 
-1. Lê `ipt_sources.csv` (registro único de todas as fontes IPT).
+1. Atualiza `ipt_sources.csv` (registro único de todas as fontes IPT) a partir dos inventários dos IPTs e do GBIF. Se a atualização falhar, segue com o CSV atual (ver [ADR 0006](docs/adr/0006-atualizacao-de-fontes-antes-da-ingestao.md)).
 2. Processa, em sequência, todas as fontes do tipo `taxa` e depois todas do tipo `ocorrencias` — nessa ordem, numa única conexão de escrita DuckDB (ver [ADR 0002](docs/adr/0002-script-unico-sequencial.md)).
 3. Para cada fonte: baixa o DwC-A mais recente, lê `meta.xml`/`eml.xml`, e pula a fonte se a versão do pacote não mudou desde a última execução bem-sucedida.
 4. Harmoniza cada registro para o vocabulário Darwin Core: mantém apenas táxons-folha (espécie/sub-espécie/variedade/forma), normaliza valores PT→EN, corrige tipos (datas, floats, ints), sinaliza (sem descartar) coordenadas suspeitas, e deduplica/mescla as extensões de táxon antes de gravar.
@@ -120,13 +120,28 @@ HTTP_TIMEOUT_MIN=30                 # timeout HTTP por download, em minutos
 LOG_LEVEL=info                      # debug | info | warn | error
 LOG_FORMAT=text                     # text | json
 CACHE_DIR=                          # opcional — deixe vazio para não cachear downloads
+GBIF_USER=                          # opcional — conta gbif.org (nome de usuário, não o e-mail)
+GBIF_PWD=                           # opcional — senha da conta gbif.org
 ```
 
-Não há mais `MONGO_URI`, `MONGO_DATABASE`, `IPT_FAUNA_URL`, `IPT_FLORA_URL` nem `IPT_OCCURRENCES_CSV`: o par fauna/flora e as 512 coleções de ocorrências vivem agora num único registro (`ipt_sources.csv`).
+Não há mais `MONGO_URI`, `MONGO_DATABASE`, `IPT_FAUNA_URL`, `IPT_FLORA_URL` nem `IPT_OCCURRENCES_CSV`: o par fauna/flora e as coleções de ocorrências vivem agora num único registro (`ipt_sources.csv`).
 
 ## Fontes IPT (`ipt_sources.csv`)
 
-Registro único na raiz do repositório, colunas `tipo,nome,repositorio,kingdom,tag,url`, onde `tipo` é `taxa` ou `ocorrencias`. Contagem atual (verificada em 2026-09-14): **514 fontes** — 2 do tipo `taxa` (Flora e Funga do Brasil, Catálogo Taxonômico da Fauna do Brasil) e 512 do tipo `ocorrencias` (INPA, MPEG, SIBBR, speciesLink e outras instituições).
+Registro único na raiz do repositório, colunas `tipo,nome,repositorio,kingdom,tag,url,url_gbif`, onde `tipo` é `taxa` ou `ocorrencias` e `url_gbif` é a URL do recurso registrada no GBIF (vazia se ele não foi encontrado lá). Contagem em 2026-12-29: **653 fontes**, 2 do tipo `taxa` (Flora e Funga do Brasil, Catálogo Taxonômico da Fauna do Brasil) e 651 do tipo `ocorrencias`.
+
+As fontes `ocorrencias` são atualizadas no início de cada execução: só entram coleções formadas principalmente por `PRESERVED_SPECIMEN`, sem `SAMPLING_EVENT`. Regras no [ADR 0006](docs/adr/0006-atualizacao-de-fontes-antes-da-ingestao.md).
+
+```bash
+go run .                              # atualiza o CSV e depois a base
+go run . -update-sources              # só atualiza o CSV
+go run . -update-sources -dry-run     # mostra o que mudaria no CSV, sem gravar
+go run . -skip-update-sources         # só atualiza a base, com o CSV atual
+```
+
+## Coleções estrangeiras (GBIF)
+
+Com `GBIF_USER` e `GBIF_PWD` no `.env`, cada execução também importa os espécimes coletados no Brasil e guardados em herbários e coleções zoológicas de outros países (NY, Kew, Smithsonian, Paris etc.), por um download único do GBIF. Esses registros têm `datasetID` começando por `gbif:`. Regras no [ADR 0007](docs/adr/0007-colecoes-estrangeiras-via-download-do-gbif.md).
 
 ## Banco de Dados (`biodiversidade.duckdb`)
 
@@ -135,7 +150,7 @@ Arquivo DuckDB local, gerado pela execução do script e **não versionado** (ve
 | Tabela | Conteúdo | Chave |
 |---|---|---|
 | `taxon` | Táxons-folha (fauna + flora) com colunas DwC fixas, `canonicalName`/`flatScientificName` computados, e colunas de proveniência (`datasetID`, `datasetName`, `ingestRunId`, `ingestedAt`) | `taxonID` |
-| `occurrence` | Registros de ocorrência das 512 fontes | `occurrenceID` |
+| `occurrence` | Registros de ocorrência das fontes `ocorrencias` | `occurrenceID` |
 | `taxon_vernacular_name`, `taxon_distribution`, `taxon_species_profile`, `taxon_reference`, `taxon_types_and_specimen`, `taxon_resource_relationship` | Extensões DwC-A do táxon, normalizadas em tabelas próprias (ver [ADR 0004](docs/adr/0004-tabelas-normalizadas-para-extensoes.md)) | FK `taxonID` |
 | `ingest_runs` | Auditoria de cada execução por fonte: contadores, status, avisos, bookkeeping de versão para pular execuções repetidas | — |
 

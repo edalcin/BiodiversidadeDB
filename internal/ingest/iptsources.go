@@ -3,6 +3,7 @@ package ingest
 import (
 	"encoding/csv"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -15,6 +16,7 @@ type IPTSource struct {
 	Kingdom     string
 	Tag         string
 	BaseURL     string
+	URLGBIF     string // archive URL registered in GBIF; empty if not published there
 }
 
 // DwCAURL returns the full DwC-A archive download URL for this source.
@@ -66,8 +68,12 @@ func LoadIPTSources(csvPath string) ([]IPTSource, error) {
 	var sources []IPTSource
 	for {
 		row, err := r.Read()
-		if err != nil {
+		if err == io.EOF {
 			break
+		}
+		// Stopping silently here would truncate the CSV on the next sync.
+		if err != nil {
+			return nil, fmt.Errorf("read IPT sources CSV %q: %w", csvPath, err)
 		}
 		if len(row) == 0 {
 			continue
@@ -80,6 +86,10 @@ func LoadIPTSources(csvPath string) ([]IPTSource, error) {
 			Kingdom:     strings.TrimSpace(row[idx["kingdom"]]),
 			Tag:         strings.TrimSpace(row[idx["tag"]]),
 			BaseURL:     strings.TrimSpace(row[idx["url"]]),
+		}
+
+		if i, ok := idx["url_gbif"]; ok {
+			src.URLGBIF = strings.TrimSpace(row[i])
 		}
 
 		if src.Tipo == "" || src.Tag == "" || src.BaseURL == "" {
@@ -96,24 +106,28 @@ func LoadIPTSources(csvPath string) ([]IPTSource, error) {
 	return sources, nil
 }
 
-// WriteIPTSources overwrites csvPath with sources, in order, using the same
-// column layout LoadIPTSources reads.
+// WriteIPTSources replaces csvPath with sources, in order, using the same
+// column layout LoadIPTSources reads. It writes to a temporary file first, so
+// an interrupted run never leaves a partial CSV.
 func WriteIPTSources(csvPath string, sources []IPTSource) error {
-	f, err := os.Create(csvPath) // #nosec G304 -- path from operator .env config, not end-user input
+	tmp := csvPath + ".tmp"
+	f, err := os.Create(tmp) // #nosec G304 -- path from operator .env config, not end-user input
 	if err != nil {
-		return fmt.Errorf("create IPT sources CSV %q: %w", csvPath, err)
+		return fmt.Errorf("create IPT sources CSV %q: %w", tmp, err)
 	}
-	defer f.Close()
+	defer os.Remove(tmp) // no-op after a successful rename
 
 	w := csv.NewWriter(f)
-	if err := w.Write([]string{"tipo", "nome", "repositorio", "kingdom", "tag", "url"}); err != nil {
-		return fmt.Errorf("write CSV header: %w", err)
-	}
+	rows := [][]string{{"tipo", "nome", "repositorio", "kingdom", "tag", "url", "url_gbif"}}
 	for _, s := range sources {
-		if err := w.Write([]string{s.Tipo, s.Nome, s.Repositorio, s.Kingdom, s.Tag, s.BaseURL}); err != nil {
-			return fmt.Errorf("write source %q: %w", s.Tag, err)
-		}
+		rows = append(rows, []string{s.Tipo, s.Nome, s.Repositorio, s.Kingdom, s.Tag, s.BaseURL, s.URLGBIF})
 	}
-	w.Flush()
-	return w.Error()
+	if err := w.WriteAll(rows); err != nil {
+		f.Close()
+		return fmt.Errorf("write IPT sources CSV: %w", err)
+	}
+	if err := f.Close(); err != nil {
+		return fmt.Errorf("close IPT sources CSV: %w", err)
+	}
+	return os.Rename(tmp, csvPath)
 }

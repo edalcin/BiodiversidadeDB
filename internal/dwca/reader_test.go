@@ -1,7 +1,12 @@
 package dwca
 
 import (
+	"archive/zip"
 	"io"
+	"os"
+	"path/filepath"
+	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -81,5 +86,61 @@ func TestCoreReader_ReturnsEOF(t *testing.T) {
 	_, err = reader.Read()
 	if err != io.EOF {
 		t.Errorf("expected EOF after drain, got %v", err)
+	}
+}
+
+func TestReaderHonorsUnquotedFiles(t *testing.T) {
+	enclosed := map[string]string{"declared unquoted": ` fieldsEnclosedBy=""`, "declared quoted": ` fieldsEnclosedBy="&quot;"`}
+	for name, attr := range enclosed {
+		t.Run(name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "a.zip")
+			f, err := os.Create(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			zw := zip.NewWriter(f)
+			locality := `"Brejo" perto do rio`
+			if name == "declared quoted" {
+				locality = `"Brejo	perto"`
+			}
+			for file, content := range map[string]string{
+				"meta.xml": strings.Replace(metaXML, `encoding="UTF-8"`+"\n        ignore", `encoding="UTF-8"`+attr+"\n        ignore", 1),
+				"taxa.txt": "h\th\th\th\n1\t" + locality + "\tx\ty\r\n2\tb\tx\ty",
+			} {
+				w, err := zw.Create(file)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if _, err := w.Write([]byte(content)); err != nil {
+					t.Fatal(err)
+				}
+			}
+			zw.Close()
+			f.Close()
+
+			r, err := CoreReader(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer r.Close()
+			var got []string
+			for {
+				rec, err := r.Read()
+				if err == io.EOF {
+					break
+				}
+				if err != nil {
+					t.Fatal(err)
+				}
+				got = append(got, rec["scientificName"]+"|"+rec["kingdom"])
+			}
+			want := []string{`"Brejo" perto do rio|y`, "b|y"}
+			if name == "declared quoted" {
+				want[0] = "Brejo\tperto|y"
+			}
+			if !reflect.DeepEqual(got, want) {
+				t.Errorf("got %q, want %q", got, want)
+			}
+		})
 	}
 }

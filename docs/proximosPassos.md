@@ -70,7 +70,11 @@ Total: 58 passos em 20 minutos. A parada 1 tem duas interações: a trilha alarg
 
 ## Pendências do projeto (fora da apresentação)
 
-- **README desatualizado:** diz 514 Fontes IPT (2 de táxons + 512 de ocorrências). O `ipt_sources.csv` tem 785 (2 + 783) desde `a708577`.
+- **Fontes atualizadas antes de cada ingestão** (2026-12-29, [ADR 0006](./adr/0006-atualizacao-de-fontes-antes-da-ingestao.md)): o CSV passou de 785 para 653 fontes, só com coleções de `PRESERVED_SPECIMEN`, e ganhou a coluna `url_gbif`. Pendente:
+  - 231 linhas saíram do CSV. Os registros já ingeridos de fontes retiradas continuam no DuckDB até uma limpeza.
+  - Dois herbários saíram porque declaram outro `basisOfRecord`: RSPF (`FossilSpecimen`) e `mnrj_herbarior`, do Museu Nacional (`MaterialSample`). Parece erro de publicação; voltam sozinhos se o publicador corrigir.
+  - O REFLORA passou a ser sempre ignorado. O material estrangeiro agora vem do GBIF.
+- **Coleções estrangeiras via GBIF** (2026-12-29, [ADR 0007](./adr/0007-colecoes-estrangeiras-via-download-do-gbif.md)): implementado e testado com downloads públicos de até 64.590 registros. Falta configurar `GBIF_USER` e `GBIF_PWD` no `.env` e fazer a primeira carga completa (cerca de 3,3 milhões de registros; estimativa de 1 hora ou mais).
 - **Fontes temáticas não migradas para o DuckDB:** espécies ameaçadas (CNCFlora, MMA), espécies invasoras (Instituto Hórus) e Unidades de Conservação (CNUC). Previstas para as próximas versões.
 - **Ocorrências sem Harmonização de localidade:** `stateProvince` com 7.729 grafias e `country` com 955 (`reports/occurrence_unique_values.md`, 2026-09-17).
-- **Seleção de herbários duplicados** (JABOT > REFLORA > speciesLink) não tem equivalente no código atual.
+- **Seleção de herbários duplicados** (JABOT > REFLORA > speciesLink): a atualização de fontes resolve só os casos de tag igual, com JABOT antes de speciesLink. O mesmo herbário com tags diferentes ainda entra duas vezes.

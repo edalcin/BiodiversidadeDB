@@ -35,7 +35,8 @@ func run() int {
 		cfgPath       = flag.String("config", ".env", "caminho para o arquivo .env")
 		logLevel      = flag.String("log-level", "", "nível de log: debug, info, warn, error")
 		ver           = flag.Bool("version", false, "imprime versão e sai")
-		updateSources = flag.Bool("update-sources", false, "sincroniza ipt_sources.csv com o inventário de cada IPT (core=OCCURRENCE) e sai, sem ingerir")
+		updateSources = flag.Bool("update-sources", false, "só atualiza ipt_sources.csv (inventários IPT + GBIF) e sai, sem ingerir")
+		skipUpdate    = flag.Bool("skip-update-sources", false, "ingere com o ipt_sources.csv atual, sem atualizá-lo antes")
 	)
 	flag.Parse()
 
@@ -72,8 +73,28 @@ func run() int {
 		log.Error("falha ao carregar CSV de fontes IPT", "path", cfg.IPTSourcesCSV, "err", err)
 		return 2
 	}
+	if *updateSources && *skipUpdate {
+		log.Error("-update-sources e -skip-update-sources sao incompativeis")
+		return 2
+	}
+	if !*skipUpdate {
+		updated, err := refreshSources(ctx, sources, cfg.IPTSourcesCSV, *dryRun)
+		switch {
+		case ctx.Err() != nil:
+			return 130
+		case err != nil && *updateSources:
+			log.Error("falha ao atualizar fontes IPT", "err", err)
+			return 3
+		case err != nil:
+			// The database update must not depend on GBIF or an IPT being up.
+			log.Warn("fontes IPT nao atualizadas; seguindo com o CSV atual", "err", err)
+		default:
+			sources = updated
+		}
+		fmt.Println()
+	}
 	if *updateSources {
-		return runUpdateSources(ctx, sources, cfg.IPTSourcesCSV, *dryRun)
+		return 0
 	}
 	ordered := orderSources(sources)
 	fmt.Printf("Fontes IPT: %d  |  CSV: %s\n", len(ordered), cfg.IPTSourcesCSV)
@@ -90,6 +111,29 @@ func run() int {
 		fmt.Printf("DuckDB: %s\n", cfg.DBPath)
 	} else {
 		fmt.Println("Modo: dry-run (sem gravacao no DuckDB)")
+	}
+
+	// GBIF takes minutes to build the download, so it is requested now and
+	// ingested last.
+	var gbif *ingest.GBIFClient
+	var gbifKey string
+	var gbifErr error
+	switch {
+	case cfg.GBIFUser == "":
+		fmt.Println("Colecoes estrangeiras (GBIF): nao importadas, falta GBIF_USER e GBIF_PWD no .env")
+	case *dryRun:
+		fmt.Println("Colecoes estrangeiras (GBIF): nao solicitadas em dry-run")
+	default:
+		gbif = ingest.NewGBIFClient(cfg.GBIFUser, cfg.GBIFPassword)
+		gbifKey, gbifErr = gbif.Request(ctx)
+		if gbifErr != nil {
+			log.Warn("download do GBIF nao solicitado", "err", gbifErr)
+		} else {
+			fmt.Printf("Colecoes estrangeiras (GBIF): download %s solicitado\n", gbifKey)
+		}
+		ordered = append(ordered, ingest.IPTSource{
+			Tipo: "ocorrencias", Nome: "Coleções estrangeiras com coletas no Brasil", Repositorio: "GBIF", Tag: ingest.GBIFSourceTag,
+		})
 	}
 	fmt.Println()
 
@@ -161,7 +205,24 @@ func run() int {
 			SilentPipeline: true,
 		}
 
-		runRecord, runErr := ingest.Run(ctx, rc)
+		var runRecord duckstore.RunRecord
+		var runErr error
+		if src.Tag == ingest.GBIFSourceTag {
+			runErr = gbifErr
+			if runErr == nil {
+				var dl ingest.GBIFDownload
+				dl, runErr = gbif.Wait(ctx, gbifKey, func(status string) {
+					setStatus(fmt.Sprintf("%s  GBIF preparando o download %s (%s)", prefix, gbifKey, status))
+				})
+				rc.GBIF, rc.IPTURLOverride = &dl, dl.DownloadLink
+			}
+			if runErr != nil {
+				runErr = fmt.Errorf("download GBIF: %w", runErr)
+			}
+		}
+		if runErr == nil {
+			runRecord, runErr = ingest.Run(ctx, rc)
+		}
 
 		if store != nil && runRecord.ID != "" {
 			if werr := store.WriteRun(context.Background(), runRecord); werr != nil {
@@ -208,44 +269,51 @@ func run() int {
 	return exitCode
 }
 
-// runUpdateSources syncs ipt_sources.csv against each distinct IPT host's
-// inventory (core=OCCURRENCE only) and reports the result per host. It never
-// touches the DuckDB file and never runs the ingestion pipeline.
-func runUpdateSources(ctx context.Context, sources []ingest.IPTSource, csvPath string, dryRun bool) int {
-	hosts := make(map[string]bool)
-	for _, s := range sources {
-		hosts[s.BaseURL] = true
-	}
-	fmt.Printf("Sincronizando fontes IPT (core=OCCURRENCE) em %d hosts...\n\n", len(hosts))
+// refreshSources updates ipt_sources.csv from the IPT inventories and GBIF,
+// prints what changed and returns the new source list. With dryRun the CSV is
+// not written. On error the caller's list and the CSV are left as they were.
+func refreshSources(ctx context.Context, sources []ingest.IPTSource, csvPath string, dryRun bool) ([]ingest.IPTSource, error) {
+	fmt.Println("Atualizando fontes IPT (inventarios + GBIF, somente PRESERVED_SPECIMEN)...")
 
-	outcome := ingest.SyncSources(ctx, sources)
-
-	var totalAdded, totalRemoved, failed int
-	for _, h := range outcome.Hosts {
-		if h.Err != nil {
-			failed++
-			fmt.Printf("  %-45s ERRO: %s\n", h.BaseURL, trunc(h.Err.Error(), 60))
-			continue
-		}
-		totalAdded += h.Added
-		totalRemoved += h.Removed
-		fmt.Printf("  %-45s +%d novos, -%d removidos, %d inalterados\n", h.BaseURL, h.Added, h.Removed, h.Unchanged)
+	outcome, err := ingest.SyncSources(ctx, sources)
+	if err != nil {
+		return nil, err
 	}
 
-	fmt.Printf("\nTotal: +%d novos, -%d removidos  (%d/%d hosts com falha)\n",
-		totalAdded, totalRemoved, failed, len(outcome.Hosts))
+	for host, herr := range outcome.HostErrors {
+		fmt.Printf("  !! %s sem resposta, linhas mantidas: %v\n", host, herr)
+	}
+	printChanges("+", "Novas", outcome.Added)
+	printChanges("-", "Removidas", outcome.Removed)
+	printChanges("~", "URL alterada", outcome.Moved)
+	printChanges("=", "Nao incluidas por tag repetida", outcome.Skipped)
+	printChanges("?", "Sem basisOfRecord verificavel", outcome.Undetermined)
+	fmt.Printf("\nFontes: %d -> %d  (+%d, -%d, %d com URL alterada)\n",
+		len(sources), len(outcome.Sources), len(outcome.Added), len(outcome.Removed), len(outcome.Moved))
 
 	if dryRun {
-		fmt.Println("\nModo: dry-run (ipt_sources.csv nao foi gravado)")
-		return 0
+		fmt.Printf("Modo: dry-run (%s nao foi gravado)\n", csvPath)
+		return outcome.Sources, nil
 	}
-
 	if err := ingest.WriteIPTSources(csvPath, outcome.Sources); err != nil {
-		fmt.Printf("\nfalha ao gravar %s: %v\n", csvPath, err)
-		return 2
+		return nil, err
 	}
-	fmt.Printf("\n%s atualizado (%d fontes).\n", csvPath, len(outcome.Sources))
-	return 0
+	fmt.Printf("%s atualizado.\n", csvPath)
+	return outcome.Sources, nil
+}
+
+func printChanges(mark, title string, changes []ingest.SourceChange) {
+	if len(changes) == 0 {
+		return
+	}
+	fmt.Printf("\n%s: %d\n", title, len(changes))
+	for _, c := range changes {
+		line := fmt.Sprintf("  %s %s  %s", mark, c.Source.ResourceURL(), c.Source.Nome)
+		if c.Reason != "" {
+			line += "  (" + c.Reason + ")"
+		}
+		fmt.Println(line)
+	}
 }
 
 // orderSources returns taxa sources first, then ocorrencias sources, each
@@ -364,6 +432,12 @@ func printReport(w io.Writer, results []sourceResult, started time.Time) {
 
 	for i, r := range results {
 		link := fmt.Sprintf("[%s](%s)", r.src.Nome, r.src.ResourceURL())
+		if r.src.Tag == ingest.GBIFSourceTag {
+			link = r.src.Nome
+			if r.run.DwCA.Title != "" {
+				link += " (" + r.run.DwCA.Title + ")" // carries the DOI to cite
+			}
+		}
 		repo := r.src.Repositorio
 
 		var status, lidos, inserted, updated, removed, rejected, errMsg string
