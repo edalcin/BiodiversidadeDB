@@ -20,6 +20,10 @@ Concluída e conferida em 2026-12-29: 15.438.723 ocorrências (3.288.328 de 1.51
 - Seis fontes têm registros com `occurrenceID` igual ao de outra e ficam sem parte deles, ou sem nenhum: `mnrj_arachnidakury`, `uel_fuel_algae_01`, `mammaliaumida`, `arachnida_ordens_menores_do_museu_nacional`, `lissamphibia` e `reptiliaufmt`. Parecem coleções publicadas duas vezes; falta confirmar.
 - Limites dos dados de origem: 26.830 coordenadas impossíveis (marcadas) e 609.250 registros sem `scientificName`.
 
+## Versão e metadados dos arquivos
+
+A tabela `dataset` guarda a versão (`dwcaVersion`) e os metadados EML de cada conjunto de dados. O banco atual foi preenchido em 2026-12-29 sem nova carga: 2.163 linhas, das quais 645 de fontes IPT, todas com versão, e 1.518 de coleções estrangeiras, 639 com versão. As demais não têm versão informada pelo GBIF.
+
 ## Apresentação ao GT Repositórios (2026-11-26)
 
 A apresentação está implementada e publicada em <https://web.dalc.in/202622gtRepositorios/> (`VERSAO` `2026-11-15c`). Documentos e código em [`docs/divulgacao/202622gtRepositorios/`](./divulgacao/202622gtRepositorios/index.md).

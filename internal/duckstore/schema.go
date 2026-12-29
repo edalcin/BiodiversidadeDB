@@ -7,7 +7,8 @@ import (
 )
 
 // ddlStatements creates the fixed Darwin Core schema: two core tables, six
-// taxon extension tables, and one ingest audit table. Executed once at
+// taxon extension tables, one table of dataset metadata, and one ingest audit
+// table. Executed once at
 // startup via CREATE TABLE IF NOT EXISTS so repeated runs are idempotent.
 var ddlStatements = []string{
 	`CREATE TABLE IF NOT EXISTS taxon (
@@ -173,6 +174,35 @@ var ddlStatements = []string{
 		"scientificName" VARCHAR,
 		"taxonomicStatus" VARCHAR,
 		FOREIGN KEY ("taxonID") REFERENCES taxon("taxonID")
+	)`,
+	`CREATE TABLE IF NOT EXISTS dataset (
+		"datasetID" VARCHAR PRIMARY KEY,
+		"dwcaVersion" VARCHAR,
+		"title" VARCHAR,
+		"pubDate" VARCHAR,
+		"organizationName" VARCHAR,
+		"creators" VARCHAR[],
+		"contacts" VARCHAR[],
+		"citation" VARCHAR,
+		"license" VARCHAR,
+		"rights" VARCHAR,
+		"abstract" VARCHAR,
+		"keywords" VARCHAR[],
+		"language" VARCHAR,
+		"geographicCoverage" VARCHAR,
+		"westBoundingCoordinate" DOUBLE,
+		"eastBoundingCoordinate" DOUBLE,
+		"northBoundingCoordinate" DOUBLE,
+		"southBoundingCoordinate" DOUBLE,
+		"taxonomicCoverage" VARCHAR,
+		"temporalCoverage" VARCHAR,
+		"maintenanceUpdateFrequency" VARCHAR,
+		"alternateIdentifiers" VARCHAR[],
+		"packageId" VARCHAR,
+		"dwcaUrl" VARCHAR,
+		"logoUrl" VARCHAR,
+		"metadataCreated" VARCHAR,
+		"ingestRunId" VARCHAR
 	)`,
 	`CREATE TABLE IF NOT EXISTS ingest_runs (
 		"id" VARCHAR PRIMARY KEY,

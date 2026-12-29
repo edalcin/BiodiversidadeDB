@@ -38,7 +38,7 @@ flowchart TB
     subgraph local["Computador do operador"]
         bin["<b>biodiversidade-online</b><br/>Go, linha de comando"]
         csv["<b>ipt_sources.csv</b><br/>Lista de fontes, versionada"]
-        db[("<b>biodiversidade.duckdb</b><br/>Táxons, ocorrências e auditoria")]
+        db[("<b>biodiversidade.duckdb</b><br/>Táxons, ocorrências, metadados e auditoria")]
     end
     op -->|executa| bin
     bin -->|HTTPS| ext
@@ -90,10 +90,11 @@ sequenceDiagram
             P->>D: Grava em lotes
             P->>D: Remove o que saiu da fonte
         end
+        P->>D: Grava versão e metadados em dataset
         P->>D: Registra em ingest_runs
     end
     P->>G: Baixa o arquivo pedido
-    P->>D: Grava as coleções estrangeiras
+    P->>D: Grava as coleções estrangeiras e seus metadados
 ```
 
 ## Gravação

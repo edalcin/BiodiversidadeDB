@@ -46,10 +46,3 @@ type Field struct {
 	Term    string `xml:"term,attr"`
 	Default string `xml:"default,attr"`
 }
-
-type EmlMetadata struct {
-	PackageID string
-	PubDate   string
-	Version   string
-	Title     string
-}

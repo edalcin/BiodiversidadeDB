@@ -35,10 +35,23 @@ erDiagram
         double decimalLongitude
         varchar datasetID
     }
+    dataset ||--o{ occurrence : datasetID
+    dataset ||--o{ taxon : datasetID
+    ingest_runs ||--o{ dataset : ingestRunId
+    dataset {
+        varchar datasetID PK
+        varchar dwcaVersion
+        varchar title
+        varchar pubDate
+        varchar license
+        varchar citation
+        varchar ingestRunId
+    }
     ingest_runs {
         varchar id PK
         varchar source
         varchar status
+        varchar dwcaVersion
         varchar dwcaTitle
         bigint recordsRead
     }
@@ -54,6 +67,29 @@ erDiagram
 | `ingestRunId`, `ingestedAt` | as duas | Carga que gravou o registro |
 
 `datasetID` é a `tag` da fonte em `ipt_sources.csv`. Nas coleções estrangeiras, começa por `gbif:`.
+
+### Metadados e versão de cada conjunto de dados
+
+`dataset` tem uma linha por `datasetID`, com o que o `eml.xml` do Darwin Core Archive informa. Ela descreve a versão **que está no banco**, que pode não ser a última publicada. As ligações com `taxon`, `occurrence` e `ingest_runs` são por valor, sem chave estrangeira declarada.
+
+| Colunas | Conteúdo |
+|---|---|
+| `dwcaVersion` | Versão do arquivo no IPT, como `1.72` |
+| `title`, `abstract`, `keywords`, `language` | Descrição do recurso |
+| `pubDate` | Data de publicação da versão |
+| `organizationName`, `creators`, `contacts` | Instituição do primeiro criador e nomes das pessoas |
+| `citation`, `license`, `rights` | Como citar, URL da licença e texto dos direitos |
+| `geographicCoverage`, `westBoundingCoordinate` e as outras três | Área coberta; as coordenadas envolvem todas as áreas informadas |
+| `taxonomicCoverage`, `temporalCoverage` | Grupos e período; o período segue a ISO 8601 (`início/fim`) |
+| `maintenanceUpdateFrequency` | Frequência de atualização declarada |
+| `packageId`, `alternateIdentifiers`, `dwcaUrl`, `logoUrl` | Identificadores e endereços |
+| `metadataCreated` | Criação dos metadados (`dateStamp`), não da versão |
+| `ingestRunId` | Carga que gravou os dados |
+
+- **`dwcaVersion` é texto.** `1.10` vem depois de `1.9`. Para ordenar, use `string_split(dwcaVersion, '.')::INT[]`.
+- **A versão vem do fim do `packageId`** (`.../v1.72`). O GBIF troca esse identificador nos datasets do seu download; neles, a versão vem da citação que o próprio GBIF gera e fica vazia quando ele não a informa.
+- **E-mails, telefones e endereços** das pessoas não são gravados.
+- `ingest_runs.dwcaVersion` guarda a versão de cada carga, e forma o histórico.
 
 ## Cuidados
 
@@ -127,10 +163,27 @@ COPY (
 ) TO 'paubrasilia.csv' (HEADER);
 ```
 
+### Versão, licença e citação de cada fonte
+
+```sql
+SELECT datasetID, dwcaVersion, title, pubDate, license, citation
+FROM dataset
+ORDER BY title;
+```
+
+### Versão do arquivo de onde veio um registro
+
+```sql
+SELECT o.occurrenceID, d.title, d.dwcaVersion, d.pubDate
+FROM occurrence o
+JOIN dataset d USING (datasetID)
+WHERE o.genus = 'Paubrasilia';
+```
+
 ### Última carga de cada fonte
 
 ```sql
-SELECT source, status, finishedAt, recordsRead, errorMessage
+SELECT source, status, dwcaVersion, finishedAt, recordsRead, errorMessage
 FROM ingest_runs
 QUALIFY row_number() OVER (PARTITION BY source ORDER BY startedAt DESC) = 1
 ORDER BY finishedAt DESC;

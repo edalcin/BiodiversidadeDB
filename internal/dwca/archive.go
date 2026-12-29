@@ -90,33 +90,6 @@ func parseEmlXML(zr *zip.ReadCloser, archive *Archive) error {
 	return nil
 }
 
-func parseEml(data []byte) EmlMetadata {
-	var eml struct {
-		PackageID string `xml:"packageId,attr"`
-		PubDate   string `xml:"dataset>pubDate"`
-		Title     string `xml:"dataset>title"`
-		Version   string `xml:"additionalMetadata>metadata>gbif>dateStamp"`
-	}
-	_ = xml.Unmarshal(data, &eml)
-
-	meta := EmlMetadata{
-		PackageID: strings.TrimSpace(eml.PackageID),
-		PubDate:   strings.TrimSpace(eml.PubDate),
-		Title:     strings.TrimSpace(eml.Title),
-		Version:   strings.TrimSpace(eml.Version),
-	}
-
-	if meta.Version == "" {
-		var alt struct {
-			Version string `xml:"additionalMetadata>metadata>gbif>resourceLogoUrl"`
-		}
-		_ = xml.Unmarshal(data, &alt)
-		meta.Version = strings.TrimSpace(alt.Version)
-	}
-
-	return meta
-}
-
 // CoreReader returns a Reader for the core file of the archive.
 // The zip file must remain open; caller must call Close on returned Reader.
 func CoreReader(zipPath string) (*Reader, error) {
@@ -173,16 +146,16 @@ func ExtensionReader(zipPath, rowType string) (*Reader, error) {
 		ext.FieldsTerminatedBy, ext.FieldsEnclosedBy, ext.IgnoreHeaderLines)
 }
 
-// DatasetTitles returns the titles of the datasets that make up a GBIF
+// DatasetMetadata returns the metadata of the datasets that make up a GBIF
 // download, by dataset key. Such archives carry one dataset/<key>.xml each.
-func DatasetTitles(zipPath string) (map[string]string, error) {
+func DatasetMetadata(zipPath string) (map[string]EmlMetadata, error) {
 	zr, err := zip.OpenReader(zipPath)
 	if err != nil {
 		return nil, err
 	}
 	defer zr.Close()
 
-	titles := make(map[string]string)
+	datasets := make(map[string]EmlMetadata)
 	for _, f := range zr.File {
 		name, ok := strings.CutPrefix(f.Name, "dataset/")
 		if !ok || !strings.HasSuffix(name, ".xml") {
@@ -197,9 +170,9 @@ func DatasetTitles(zipPath string) (map[string]string, error) {
 		if err != nil {
 			return nil, err
 		}
-		titles[strings.TrimSuffix(name, ".xml")] = parseEml(data).Title
+		datasets[strings.TrimSuffix(name, ".xml")] = parseEml(data)
 	}
-	return titles, nil
+	return datasets, nil
 }
 
 func findFile(zr *zip.ReadCloser, name string) *zip.File {

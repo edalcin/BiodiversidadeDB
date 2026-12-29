@@ -63,7 +63,8 @@ func Run(ctx context.Context, rc RunConfig) (duckstore.RunRecord, error) {
 	}
 
 	// unchanged reports whether packageID was already ingested, marking the
-	// run as skipped if so.
+	// run as skipped and setting loadedBy to the run that ingested it if so.
+	var loadedBy string
 	unchanged := func(packageID string) bool {
 		if rc.DryRun || rc.Store == nil || packageID == "" {
 			return false
@@ -76,6 +77,7 @@ func Run(ctx context.Context, rc RunConfig) (duckstore.RunRecord, error) {
 			"packageId", packageID,
 			"last_run_at", last.FinishedAt,
 		)
+		loadedBy = last.ID
 		run.Status = "skipped"
 		run.FinishedAt = time.Now()
 		run.DurationSec = time.Since(started).Seconds()
@@ -126,14 +128,14 @@ func Run(ctx context.Context, rc RunConfig) (duckstore.RunRecord, error) {
 		return run, fmt.Errorf("open archive: %w", err)
 	}
 
-	var gbifTitles map[string]string
+	var gbifDatasets map[string]dwca.EmlMetadata
 	if rc.GBIF != nil {
 		archive.Metadata = dwca.EmlMetadata{
 			PackageID: rc.GBIF.Key,
 			PubDate:   rc.GBIF.Created,
 			Title:     "GBIF Occurrence Download https://doi.org/" + rc.GBIF.DOI,
 		}
-		if gbifTitles, err = dwca.DatasetTitles(zipPath); err != nil {
+		if gbifDatasets, err = dwca.DatasetMetadata(zipPath); err != nil {
 			run.ErrorMessage = err.Error()
 			return run, fmt.Errorf("read archive datasets: %w", err)
 		}
@@ -159,6 +161,12 @@ func Run(ctx context.Context, rc RunConfig) (duckstore.RunRecord, error) {
 	// Skip if dataset version unchanged since last successful ingest.
 	// Uses packageId (EML root attribute) as primary version fingerprint.
 	if unchanged(archive.Metadata.PackageID) {
+		// Same version, so this is the metadata of the data already stored.
+		if err := rc.Store.UpsertDatasets(ctx, loadedBy, []map[string]any{datasetDoc(sourceStr, iptURL, archive.Metadata)}); err != nil {
+			run.Status = "failed"
+			run.ErrorMessage = err.Error()
+			return run, err
+		}
 		return run, nil
 	}
 
@@ -293,7 +301,7 @@ func Run(ctx context.Context, rc RunConfig) (duckstore.RunRecord, error) {
 		doc["datasetName"] = rc.DatasetName
 		if rc.GBIF != nil {
 			doc["datasetID"] = gbifDatasetPrefix + record["datasetKey"]
-			doc["datasetName"] = gbifTitles[record["datasetKey"]]
+			doc["datasetName"] = gbifDatasets[record["datasetKey"]].Title
 		}
 
 		// Validate required fields
@@ -359,6 +367,11 @@ func Run(ctx context.Context, rc RunConfig) (duckstore.RunRecord, error) {
 		}
 		counters.RecordsRemoved = removed
 		logVerbose("delete-not-seen concluido", "removed", removed)
+
+		if err := storeDatasets(ctx, rc, runID, sourceStr, archive.Metadata, gbifDatasets); err != nil {
+			run.ErrorMessage = err.Error()
+			return run, err
+		}
 	}
 
 	run.FinishedAt = time.Now()
@@ -378,6 +391,51 @@ func Run(ctx context.Context, rc RunConfig) (duckstore.RunRecord, error) {
 	)
 
 	return run, nil
+}
+
+// storeDatasets records the metadata of what was just loaded: one row for an
+// IPT source, or one per dataset of a GBIF download.
+func storeDatasets(ctx context.Context, rc RunConfig, runID, source string, meta dwca.EmlMetadata, gbif map[string]dwca.EmlMetadata) error {
+	if rc.GBIF == nil {
+		return rc.Store.UpsertDatasets(ctx, runID, []map[string]any{datasetDoc(source, rc.IPTURLOverride, meta)})
+	}
+	docs := make([]map[string]any, 0, len(gbif))
+	for key, m := range gbif {
+		docs = append(docs, datasetDoc(gbifDatasetPrefix+key, rc.IPTURLOverride, m))
+	}
+	if err := rc.Store.UpsertDatasets(ctx, runID, docs); err != nil {
+		return err
+	}
+	return rc.Store.DeleteNotSeenDatasetByPrefix(ctx, gbifDatasetPrefix, runID)
+}
+
+// datasetDoc builds the dataset row of an archive. Absent values are left out
+// and become NULL.
+func datasetDoc(datasetID, url string, m dwca.EmlMetadata) map[string]any {
+	doc := map[string]any{"datasetID": datasetID}
+	for col, v := range map[string]string{
+		"dwcaVersion": m.Version, "title": m.Title, "pubDate": m.PubDate, "organizationName": m.Organization,
+		"citation": m.Citation, "license": m.License, "rights": m.Rights, "abstract": m.Abstract,
+		"language": m.Language, "geographicCoverage": m.GeographicCoverage, "taxonomicCoverage": m.TaxonomicCoverage,
+		"temporalCoverage": m.TemporalCoverage, "maintenanceUpdateFrequency": m.UpdateFrequency,
+		"packageId": m.PackageID, "dwcaUrl": url, "logoUrl": m.LogoURL, "metadataCreated": m.MetadataCreated,
+	} {
+		if v != "" {
+			doc[col] = v
+		}
+	}
+	for col, v := range map[string][]string{
+		"creators": m.Creators, "contacts": m.Contacts, "keywords": m.Keywords, "alternateIdentifiers": m.AlternateIdentifiers,
+	} {
+		if len(v) > 0 {
+			doc[col] = v
+		}
+	}
+	if b := m.BoundingBox; b != nil {
+		doc["westBoundingCoordinate"], doc["eastBoundingCoordinate"] = b.West, b.East
+		doc["northBoundingCoordinate"], doc["southBoundingCoordinate"] = b.North, b.South
+	}
+	return doc
 }
 
 func resolveID(doc map[string]any, idField, source string, record map[string]string) (string, bool) {

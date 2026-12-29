@@ -26,6 +26,13 @@ func (s *Store) DeleteNotSeenTaxon(ctx context.Context, datasetID, runID string)
 	return res.RowsAffected()
 }
 
+// DeleteNotSeenDatasetByPrefix removes the metadata of datasets whose IDs
+// start with prefix and that were not touched by runID.
+func (s *Store) DeleteNotSeenDatasetByPrefix(ctx context.Context, prefix, runID string) error {
+	_, err := s.DB.ExecContext(ctx, `DELETE FROM dataset WHERE starts_with("datasetID", ?) AND "ingestRunId" <> ?`, prefix, runID)
+	return err
+}
+
 // DeleteNotSeenOccurrenceByPrefix is DeleteNotSeenOccurrence for a source that
 // spans many datasets, whose datasetIDs share a prefix.
 func (s *Store) DeleteNotSeenOccurrenceByPrefix(ctx context.Context, prefix, runID string) (int64, error) {

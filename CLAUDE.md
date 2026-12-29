@@ -98,6 +98,10 @@ Ver `docs/arquitetura.md` para os diagramas C4. Ver `docs/adr/` para as decisõe
 - **Campos computados**: `canonicalName` (`genus + specificEpithet [+ infraspecificEpithet]`), `flatScientificName` (`scientificName` lowercase + strip non-alphanum).
 - **Schema-alvo**: colunas fixas Darwin Core em `internal/duckstore/schema.go` (ver [ADR 0003](docs/adr/0003-esquema-fixo-darwin-core.md)).
 
+## Metadados dos conjuntos de dados
+
+A tabela `dataset` (uma linha por `datasetID`) guarda o EML da versão carregada, lido em `internal/dwca/eml.go`. `dwcaVersion` vem do sufixo `/v<versão>` do `packageId`, nunca de `dateStamp`. É texto: `1.10` ≠ `1.1`.
+
 ## Identificador de `occurrence`
 
 `resolveID` (`internal/ingest/pipeline.go`): `occurrenceID` só com dígitos ganha o prefixo `<tag>:`; ausente, vira `instituição:coleção:catálogo`. A chave é única entre todas as fontes, então um ID local repetido sobrescreve o registro de outra coleção.

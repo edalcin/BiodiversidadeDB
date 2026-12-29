@@ -39,6 +39,14 @@ var occurrenceColumns = []string{
 	"hasSuspectCoordinates", "ingestRunId", "ingestedAt",
 }
 
+var datasetColumns = []string{
+	"datasetID", "dwcaVersion", "title", "pubDate", "organizationName", "creators", "contacts", "citation",
+	"license", "rights", "abstract", "keywords", "language", "geographicCoverage", "westBoundingCoordinate",
+	"eastBoundingCoordinate", "northBoundingCoordinate", "southBoundingCoordinate", "taxonomicCoverage",
+	"temporalCoverage", "maintenanceUpdateFrequency", "alternateIdentifiers", "packageId", "dwcaUrl", "logoUrl",
+	"metadataCreated", "ingestRunId",
+}
+
 var extensionTables = []string{
 	"taxon_distribution", "taxon_species_profile", "taxon_vernacular_name",
 	"taxon_reference", "taxon_types_and_specimen", "taxon_resource_relationship",
@@ -50,13 +58,16 @@ type UpsertResult struct {
 	Updated  int64
 }
 
-// nonTextColumns are the taxon and occurrence columns whose DuckDB type is not
+// nonTextColumns are the taxon, occurrence and dataset columns whose DuckDB type is not
 // VARCHAR. Keep in sync with schema.go.
 var nonTextColumns = map[string]bool{
 	"modified": true, "ingestedAt": true, "eventDate": true, "dateIdentified": true,
 	"individualCount": true, "year": true, "month": true, "day": true,
 	"decimalLatitude": true, "decimalLongitude": true, "coordinateUncertaintyInMeters": true,
 	"hasSuspectCoordinates": true,
+	"creators": true, "contacts": true, "keywords": true, "alternateIdentifiers": true,
+	"westBoundingCoordinate": true, "eastBoundingCoordinate": true,
+	"northBoundingCoordinate": true, "southBoundingCoordinate": true,
 }
 
 // stage bulk-loads rows into a temporary copy of table, without constraints,
@@ -237,6 +248,19 @@ func (s *Store) UpsertOccurrences(ctx context.Context, runID string, docs []map[
 		return UpsertResult{}, fmt.Errorf("upsert occurrences: %w", err)
 	}
 	return res, nil
+}
+
+// UpsertDatasets writes the metadata of the datasets loaded by runID.
+func (s *Store) UpsertDatasets(ctx context.Context, runID string, docs []map[string]any) error {
+	if len(docs) == 0 {
+		return nil
+	}
+	docs = lastByID(docs, "datasetID")
+	stampRun(docs, runID)
+	if _, err := s.upsert(ctx, "dataset", datasetColumns, docs, nil); err != nil {
+		return fmt.Errorf("upsert datasets: %w", err)
+	}
+	return nil
 }
 
 func stampRun(docs []map[string]any, runID string) {

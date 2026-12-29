@@ -176,6 +176,7 @@ duckdb -readonly biodiversidade.duckdb
 | `taxon_reference` | Referências bibliográficas |
 | `taxon_types_and_specimen` | Tipos e espécimes de referência |
 | `taxon_resource_relationship` | Relações entre nomes |
+| `dataset` | Versão do arquivo (`dwcaVersion`), licença, citação e demais metadados de cada conjunto de dados |
 | `ingest_runs` | Histórico das cargas, por fonte |
 
 As colunas seguem os termos do Darwin Core. Chaves, cuidados e consultas prontas estão em [Banco de dados](docs/banco-de-dados.md).

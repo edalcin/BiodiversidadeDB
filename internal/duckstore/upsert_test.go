@@ -91,3 +91,36 @@ func TestUpsertTaxaReplacesAndRemoves(t *testing.T) {
 		t.Errorf("got %q, %v; want %q", got, err, want)
 	}
 }
+
+func TestUpsertDatasets(t *testing.T) {
+	s, err := Connect(filepath.Join(t.TempDir(), "t.duckdb"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	ctx := context.Background()
+	for _, l := range []struct {
+		run  string
+		docs []map[string]any
+	}{
+		{"r1", []map[string]any{
+			{"datasetID": "afr", "dwcaVersion": "1.9"}, {"datasetID": "gbif:gone"}, {"datasetID": "gbif:kept"}}},
+		{"r2", []map[string]any{
+			{"datasetID": "afr", "dwcaVersion": "1.10", "creators": []string{"Ana", "Bia"}, "westBoundingCoordinate": -47.5}}},
+		{"r3", []map[string]any{{"datasetID": "gbif:kept"}}},
+	} {
+		if err := s.UpsertDatasets(ctx, l.run, l.docs); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := s.DeleteNotSeenDatasetByPrefix(ctx, "gbif:", "r3"); err != nil {
+		t.Fatal(err)
+	}
+	var got string
+	if err := s.DB.QueryRow(`SELECT string_agg(concat_ws('|', "datasetID", "dwcaVersion", "creators"[2], "westBoundingCoordinate", "ingestRunId"), ' ' ORDER BY "datasetID") FROM dataset`).Scan(&got); err != nil {
+		t.Fatal(err)
+	}
+	if want := "afr|1.10|Bia|-47.5|r2 gbif:kept|r3"; got != want {
+		t.Errorf("dataset = %q, want %q", got, want)
+	}
+}

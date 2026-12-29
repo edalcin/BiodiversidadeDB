@@ -31,7 +31,7 @@ const emlXML = `<?xml version="1.0" encoding="UTF-8"?>
   </dataset>
   <additionalMetadata>
     <metadata>
-      <gbif><dateStamp>2.3</dateStamp></gbif>
+      <gbif><dateStamp>2021-07-07T23:19:07.633-03:00</dateStamp></gbif>
     </metadata>
   </additionalMetadata>
 </eml:eml>`

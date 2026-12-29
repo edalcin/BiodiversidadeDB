@@ -30,6 +30,10 @@ _Avoid_: "limpeza" sozinho (é mais amplo que limpeza: também envolve traduçã
 Uma passada completa do script sobre uma Fonte IPT, registrada na tabela `ingest_runs` com contadores, status e metadados do pacote DwC-A (para permitir pular execuções cuja versão não mudou).
 _Avoid_: "job", "task" isolados sem indicar que é uma execução de ingestão auditada.
 
+**Versão do DwC-A**:
+A versão que o IPT dá a cada publicação de um recurso, como `1.72`, gravada como texto em `dwcaVersion`. Em `dataset`, é a dos dados que estão no banco; em `ingest_runs`, a de cada execução.
+_Avoid_: confundir com `dateStamp`, a data de criação dos metadados.
+
 **Taxon / Occurrence (núcleo)**:
 As duas classes centrais do Darwin Core que este projeto persiste como tabelas próprias (`taxon`, `occurrence`), com colunas fixas correspondendo aos termos DwC — não um passthrough livre de qualquer campo que a fonte trouxer. O `taxonID` leva um prefixo de origem: `P` (Flora) ou `A` (Fauna).
 
