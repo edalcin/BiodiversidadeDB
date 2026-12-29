@@ -10,7 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://doi.org/10.5281/zenodo.18668804"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.18668804.svg" alt="DOI 10.5281/zenodo.18668804"></a>
+  <a href="https://github.com/edalcin/BiodiversidadeDB/releases/tag/v7.0"><img src="https://img.shields.io/badge/vers%C3%A3o-7.0-2C7A58" alt="Versão 7.0"></a>
+  <a href="https://doi.org/10.5281/zenodo.25767002"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25767002.svg" alt="DOI 10.5281/zenodo.25767002"></a>
   <img src="https://img.shields.io/badge/Go-1.25%2B-00ADD8?logo=go&logoColor=white" alt="Go 1.25 ou mais novo">
   <img src="https://img.shields.io/badge/DuckDB-arquivo%20local-FFF000?logo=duckdb&logoColor=black" alt="DuckDB, arquivo local">
   <img src="https://img.shields.io/badge/padr%C3%A3o-Darwin%20Core-2C7A58" alt="Padrão Darwin Core">
