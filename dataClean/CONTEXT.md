@@ -71,6 +71,14 @@ _Avoid_: "data errada".
 **Período de coleta**:
 Intervalo entre duas datas em que a coleta aconteceu. Não é divergência entre datas.
 
+**Coleta numerada**:
+Ato de coleta identificado pelo coletor principal, pelo número que ele atribuiu e pela data, como `Forzza 2843`. Pode reunir várias Duplicatas de herbário.
+_Avoid_: "ocorrência", que no Darwin Core se refere ao organismo.
+
+**Duplicata de herbário**:
+Cada uma das amostras de uma mesma Coleta numerada, guardadas em um ou mais herbários, cada uma com o seu registro. É um espécime legítimo.
+_Avoid_: "registro duplicado", que é a mesma amostra publicada mais de uma vez.
+
 **Registro incompleto**:
 Ocorrência em que falta informação, como coordenada ou data, sem que haja erro. Fica na Base limpa, com marcação do que falta.
 _Avoid_: "registro inválido".
