@@ -28,6 +28,7 @@ Ao mudar o comportamento do programa, atualize esses documentos no mesmo commit.
 │   ├── verbose/                # slog wrapper + signal handling
 │   └── version/                 # versão via ldflags
 ├── dataVis/                # Páginas estáticas de visualização; `go run ./dataVis` gera os dados delas
+├── dataClean/              # Especificação da limpeza pós-carga das ocorrências (sem código ainda)
 ├── docs/adr/               # Decisões de arquitetura
 ├── docs/arquitetura.md      # Diagramas C4 e fluxo da carga
 ├── docs/banco-de-dados.md   # Tabelas, chaves e consultas

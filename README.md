@@ -218,6 +218,7 @@ go vet ./...
 - [Harmonizações](docs/harmonizacoes-darwin-core.md): o que muda em cada registro.
 - [Arquitetura](docs/arquitetura.md): diagramas, etapas e falhas.
 - [Decisões de arquitetura](docs/adr/index.md): os motivos das escolhas.
+- [Limpeza das ocorrências](dataClean/index.md): especificação em andamento e problemas medidos na base.
 - [Glossário](CONTEXT.md): termos do projeto.
 - [Próximos passos](docs/proximosPassos.md): estado atual e pendências.
 

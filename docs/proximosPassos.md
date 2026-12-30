@@ -11,11 +11,23 @@ generated: { by: claude-code/fable-5-2, at: 2026-11-14T00:00:00Z }
 
 Atualizado em 2026-12-30.
 
+## Limpeza e qualificação das ocorrências
+
+Em fase de especificação, na pasta [`dataClean/`](../dataClean/index.md). As decisões estão no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137), com um ticket por decisão. Quatro dos 15 tickets estão fechados: as três pesquisas e a [medição da base](../dataClean/pesquisa/medicao-da-raw.md).
+
+Tickets livres para a próxima sessão, na ordem sugerida:
+
+1. [Definir a política de correção automática](https://github.com/edalcin/BiodiversidadeDB/issues/142)
+2. [Distribuir os testes entre Taxonomy, Space, Time e consolidação](https://github.com/edalcin/BiodiversidadeDB/issues/143)
+3. [Definir os níveis de qualidade da base limpa](https://github.com/edalcin/BiodiversidadeDB/issues/148)
+
+Para retomar no Claude Code: `/wayfinder 137 resolver o ticket 142`. Cada sessão resolve um ticket.
+
 ## Páginas de visualização
 
 A pasta [`dataVis/`](../dataVis/README.md) recebe páginas estáticas com painéis e análises do banco. A primeira, `resumo.html`, resume táxons e ocorrências. Depois de cada carga, rodar `go run ./dataVis`.
 
-Achado ao montar a página: 2.467.481 registros têm `year`, mas não `eventDate`. A maior parte traz datas sem zero à esquerda, como `1977-5-11`, que a carga não converte. A página usa `year` nesses casos; falta corrigir a conversão na carga.
+Achado ao montar a página: 2.467.481 registros têm `year`, mas não `eventDate`. A maior parte traz datas sem zero à esquerda, como `1977-5-11`, que a carga não converte. A página usa `year` nesses casos; falta corrigir a conversão na carga ou tratá-la na rotina Time, decisão do ticket [Definir as regras da rotina Time](https://github.com/edalcin/BiodiversidadeDB/issues/146). Desses registros, 2.304.761 têm ano, mês e dia válidos.
 
 ## Primeira carga completa
 
