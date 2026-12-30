@@ -74,15 +74,61 @@ sequenceDiagram
     end
 ```
 
-## O destino de cada registro
+## Onde fica cada teste
 
-Só um valor presente, errado ou suspeito, que nenhuma rotina conseguiu corrigir, leva à rejeição. A falta de informação não rejeita: o registro fica na base limpa, com a marcação do que falta.
+O limiar e o efeito de cada teste são definidos nos tickets de regras ([decisão](https://github.com/edalcin/BiodiversidadeDB/issues/143)).
 
 ```mermaid
 flowchart TD
-    A(["Uma ocorrência da base RAW"]) --> B{"Algum valor presente<br/>está errado ou suspeito?"}
+    T(["Um teste das referências"]) --> F{"Entra no catálogo?"}
+    F -->|Não| X["Fica de fora,<br/>com o motivo registrado"]
+    F -->|Sim| D{"De quais dimensões são<br/>os campos que ele usa?"}
+    D -->|Só nome| TAX["Taxonomy"]
+    D -->|Só espaço| SPA["Space"]
+    D -->|Só tempo| TIM["Time"]
+    D -->|Mais de uma| CON["Consolidação"]
+    D -->|Nenhuma| CON
+```
+
+O teste fica na rotina dona dos campos que ele usa. Se usa campos de duas dimensões, ou de nenhuma, fica na consolidação, que trabalha com os valores já corrigidos.
+
+| Onde | Testes |
+| --- | --- |
+| **Taxonomy** | Nome ausente, ou montável com `genus` e `specificEpithet`; escrita do nome (família anteposta, `sp.`, `cf.`, híbrido, codificação corrompida); nível de identificação; coerência entre nome, gênero, epíteto, família e reino; grafia de `kingdom`, `family` e `taxonRank`; correspondência com a referência, sinônimos e nomes aproximados; grupo incompatível com o tipo de coleção |
+| **Space** | País, UF e município (grafia, ausência, valor em campo trocado); coleta fora do Brasil; coordenada ausente, recuperável dos campos `verbatim*`, fora do intervalo, zero ou com latitude igual à longitude; troca de sinal ou de eixo; ponto fora do Brasil, contando terra e mar; divergência entre o ponto e o país, a UF ou o município; casas decimais e incerteza declarada; sede municipal, centroides e sede de instituição; coordenada muito frequente em local improvável |
+| **Time** | Data ausente ou recuperável; ano, mês e dia válidos, com ano mínimo 1500, como no IBGE; data futura; coerência entre `eventDate`, `year`, `month` e `day`; 1º de janeiro, primeiro dia de século e data zero de planilha; coerência com `dateIdentified` |
+| **Consolidação** | `basisOfRecord` e `occurrenceStatus`; planta, fungo ou anfíbio no mar (nome e ponto); ponto discrepante para a espécie (nome e ponto); redundância e duplicatas (nome, ponto e data) |
+
+O grupo incompatível com o tipo de coleção usa também o conjunto de dados, mas o que ele avalia é o nome. Por isso fica em Taxonomy.
+
+Testes das referências que ficam de fora:
+
+| Teste | Motivo |
+| --- | --- |
+| Raio em torno de capitais | A sede municipal já inclui as capitais |
+| Sede do GBIF | Fica em Copenhague, e o ponto fora do Brasil já é testado |
+| Área natural da espécie | Não há polígonos das espécies |
+| Pontos artificiais (`aohi`) | Não há referência local. A coordenada muito frequente cobre uma parte |
+| Área urbana como teste isolado | Só entra como condição da coordenada muito frequente |
+| Ano mínimo 1900, do bdc | Reprovaria coletas históricas legítimas |
+| Mar e país do CoordinateCleaner | Os limites do IBGE cobrem os dois |
+| Junção de conjuntos, filtros, mapas e relatórios do bdc | Não são testes. A junção já acontece na ingestão |
+
+Altitude e profundidade também não são testadas, porque nenhuma das referências as testa.
+
+## O destino de cada registro
+
+Duas situações levam à rejeição: estar fora de escopo, ou ter um valor errado ou suspeito que não foi corrigido. A falta de informação não rejeita: o registro fica na base limpa, com a marcação do que falta.
+
+Está fora de escopo o registro que não documenta a presença de um organismo atual no Brasil: fóssil, registro de ausência ou coleta feita em outro país. Ele é rejeitado mesmo sem erro, com o motivo "fora de escopo".
+
+```mermaid
+flowchart TD
+    A(["Uma ocorrência da base RAW"]) --> S{"Está fora de escopo?<br/>fóssil, ausência ou<br/>coleta fora do Brasil"}
+    S -->|Sim| R
+    S -->|Não| B{"Algum valor presente<br/>está errado ou suspeito?"}
     B -->|Não| D{"Falta alguma<br/>informação?"}
-    B -->|Sim| C{"As rotinas corrigiram<br/>todos esses valores?"}
+    B -->|Sim| C{"Todos esses valores<br/>foram corrigidos?"}
     C -->|Não| R[("Base de rejeitados<br/>com os motivos")]
     C -->|Sim| D
     D -->|Não| L1[("Base limpa<br/>registro completo")]
@@ -96,6 +142,9 @@ Exemplos:
 | --- | --- |
 | Sem coordenadas, com nome e data válidos | Base limpa, marcado como incompleto |
 | Latitude 95, sem correção possível | Base de rejeitados |
+| `FossilSpecimen` (62 registros) | Base de rejeitados, fora de escopo |
+| `occurrenceStatus` indica ausência (77 registros) | Base de rejeitados, fora de escopo |
+| País declarado estrangeiro (515.041 registros) | Base de rejeitados, fora de escopo |
 
 ## Quando a rotina altera um valor
 

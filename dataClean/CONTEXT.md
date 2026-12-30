@@ -42,8 +42,12 @@ Ocorrência em que falta informação, como coordenada ou data, sem que haja err
 _Avoid_: "registro inválido".
 
 **Registro rejeitado**:
-Ocorrência com um valor presente errado ou suspeito que nenhuma rotina conseguiu corrigir. Vai para a curadoria de especialistas.
+Ocorrência com um valor presente errado ou suspeito que não foi corrigido, ou Registro fora de escopo. Vai para a Base de rejeitados.
 _Avoid_: "registro excluído": nada é apagado.
+
+**Registro fora de escopo**:
+Ocorrência que não documenta a presença de um organismo atual no Brasil: fóssil, registro de ausência ou coleta feita em outro país. É rejeitada mesmo sem erro.
+_Avoid_: "registro inválido".
 
 **Base limpa**:
 A base final com todas as ocorrências que não foram rejeitadas, inclusive as incompletas.

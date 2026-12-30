@@ -13,15 +13,18 @@ Atualizado em 2026-12-30.
 
 ## Limpeza e qualificação das ocorrências
 
-Em fase de especificação, na pasta [`dataClean/`](../dataClean/index.md). As decisões estão no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137), com um ticket por decisão. Cinco dos 15 tickets estão fechados: as três pesquisas, a [medição da base](../dataClean/pesquisa/medicao-da-raw.md) e a [política de correção automática](../dataClean/processo.md#quando-a-rotina-altera-um-valor).
+Em fase de especificação, na pasta [`dataClean/`](../dataClean/index.md). As decisões estão no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137), com um ticket por decisão. Seis dos 15 tickets estão fechados: as três pesquisas, a [medição da base](../dataClean/pesquisa/medicao-da-raw.md), a [política de correção automática](../dataClean/processo.md#quando-a-rotina-altera-um-valor) e a [distribuição dos testes](../dataClean/processo.md#onde-fica-cada-teste).
 
 Tickets livres para a próxima sessão, na ordem sugerida:
 
-1. [Distribuir os testes entre Taxonomy, Space, Time e consolidação](https://github.com/edalcin/BiodiversidadeDB/issues/143)
-2. [Definir os níveis de qualidade da base limpa](https://github.com/edalcin/BiodiversidadeDB/issues/148)
-3. [Definir o contrato das bases geradas pelas rotinas](https://github.com/edalcin/BiodiversidadeDB/issues/147)
+1. [Definir as regras da rotina Taxonomy](https://github.com/edalcin/BiodiversidadeDB/issues/144)
+2. [Definir as regras da rotina Space](https://github.com/edalcin/BiodiversidadeDB/issues/145)
+3. [Definir as regras da rotina Time](https://github.com/edalcin/BiodiversidadeDB/issues/146)
+4. [Definir o contrato das bases geradas pelas rotinas](https://github.com/edalcin/BiodiversidadeDB/issues/147)
+5. [Definir os níveis de qualidade da base limpa](https://github.com/edalcin/BiodiversidadeDB/issues/148)
+6. [Definir os testes que cruzam dimensões na consolidação](https://github.com/edalcin/BiodiversidadeDB/issues/149)
 
-Para retomar no Claude Code: `/wayfinder 137 resolver o ticket 143`. Cada sessão resolve um ticket.
+Para retomar no Claude Code: `/wayfinder 137 resolver o ticket 144`. Cada sessão resolve um ticket.
 
 ## Páginas de visualização
 
