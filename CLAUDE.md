@@ -1,6 +1,6 @@
 # Biodiversidade.Online — Base DuckDB de Espécies e Ocorrências
 
-Script Go único que baixa DwC-A de fontes IPT (taxa + ocorrências) e grava um arquivo DuckDB local, harmonizado em Darwin Core. Sem frontend, sem Bun, sem TypeScript, sem MongoDB, sem Docker/CI.
+Script Go único que baixa DwC-A de fontes IPT (taxa + ocorrências) e grava um arquivo DuckDB local, harmonizado em Darwin Core. Sem servidor web, sem Bun, sem TypeScript, sem MongoDB, sem Docker/CI.
 
 ## Documentação
 
@@ -27,6 +27,7 @@ Ao mudar o comportamento do programa, atualize esses documentos no mesmo commit.
 │   ├── duckstore/             # Upsert idempotente, delete-not-seen, auditoria (ingest_runs)
 │   ├── verbose/                # slog wrapper + signal handling
 │   └── version/                 # versão via ldflags
+├── dataVis/                # Páginas estáticas de visualização; `go run ./dataVis` gera os dados delas
 ├── docs/adr/               # Decisões de arquitetura
 ├── docs/arquitetura.md      # Diagramas C4 e fluxo da carga
 ├── docs/banco-de-dados.md   # Tabelas, chaves e consultas
@@ -51,6 +52,9 @@ go vet ./...
 
 # Dry run (sem gravação no DuckDB nem no ipt_sources.csv)
 go run . --dry-run
+
+# Atualizar os dados das páginas de dataVis/ (lê o banco, não grava nele)
+go run ./dataVis
 
 # Só atualizar ipt_sources.csv / só ingerir com o CSV atual
 go run . -update-sources
@@ -86,7 +90,7 @@ IPT_SOURCES_CSV=./ipt_sources.csv
 
 ## Arquitetura — Posição atual
 
-Este repositório é de propósito único: baixar, harmonizar e gravar dados de espécies e ocorrências num único arquivo DuckDB. Não há mais suite multi-contexto (Curadoria/Enriquecimento/Apresentação foram removidos do escopo).
+Este repositório é de propósito único: baixar, harmonizar e gravar dados de espécies e ocorrências num único arquivo DuckDB. As páginas de `dataVis/` só leem esse arquivo. Não há mais suite multi-contexto (Curadoria/Enriquecimento/Apresentação foram removidos do escopo).
 
 Ver `docs/arquitetura.md` para os diagramas C4. Ver `docs/adr/` para as decisões de arquitetura (DuckDB, script único, esquema fixo, tabelas de extensão).
 

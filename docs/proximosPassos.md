@@ -9,7 +9,13 @@ generated: { by: claude-code/fable-5-2, at: 2026-11-14T00:00:00Z }
 
 # Próximos passos
 
-Atualizado em 2026-12-29.
+Atualizado em 2026-12-30.
+
+## Páginas de visualização
+
+A pasta [`dataVis/`](../dataVis/README.md) recebe páginas estáticas com painéis e análises do banco. A primeira, `resumo.html`, resume táxons e ocorrências. Depois de cada carga, rodar `go run ./dataVis`.
+
+Achado ao montar a página: 2.467.481 registros têm `year`, mas não `eventDate`. A maior parte traz datas sem zero à esquerda, como `1977-5-11`, que a carga não converte. A página usa `year` nesses casos; falta corrigir a conversão na carga.
 
 ## Primeira carga completa
 
