@@ -17,14 +17,19 @@ Em fase de especificação, na pasta [`dataClean/`](../dataClean/index.md). As d
 
 Tickets livres para a próxima sessão, na ordem sugerida:
 
-1. [Definir o contrato das bases geradas pelas rotinas](https://github.com/edalcin/BiodiversidadeDB/issues/147)
-2. [Definir os níveis de qualidade da base limpa](https://github.com/edalcin/BiodiversidadeDB/issues/148)
-3. [Levantar métodos de reconhecimento de duplicatas de herbário](https://github.com/edalcin/BiodiversidadeDB/issues/153)
-4. [Medir as coletas numeradas na base RAW](https://github.com/edalcin/BiodiversidadeDB/issues/154)
+1. [Levantar métodos de reconhecimento de duplicatas de herbário](https://github.com/edalcin/BiodiversidadeDB/issues/153)
+2. [Medir as coletas numeradas na base RAW](https://github.com/edalcin/BiodiversidadeDB/issues/154)
+3. [Definir o contrato das bases geradas pelas rotinas](https://github.com/edalcin/BiodiversidadeDB/issues/147)
+4. [Definir os níveis de qualidade da base limpa](https://github.com/edalcin/BiodiversidadeDB/issues/148)
 
-Os dois últimos vêm de um acréscimo de 2026-12-30: reconhecer as duplicatas de herbário da mesma coleta, dar a elas um identificador comum, sem alterar o `occurrenceID`, e propagar atributos entre elas. O problema está descrito em [Anatomia de uma ocorrência](https://eduardo.dalc.in/anatomia-de-uma-ocorrencia/). [Definir os testes que cruzam dimensões na consolidação](https://github.com/edalcin/BiodiversidadeDB/issues/149) agora espera essa parte.
+Para retomar no Claude Code: `/wayfinder 137 resolver o ticket 153`. Cada sessão resolve um ticket.
 
-Para retomar no Claude Code: `/wayfinder 137 resolver o ticket 147`. Cada sessão resolve um ticket.
+**Acréscimo de 2026-12-30:** reconhecer as [duplicatas de herbário](../dataClean/processo.md#coletas-numeradas-e-duplicatas-de-herbário) da mesma coleta, dar a elas um identificador comum, sem alterar o `occurrenceID`, e propagar atributos entre elas. A pesquisa e a medição, primeiras da lista, liberam três decisões e, com elas, [Definir os testes que cruzam dimensões na consolidação](https://github.com/edalcin/BiodiversidadeDB/issues/149).
+
+Dependem do responsável:
+
+- Confirmar com o INPA o século dos anos de 2 dígitos do `inpa_herbario`, até 238.732 datas ([regra D6](../dataClean/processo.md#catálogo-de-regras-de-time)).
+- Avisar a coleção `esa` do defeito em `dateIdentified`, que levaria cerca de 9,8 mil registros à rejeição ([decisão](../dataClean/decisoes-time.md#9-identificação-anterior-à-coleta)).
 
 ## Páginas de visualização
 

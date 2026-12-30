@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: "Processo de limpeza e qualificação das ocorrências"
-description: "Diagramas do fluxo das rotinas Taxonomy, Space e Time, da consolidação e do destino de cada registro."
+description: "Diagramas do fluxo das rotinas Taxonomy, Space e Time, da consolidação, das coletas numeradas e do destino de cada registro."
 status: draft
 ---
 
@@ -13,7 +13,7 @@ A divisão em Taxonomy, Space e Time segue o pacote bdc (Ribeiro et al. 2022, p.
 
 ## Visão geral
 
-Cada rotina lê a base RAW e grava a sua própria base. Nenhuma depende do resultado de outra. A consolidação junta os três resultados e gera as duas bases finais.
+Cada rotina lê a base RAW e grava a sua própria base. Nenhuma depende do resultado de outra. A consolidação junta os três resultados, reconhece as [duplicatas de herbário](#coletas-numeradas-e-duplicatas-de-herbário) e gera as duas bases finais.
 
 ```mermaid
 flowchart TD
@@ -31,7 +31,7 @@ flowchart TD
     SPA -.-> REL
     TIM -.-> REL
 
-    BTAX --> CON["Consolidação<br/>junta os resultados e aplica<br/>os testes que cruzam dimensões"]
+    BTAX --> CON["Consolidação<br/>junta os resultados, reconhece<br/>coletas numeradas e aplica os<br/>testes que cruzam dimensões"]
     BSPA --> CON
     BTIM --> CON
     RAW -->|só leitura| CON
@@ -68,7 +68,7 @@ sequenceDiagram
     alt Bases de RAWs diferentes
         CON-->>OP: recusa e informa o motivo
     else Mesma RAW
-        CON->>CON: junta os resultados e cruza dimensões
+        CON->>CON: junta os resultados, reconhece coletas e cruza dimensões
         CON->>FIM: grava a base limpa e a de rejeitados
         CON-->>OP: entrega o relatório da rodada
     end
@@ -562,6 +562,48 @@ O destino supõe que o registro passa em todos os outros testes.
 | `1984`, `11`, `31` | O dia não existe | D13 | Base de rejeitados |
 | `2104`, `7`, `20` | Data futura | D14 | Base de rejeitados |
 | Coleta em 2014, identificação em 2013 | Não se sabe qual está errada | D15 | Base de rejeitados |
+
+## Coletas numeradas e duplicatas de herbário
+
+Uma coleta costuma gerar várias amostras, enviadas a herbários diferentes. Cada herbário publica a sua com um `occurrenceID` próprio, e a mesma coleta passa a contar como várias ocorrências. O problema está descrito em [Anatomia de uma ocorrência](https://eduardo.dalc.in/anatomia-de-uma-ocorrencia/).
+
+Já está decidido:
+
+- Um **identificador próprio** representa a [coleta numerada](./CONTEXT.md): coletor principal, número e data. Fica em campo separado, e o `occurrenceID` original não muda. Ele não afirma que as amostras vieram do mesmo indivíduo.
+- O reconhecimento e a propagação de atributos acontecem **na consolidação**, com os valores já tratados pelas três rotinas e antes de separar a base limpa da base de rejeitados. O valor propagado passa de novo pelos testes.
+
+```mermaid
+flowchart TD
+    A(["Resultados de Taxonomy,<br/>Space e Time"]) --> J["Junta os três resultados"]
+    J --> R["Reconhece as<br/>coletas numeradas"]
+    R --> I["Dá a cada coleta um<br/>identificador próprio"]
+    I --> P["Propaga atributos<br/>entre as duplicatas"]
+    P --> T["Repete os testes nos<br/>valores propagados"]
+    T --> X["Aplica os testes que<br/>cruzam dimensões"]
+    X --> L[("Base limpa")]
+    X --> N[("Base de rejeitados")]
+```
+
+Falta decidir:
+
+- [Como reconhecer uma coleta numerada](https://github.com/edalcin/BiodiversidadeDB/issues/155), depois da [pesquisa de métodos](https://github.com/edalcin/BiodiversidadeDB/issues/153) e da [medição na RAW](https://github.com/edalcin/BiodiversidadeDB/issues/154);
+- [O formato do identificador](https://github.com/edalcin/BiodiversidadeDB/issues/156);
+- [O que pode ser propagado, e em que condições](https://github.com/edalcin/BiodiversidadeDB/issues/157). Até lá, vale a regra atual: um campo vazio só é preenchido com dados do próprio registro.
+
+### Caso de teste: Forzza 2843
+
+As 8 amostras citadas no artigo estão na RAW. Os valores são os da RAW, que podem diferir dos do artigo.
+
+| Amostra | Data | Coordenada | Nome | Dificuldade |
+| --- | --- | --- | --- | --- |
+| RB00177367 | `2004-03-02` | `-21.8817` / `-41.9433` | `Alcantarea heloisae` | Sem número de coleta |
+| SP 371976 | `2004-03-02` | `-21.8817` / `-41.9433` | `Alcantarea heloisae` | |
+| K000976360 | `2004-03-02` | `-21.865` / `-41.9433` | `Vriesea` | Duas amostras no mesmo conjunto; só o gênero |
+| K000976359 | `2004-02-03` | `-21.8817` / `-41.9433` | `Vriesea` | Dia e mês trocados; só o gênero |
+| NY 1018075 | `2004-03-02` | `-21.8757` / `-41.9393` | `Alcantarea odorata` | |
+| MBM297705 | `2004-3-2`, só no texto original e nos campos separados | ausente | `Alcantarea odorata` | Sem coordenada |
+| MO 3140900 | `2004-01-01` | `-21.8833` / `-41.9333` | `Alcantarea odorata` | 1º de janeiro no lugar da data |
+| CEPEC 101880 | `1992-04-02` | `-21.8667` / `-41.9333` | `Alcantarea odorata` | Ano errado |
 
 ## Tamanho do problema
 

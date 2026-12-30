@@ -100,6 +100,7 @@ erDiagram
 - **Datas só com ano viram 1º de janeiro.** Datas erradas na origem também permanecem: na carga de demonstração, a mais antiga é do ano 1010.
 - **`eventDate` pode estar vazio mesmo com `year` preenchido.** São 2.467.481 registros. Use `coalesce(year, year(eventDate))` para o ano da coleta. Outros problemas estão medidos em [Problemas da base RAW](../dataClean/pesquisa/medicao-da-raw.md).
 - **O mesmo espécime pode aparecer duas vezes**, se a coleção o publica em dois IPTs com identificadores diferentes.
+- **Uma coleta pode somar várias ocorrências.** Duplicatas enviadas a herbários diferentes têm cada uma o seu registro, com dados que podem divergir. Contar linhas não é contar coletas. O tratamento está em estudo em [Coletas numeradas](../dataClean/processo.md#coletas-numeradas-e-duplicatas-de-herbário).
 
 ## Consultas
 

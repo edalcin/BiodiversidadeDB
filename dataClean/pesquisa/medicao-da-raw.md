@@ -255,6 +255,8 @@ Comparar datas completas em `dateIdentified` engana: a ingestão grava `1997` co
 - Instituição, coleção e catálogo iguais: 20.076 grupos, com 42.352 registros. Parte é campo trocado, como `catalogNumber` = `Insecta` em 582 registros da `INPA_HEM`.
 - Mesmo coletor, número, ano e mês em conjuntos diferentes, padrão de duplicata de herbário: 547.988 grupos, com 1.212.834 registros.
 
+**Resultado preliminar com o nome do coletor normalizado** (2026-12-30). Só em plantas, fungos e registros sem reino, com a chave sobrenome do primeiro coletor, número e data completa: 1.354.490 grupos em dois ou mais conjuntos, com 3.912.959 registros. A diferença para a linha acima vem provavelmente de comparar o sobrenome, e não o texto inteiro do coletor. Os totais podem incluir homônimos e a mesma amostra publicada duas vezes. A medição completa está no ticket [Medir as coletas numeradas](https://github.com/edalcin/BiodiversidadeDB/issues/154).
+
 ## Limites da medição
 
 - **Separação dos nomes:** feita por expressão regular, não pelo gnparser. Alguns textos passam por nome de espécie, como `Nada consta`. Os números de nomes são uma boa ordem de grandeza, não um resultado final.
