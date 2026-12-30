@@ -13,22 +13,21 @@ Atualizado em 2026-12-30.
 
 ## Limpeza e qualificação das ocorrências
 
-Em fase de especificação, na pasta [`dataClean/`](../dataClean/index.md). As decisões estão no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137), com um ticket por decisão. Oito dos 15 tickets estão fechados: as três pesquisas, a [medição da base](../dataClean/pesquisa/medicao-da-raw.md), a [política de correção automática](../dataClean/processo.md#quando-a-rotina-altera-um-valor), a [distribuição dos testes](../dataClean/processo.md#onde-fica-cada-teste), as [regras da rotina Taxonomy](../dataClean/processo.md#regras-da-rotina-taxonomy) e as [regras da rotina Space](../dataClean/processo.md#regras-da-rotina-space).
+Em fase de especificação, na pasta [`dataClean/`](../dataClean/index.md). As decisões estão no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137), com um ticket por decisão. Nove dos 15 tickets estão fechados: as três pesquisas, a [medição da base](../dataClean/pesquisa/medicao-da-raw.md), a [política de correção automática](../dataClean/processo.md#quando-a-rotina-altera-um-valor), a [distribuição dos testes](../dataClean/processo.md#onde-fica-cada-teste), as [regras da rotina Taxonomy](../dataClean/processo.md#regras-da-rotina-taxonomy), as [regras da rotina Space](../dataClean/processo.md#regras-da-rotina-space) e as [regras da rotina Time](../dataClean/processo.md#regras-da-rotina-time).
 
 Tickets livres para a próxima sessão, na ordem sugerida:
 
-1. [Definir as regras da rotina Time](https://github.com/edalcin/BiodiversidadeDB/issues/146)
-2. [Definir o contrato das bases geradas pelas rotinas](https://github.com/edalcin/BiodiversidadeDB/issues/147)
-3. [Definir os níveis de qualidade da base limpa](https://github.com/edalcin/BiodiversidadeDB/issues/148)
-4. [Definir os testes que cruzam dimensões na consolidação](https://github.com/edalcin/BiodiversidadeDB/issues/149)
+1. [Definir o contrato das bases geradas pelas rotinas](https://github.com/edalcin/BiodiversidadeDB/issues/147)
+2. [Definir os níveis de qualidade da base limpa](https://github.com/edalcin/BiodiversidadeDB/issues/148)
+3. [Definir os testes que cruzam dimensões na consolidação](https://github.com/edalcin/BiodiversidadeDB/issues/149)
 
-Para retomar no Claude Code: `/wayfinder 137 resolver o ticket 146`. Cada sessão resolve um ticket.
+Para retomar no Claude Code: `/wayfinder 137 resolver o ticket 147`. Cada sessão resolve um ticket.
 
 ## Páginas de visualização
 
 A pasta [`dataVis/`](../dataVis/README.md) recebe páginas estáticas com painéis e análises do banco. A primeira, `resumo.html`, resume táxons e ocorrências. Depois de cada carga, rodar `go run ./dataVis`.
 
-Achado ao montar a página: 2.467.481 registros têm `year`, mas não `eventDate`. A maior parte traz datas sem zero à esquerda, como `1977-5-11`, que a carga não converte. A página usa `year` nesses casos; falta corrigir a conversão na carga ou tratá-la na rotina Time, decisão do ticket [Definir as regras da rotina Time](https://github.com/edalcin/BiodiversidadeDB/issues/146). Desses registros, 2.304.761 têm ano, mês e dia válidos.
+Achado ao montar a página: 2.467.481 registros têm `year`, mas não `eventDate`. A maior parte traz datas sem zero à esquerda, como `1977-5-11`, que a carga não converte. A página usa `year` nesses casos. Foi decidido que a rotina Time preenche `eventDate` e que a carga não muda ([decisão](../dataClean/decisoes-time.md#1-onde-tratar-as-datas-que-a-ingestão-não-converte)). Desses registros, 2.304.761 têm ano, mês e dia válidos.
 
 ## Primeira carga completa
 

@@ -56,6 +56,21 @@ _Avoid_: "ponto válido", que só diz que a coordenada passou nos testes.
 Coordenada de uma sede municipal ou de um centroide, usada no lugar do local real da coleta.
 _Avoid_: "coordenada errada".
 
+**Data parcial**:
+Data que traz só o que a fonte informou, o ano ou o ano e o mês. Não é erro.
+_Avoid_: "data incompleta", que sugere que se deva completá-la.
+
+**Rebaixamento**:
+Retirada da parte duvidosa de uma data, que passa a ser uma Data parcial.
+_Avoid_: "Correção", porque nenhum valor novo é proposto.
+
+**Data típica de campo vazio**:
+Data que um programa grava no lugar de um campo sem valor, como a data zero das planilhas. Equivale a não ter data.
+_Avoid_: "data errada".
+
+**Período de coleta**:
+Intervalo entre duas datas em que a coleta aconteceu. Não é divergência entre datas.
+
 **Registro incompleto**:
 Ocorrência em que falta informação, como coordenada ou data, sem que haja erro. Fica na Base limpa, com marcação do que falta.
 _Avoid_: "registro inválido".

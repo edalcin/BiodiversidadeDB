@@ -223,7 +223,7 @@ Ano entre 1500 e 2026 e mês válido, como pede o IBGE: 13.360.970 registros (86
 | ↳ dia e mês trocados | 265 | 3 | `2016-08-06` com `2016-6-8` (`uema_labs_formicidae_01`, 98%) |
 | Número de série de planilha em `verbatimEventDate` | 1.190 | 16 | `40723.0` |
 
-**Anos lidos como número de planilha.** O ano `2009`, tratado como número de série, vira 1905-07-01. Isso atinge 180 registros em `eventDate`. Em `dateIdentified`, 13.762 registros têm 1905 com coleta posterior.
+**Anos lidos como número de planilha.** O ano `2009`, tratado como número de série, vira 1905-07-01. Isso atinge 180 registros em `eventDate`. Em `dateIdentified`, 13.762 registros têm 1905 com coleta posterior, mas só 3.921 se explicam assim: a conta inversa dá um ano entre o da coleta e 2026. Dos outros 9.841, 9.782 são da coleção `esa` e dão anos sem sentido, como 1828 (corrigido em 2026-12-30, na decisão das [regras de Time](../decisoes-time.md#9-identificação-anterior-à-coleta)).
 
 ### Suspeitas
 
@@ -237,7 +237,7 @@ Ano entre 1500 e 2026 e mês válido, como pede o IBGE: 13.360.970 registros (86
 | `1899-12-30` ou `1899-12-31`, data zero de planilha | 4.744 | 0,03 | `mzusp_carcinologia_01`, 98% |
 | Ano entre 1600 e 1899 | 372.019 | 2,41 | O bdc reprova antes de 1900, mas há coletas históricas legítimas |
 | Identificação antes da coleta | 446.945 | 2,89 | |
-| ↳ em ano anterior | 26.125 | 0,17 | 13.762 vêm do erro de 1905 |
+| ↳ em ano anterior | 26.125 | 0,17 | 13.762 têm identificação em 1905, das quais 3.921 vêm do erro de planilha |
 
 As três parcelas de 1º de janeiro não fecham o total. Dos 37.440 restantes, 34.295 têm ano e mês, mas não o dia, e os outros quase todos têm `year`, `month` e `day` sem `eventDate`.
 

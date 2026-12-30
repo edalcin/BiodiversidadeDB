@@ -7,7 +7,7 @@ status: draft
 
 # Processo de limpeza e qualificação das ocorrências
 
-Este documento mostra só o que já foi decidido no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137). As rotinas ainda não foram implementadas. As regras de Taxonomy e Space já estão definidas; as de Time entram quando forem decididas. Os termos estão no [glossário](./CONTEXT.md).
+Este documento mostra só o que já foi decidido no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137). As rotinas ainda não foram implementadas. As regras de Taxonomy, Space e Time já estão definidas; as da consolidação entram quando forem decididas. Os termos estão no [glossário](./CONTEXT.md).
 
 A divisão em Taxonomy, Space e Time segue o pacote bdc (Ribeiro et al. 2022, p. 1422). O IBGE 2025 avalia os registros nas mesmas três dimensões (p. 12).
 
@@ -148,7 +148,9 @@ Exemplos:
 
 ## Quando a rotina altera um valor
 
-Vale para as três rotinas ([decisão](https://github.com/edalcin/BiodiversidadeDB/issues/142)). A evidência que confirma uma correção pode ser outro campo do registro, uma tabela de referência ou uma lista de equivalências revisada pelo responsável. Essas listas ficam em arquivos versionados em `dataClean/`.
+Vale para as três rotinas ([decisão](https://github.com/edalcin/BiodiversidadeDB/issues/142)). A evidência que confirma uma correção pode ser outro campo do registro, uma tabela de referência ou uma lista de equivalências revisada pelo responsável. Essas listas ficam em arquivos versionados em `dataClean/`. Em Time, as outras datas do mesmo conjunto também servem de evidência, mas só para a [ordem de dia e mês](#quando-o-conjunto-prova-a-ordem).
+
+Há ainda o **rebaixamento**, próprio de Time: a parte duvidosa da data sai, e o que é confiável fica, como `1845-01-01`, que vira `1845`. Ele não rejeita o registro e também deixa rastro.
 
 ```mermaid
 flowchart TD
@@ -441,6 +443,125 @@ O destino supõe que o registro passa em todos os outros testes.
 | Município `Recife`, ponto em Passira | Nada muda | S12 | Base limpa, ponto e município divergem |
 | UF `Bahia`, ponto `-10.8339` / `-52.8731`, no centro do Brasil | A coordenada vira vazio | S15 | Base limpa, sem coordenada |
 | `-15.7797223` / `-47.9297223`, em Brasília | Coordenada repetida demais, em área urbana | S16 | Base de rejeitados |
+
+## Regras da rotina Time
+
+[Decisão](https://github.com/edalcin/BiodiversidadeDB/issues/146). A rotina só afirma a parte da data que a fonte sustenta. Por isso `eventDate` passa a ser texto ISO 8601 e pode trazer só o ano (`1845`), ano e mês (`1965-11`), a data completa ou um período (`2020-12-22/2021-01-06`). Falta de data nunca rejeita. O motivo de cada regra e as alternativas recusadas estão em [Decisões da rotina Time](./decisoes-time.md).
+
+### De onde vem a data
+
+```mermaid
+flowchart TD
+    A(["Campos de data de uma ocorrência"]) --> Z["Troca por vazio os zeros, a ausência<br/>declarada e as datas típicas<br/>de campo vazio"]
+    Z --> E{"eventDate está<br/>preenchido?"}
+    E -->|Sim| C(["Segue para a conferência"])
+    E -->|Não| Y{"Há year?"}
+    Y -->|Sim| P1["Preenche com year, month e day,<br/>até onde houver informação"]
+    P1 --> C
+    Y -->|Não| V{"O que há em<br/>verbatimEventDate?"}
+    V -->|"Nada que seja data"| INC["Base limpa:<br/>marca sem data"]
+    V -->|"Leitura inequívoca"| P2["Preenche"]
+    V -->|"Dia e mês ambíguos"| O{"As outras datas do conjunto<br/>provam a ordem?"}
+    O -->|Sim| P2
+    O -->|Não| P3["Preenche só o ano"]
+    V -->|"Ano de 2 dígitos"| L{"O conjunto está na lista<br/>revisada de séculos?"}
+    L -->|Sim| P2
+    L -->|Não| SEC["Base limpa: marca<br/>século desconhecido"]
+    P2 --> C
+    P3 --> C
+```
+
+### A conferência da data
+
+```mermaid
+flowchart TD
+    A(["Data de uma ocorrência"]) --> I{"O texto original<br/>traz um período?"}
+    I -->|Sim| INT["eventDate recebe<br/>início/fim"]
+    I -->|Não| K{"eventDate combina com<br/>year, month e day?"}
+    K -->|"Sim, ou só um<br/>deles existe"| J
+    K -->|Não| F{"O texto original ou a conta<br/>da planilha confirma<br/>um dos lados?"}
+    F -->|Sim| COR["Correção"]
+    F -->|Não| R["Rejeita e guarda a<br/>sugestão, se houver"]
+    COR --> J{"O dia ou o mês pode ter<br/>sido inventado?"}
+    J -->|"1º de janeiro, ou só<br/>o ano na fonte"| ANO["Fica só o ano"]
+    J -->|"Dia 1 sem day<br/>que o confirme"| MES["Ficam ano e mês"]
+    J -->|Não| V
+    INT --> V{"A data é possível, de 1500<br/>até a carga da RAW?"}
+    ANO --> V
+    MES --> V
+    V -->|Não| R
+    V -->|Sim| D{"A identificação é de ano<br/>anterior à coleta?"}
+    D -->|"Sim, e não há<br/>correção"| R
+    D -->|"Não, ou foi<br/>corrigida"| OK(["Passou nos testes<br/>de Time"])
+```
+
+### Catálogo de regras de Time
+
+As contagens são da [medição da RAW](./pesquisa/medicao-da-raw.md) ou foram feitas durante a decisão, sobre a mesma cópia. Elas se sobrepõem e mostram o tamanho do problema, não quantos registros cada regra vai rejeitar.
+
+| Regra | Situação | Tratamento | Rejeita? | Registros | Fonte |
+| --- | --- | --- | --- | ---: | --- |
+| D1 | Zero em `year`, `month` ou `day`, e texto que declara ausência, como `S.D.` | Vira vazio. Os textos seguem lista revisada pelo responsável | Não | 1.562 com ano 0; 36.055 com mês 0; 40.907 com dia 0 | Própria |
+| D2 | `1899-12-30`, `1899-12-31` e `1700-01-01` | Vira vazio, e o registro é marcado "sem data" | Não | 4.744 e 5.793 | IBGE 2025, critério 4.4, com outro efeito |
+| D3 | Sem `eventDate`, com `year` | Preenche com `year`, `month` e `day`, até onde houver informação | Não | 2.467.481, dos quais 2.304.761 com data completa | Própria |
+| D4 | `eventDate` sem `year` | Preenche `year`, `month` e `day` com o que restar da data depois das outras regras | Não | 2.254.780 | bdc, `bdc_year_from_eventDate`, que só deriva o ano |
+| D5 | Data só em `verbatimEventDate`, com ano de 4 dígitos | Preenche o que for inequívoco. Se dia e mês são ambíguos, usa a [ordem provada pelo conjunto](#quando-o-conjunto-prova-a-ordem). Sem prova, só o ano | Não | 95.079 | IBGE 2022, leitura inequívoca, com a ordem do conjunto como acréscimo |
+| D6 | Data só em `verbatimEventDate`, com ano de 2 dígitos | Preenche só nos conjuntos de uma lista revisada, com a regra do século confirmada pela coleção. Os demais são marcados "século desconhecido" | Não | 247.484 | Própria |
+| D7 | Número de série de planilha em `verbatimEventDate`, como `40723.0` | Converte e preenche | Não | 1.190 | IBGE 2022, p. 30 |
+| D8 | Período no texto original, como `22.XII.2020 – 06.I.2021` | `eventDate` recebe início e fim. `year`, `month` e `day` só ficam preenchidos se forem iguais nos dois. Marca "período" | Não | cerca de 68 mil | Própria |
+| D9 | `eventDate` difere de `year`, `month` e `day` | Se o texto original confirma um dos lados, corrige. `eventDate` de 1905 que, contado como número de planilha, dá o próprio `year` também é corrigido. Senão, rejeita | Sim, se não corrigido | 1.760 com as duas datas completas, incluídos os períodos | Própria |
+| D10 | 1º de janeiro, em qualquer caso | Fica só o ano, com `month` e `day` vazios. Marca "1º de janeiro" e, se for o caso, "primeiro dia de século" | Não | 475.332 | IBGE 2025, critérios 4.4 e 4.5 |
+| D11 | Dia 1 dos outros meses, sem `day` que o confirme | Ficam ano e mês. O dia é mantido se o texto original o trouxer | Não | cerca de 350 mil com `month`, sem `day`; 218.233 sem nenhum dos campos | Própria |
+| D12 | Ano no campo do mês ou do dia, como `month=2011` | Corrige, quando `eventDate` confirma | Sim, se não corrigido | 1.576 | Própria |
+| D13 | Ano anterior a 1500, dia que não existe, mês acima de 12 ou dia acima de 31 | Rejeita | Sim, se não corrigido | 998, 956 e cerca de 300 | IBGE 2025, critérios 4.2 e 4.3 |
+| D14 | Data posterior à carga da RAW | Rejeita | Sim, se não corrigido | 461 | IBGE 2025, critério 4.2 |
+| D15 | Identificação em ano anterior ao da coleta | Corrige `dateIdentified` de 1905 quando a conta da planilha dá um ano entre o da coleta e o da carga. Senão, rejeita | Sim, se não corrigido | 3.921 corrigíveis e 22.181 sem correção | Própria |
+| D16 | `dateIdentified` isolada | 1º de janeiro fica só com o ano, e data típica de campo vazio vira vazio. Data impossível ou futura rejeita | Só a impossível ou futura | 1.747.734 em 1º de janeiro, 110 futuras | Própria |
+
+Detalhes:
+
+- **Coleta entre 1500 e 1899** é válida e não recebe marca. O bdc reprova antes de 1900.
+- **D10 vale mesmo com o dia declarado.** Nos anos posteriores a 1950, boa parte dessas datas pode ser real; o original fica no rastro.
+- **D14 usa a data da carga da RAW**, não a da execução. Assim, a mesma RAW dá sempre o mesmo resultado.
+- **D15 compara só os anos.** A ingestão grava `1997` como `1997-01-01`, e a comparação por dia daria falsos erros.
+- **Dia e mês trocados** sem texto que confirme, como `2016-08-06` com `month=6` e `day=8`, são rejeitados pela D9.
+- **Período invertido**, como `1973 - 1073`, é data impossível e segue a D13.
+- **Início e fim iguais**, como `2007-06-09/2007-06-09`, não são período: vale a data simples.
+- **O que não tem recuperação:** a ingestão descarta uma `dateIdentified` que não consegue converter, como `1977-5-11`, sem guardar o texto. Também guarda só o início de um período vindo em `eventDate`. A RAW não permite contar esses casos.
+
+### Quando o conjunto prova a ordem
+
+Em `5/1/1969` não se sabe qual número é o mês. A rotina procura, no mesmo conjunto de dados, datas do mesmo formato em que um dos números passa de 12:
+
+- com pelo menos 20 delas no mesmo sentido e nenhuma no sentido contrário, a ordem está provada e vale para as ambíguas;
+- senão, fica só o ano.
+
+| Conjuntos | Datas ambíguas |
+| --- | ---: |
+| Ordem provada: dia/mês | 8.105 |
+| Ordem provada: mês/dia | 5.630 |
+| Usam as duas ordens | 1.012 |
+| Com menos de 20 provas | 221 |
+
+### Exemplos resolvidos de Time
+
+O destino supõe que o registro passa em todos os outros testes.
+
+| Registro | O que acontece | Regras | Destino |
+| --- | --- | --- | --- |
+| Sem `eventDate`, com `2004`, `12` e `2` | `eventDate` vira `2004-12-02` | D3 | Base limpa, com rastro do preenchimento |
+| `2010`, `0`, `0` | `eventDate` vira `2010` | D1, D3 | Base limpa, só ano |
+| `1845-01-01`, só com `year` | `eventDate` vira `1845` | D10 | Base limpa, só ano |
+| `1965-11-01`, com `month` e sem `day` | `eventDate` vira `1965-11` | D11 | Base limpa, só ano e mês |
+| `1899-12-31`, sem outros campos | A data vira vazio | D2 | Base limpa, sem data |
+| Só o texto `12.ix.1993` | `eventDate` vira `1993-09-12` | D5 | Base limpa, com rastro do preenchimento |
+| Só o texto `16/08/99`, em conjunto fora da lista | Nada muda | D6 | Base limpa, século desconhecido |
+| `2016-11-01`, texto `XI.2016-II.2017` | `eventDate` vira `2016-11/2017-02` | D8 | Base limpa, período |
+| `1905-07-01`, com `year` = `2009` | `eventDate` vira `2009` | D9 | Base limpa, com rastro da correção |
+| `2016-08-06`, com `month` = `6` e `day` = `8`, sem texto original | Não se sabe qual vale | D9 | Base de rejeitados |
+| `1984`, `11`, `31` | O dia não existe | D13 | Base de rejeitados |
+| `2104`, `7`, `20` | Data futura | D14 | Base de rejeitados |
+| Coleta em 2014, identificação em 2013 | Não se sabe qual está errada | D15 | Base de rejeitados |
 
 ## Tamanho do problema
 
