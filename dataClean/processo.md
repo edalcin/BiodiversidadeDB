@@ -7,7 +7,7 @@ status: draft
 
 # Processo de limpeza e qualificação das ocorrências
 
-Este documento mostra só o que já foi decidido no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137). As rotinas ainda não foram implementadas. As regras de Taxonomy já estão definidas; as de Space e Time entram quando forem decididas. Os termos estão no [glossário](./CONTEXT.md).
+Este documento mostra só o que já foi decidido no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137). As rotinas ainda não foram implementadas. As regras de Taxonomy e Space já estão definidas; as de Time entram quando forem decididas. Os termos estão no [glossário](./CONTEXT.md).
 
 A divisão em Taxonomy, Space e Time segue o pacote bdc (Ribeiro et al. 2022, p. 1422). O IBGE 2025 avalia os registros nas mesmas três dimensões (p. 12).
 
@@ -144,7 +144,7 @@ Exemplos:
 | Latitude 95, sem correção possível | Base de rejeitados |
 | `FossilSpecimen` (62 registros) | Base de rejeitados, fora de escopo |
 | `occurrenceStatus` indica ausência (77 registros) | Base de rejeitados, fora de escopo |
-| País declarado estrangeiro (515.041 registros) | Base de rejeitados, fora de escopo |
+| País declarado estrangeiro (515.041 registros) | Base de rejeitados, fora de escopo. Se o ponto cai no Brasil, vale a [regra S2](#catálogo-de-regras-de-space) |
 
 ## Quando a rotina altera um valor
 
@@ -305,6 +305,142 @@ O destino supõe que o registro passa em todos os outros testes.
 | `Ficus paraensis`, com `kingdom` = `Animalia` | O reino conflita com o da referência | T12 | Base de rejeitados |
 | Nome `Indeterminada`, sem `genus` | O nome vira vazio | T1 | Base limpa, incompleto |
 | `Uroxys`, com `taxonRank` = `espécie` | O nível vira `gênero` | T14 | Base limpa, incompleto |
+
+## Regras da rotina Space
+
+[Decisão](https://github.com/edalcin/BiodiversidadeDB/issues/145). A rotina trata o local da coleta em duas formas, o texto (país, UF e município) e a coordenada, e compara uma com a outra. Falta de coordenada nunca rejeita: muitos espécimes válidos são anteriores ao GPS e não foram georreferenciados depois. O motivo de cada regra e as alternativas recusadas estão em [Decisões da rotina Space](./decisoes-space.md).
+
+### A coordenada
+
+```mermaid
+flowchart TD
+    A(["Coordenada de uma ocorrência"]) --> Z{"É 0,0 ou o ponto típico<br/>do centro do Brasil?"}
+    Z -->|"Sim, e o município declarado<br/>não contém o ponto"| VZ["Vira vazio"]
+    Z -->|"Não, ou o município<br/>contém o ponto"| P{"Tem latitude<br/>e longitude?"}
+    VZ --> P
+    P -->|Não| VB{"Os campos verbatim trazem<br/>formato claro, compatível<br/>com o local?"}
+    VB -->|Não| INC["Base limpa:<br/>marca sem coordenada"]
+    VB -->|Sim| PRE["Preenchimento"]
+    P -->|Sim| DA["Datum antigo declarado?<br/>Converte para WGS84"]
+    PRE --> DA
+    DA --> I{"É válida e combina com<br/>o Brasil e a UF, com margem<br/>de 0,1 grau?"}
+    I -->|Não| T{"Uma única troca de sinal ou<br/>de eixo leva à UF declarada?"}
+    T -->|Sim| COR["Correção"]
+    T -->|Não| REJ["Rejeita e guarda<br/>a sugestão, se houver"]
+    I -->|Sim| F
+    COR --> F{"É muito frequente em local<br/>improvável, ou fica em sede<br/>de instituição?"}
+    F -->|Sim| REJ
+    F -->|Não| M["Marca imprecisão, sede municipal,<br/>centroide e divergência<br/>com o município"]
+    M --> OK(["Passou nos testes<br/>da coordenada"])
+```
+
+O diagrama supõe que o país é o Brasil. As duas exceções do teste da UF estão na regra S11.
+
+### O país, a UF e o município
+
+```mermaid
+flowchart TD
+    A(["country, stateProvince<br/>e municipality"]) --> L["Padroniza por lista revisada e<br/>troca ausência declarada por vazio"]
+    L --> P{"Qual é o país?"}
+
+    P -->|Estrangeiro| E{"O ponto está<br/>dentro do Brasil?"}
+    E -->|Não| FE["Rejeita:<br/>fora de escopo"]
+    E -->|Sim| E1{"A UF declarada é brasileira<br/>e contém o ponto?"}
+    E1 -->|Sim| BR["Corrige o país<br/>para Brasil"]
+    E1 -->|Não| E2{"O ponto está a até<br/>0,1 grau da fronteira?"}
+    E2 -->|Sim| FE
+    E2 -->|Não| RC["Rejeita: conflito<br/>entre país e ponto"]
+
+    P -->|"Vazio ou não<br/>reconhecido"| V{"O que indicam<br/>a UF e o ponto?"}
+    V -->|Brasil| BR
+    V -->|Outro país| FE
+    V -->|"Um contradiz<br/>o outro"| RC
+    V -->|"Não há UF<br/>nem ponto"| V1{"O campo tem texto<br/>sem sentido?"}
+    V1 -->|Sim| RT["Rejeita"]
+    V1 -->|Não| INC["Base limpa:<br/>marca país ausente"]
+
+    P -->|Brasil| U
+    BR --> U{"A UF é reconhecida?"}
+    U -->|Sim| M
+    U -->|Não| U1{"Há ponto confiável?"}
+    U1 -->|Sim| U2["Preenche ou corrige a UF"]
+    U1 -->|"Não, e está vazia"| U3["Marca UF ausente"]
+    U1 -->|"Não, e há texto<br/>sem sentido"| RT
+    U2 --> M
+    U3 --> M["Município: preenche o vazio pelo<br/>ponto confiável. Marca o que<br/>continuar não reconhecido"]
+    M --> OK(["Passou nos testes<br/>do local em texto"])
+```
+
+**Ponto confiável** é o que pode preencher a UF ou o município. Ele cumpre todas estas condições:
+
+- passou nos testes da coordenada e não é o ponto típico do centro do Brasil;
+- tem pelo menos 2 casas decimais e, se declara incerteza, ela é de até 1.110 m;
+- está a mais de 0,1 grau da divisa, para a UF, ou a mais de 1.110 m do limite, para o município.
+
+### Catálogo de regras de Space
+
+As contagens são da [medição da RAW](./pesquisa/medicao-da-raw.md), se sobrepõem e mostram o tamanho do problema, não quantos registros cada regra vai rejeitar.
+
+| Regra | Situação | Tratamento | Rejeita? | Registros | Fonte |
+| --- | --- | --- | --- | ---: | --- |
+| S1 | Grafia de país, UF e município, como `Brazil` e `Pará State`, e texto que declara ausência, como `#n/d` | Padronização por lista revisada. A similaridade só sugere entradas para a lista. Ausência declarada vira vazio | Não | 1.137.394 no país | bdc, `bdc_country_standardized`; IBGE 2025, critério 1.4 |
+| S2 | País estrangeiro declarado | Fora de escopo. Se o ponto está no Brasil, a UF desempata | Sim, salvo se a UF confirma o Brasil | 515.041, dos quais 1.361 com ponto no Brasil | Própria |
+| S3 | País ausente ou não reconhecido | A UF e o ponto determinam o país. Sem eles, marca o vazio | Só contradição, outro país ou texto sem sentido | 208.335 e 96.811 | bdc, `bdc_country_from_coordinates`, que só usa o ponto |
+| S4 | Código e nome de país diferentes, como `Paraguai` com `PA` | Vale o nome, e o código é corrigido | Não | 149 | Própria |
+| S5 | UF ausente ou não reconhecida | O ponto confiável preenche ou corrige. Sem ele, marca o vazio | Só texto sem sentido | 1.398.246 e 118.557 | IBGE 2025, critério 1.4, sem o uso do ponto |
+| S6 | Município ausente ou fora da lista do IBGE | O ponto confiável preenche o vazio. O nome não reconhecido é mantido e marcado | Não | 6.570.451 e 525.325 | Própria |
+| S7 | Coordenada 0,0, ou só latitude ou só longitude | 0,0 vira vazio. Os dois casos são marcados como sem coordenada | Não | 60.934 e 15.459 | Própria. bdc e CoordinateCleaner só marcam |
+| S8 | Coordenada nos campos `verbatim*` | Preenche se o formato é claro (graus decimais ou graus, minutos e segundos, com sinal ou hemisfério) e o ponto cai no Brasil, sem contradizer a UF. Sem UF, marca "não conferido com a UF" | Não | até 157.660 | Própria |
+| S9 | Fora de ±90 ou ±180, latitude igual à longitude (com o mesmo sinal ou não), ou um só zero incompatível com o local declarado | Correção pela S10, se couber | Sim, se não corrigido | 26.846, 512 e até 1.432 | bdc, `bdc_coordinates_outOfRange`; CoordinateCleaner, `equal` e `zeros` |
+| S10 | Sinal ou eixo trocado | Corrige se uma única transformação leva à UF declarada. Senão, guarda a sugestão | Sim, se não corrigido | 60.288 com correção única | IBGE 2025, critério 1.5; bdc, `bdc_coordinates_transposed` |
+| S11 | Ponto a mais de 0,1 grau do Brasil, contando terra e mar, ou da UF declarada | Duas exceções na UF: ponto no mar brasileiro não é comparado, e UF antiga explicada por desmembramento é só marcada | Sim | 81.591 e 98.810, antes da S10 | IBGE 2025, critérios 1.6 e 3.5 |
+| S12 | Ponto a mais de 0,1 grau do município declarado, na UF certa | Marca "ponto e município divergem" | Não | 242.405 | Própria |
+| S13 | Menos de 2 casas decimais, grau inteiro ou incerteza acima de 1.110 m | Três marcações separadas | Não | 588.181, 100.320 e 369.119 | IBGE 2025, critérios 3.6 e 3.7; bdc, `bdc_coordinates_precision` |
+| S14 | Até 500 m da sede municipal, ou até 1 km do centroide do município ou da UF | Marca o tipo do ponto | Não, salvo pela S16 | 364.541, 44.576 e 612 | IBGE 2025, critérios 3.8 e 3.9; CoordinateCleaner, `centroids` |
+| S15 | Ponto típico do centro do Brasil: até 5 km do centroide, ou em lista revisada | Vira vazio, salvo se o município declarado contém o ponto | Não | cerca de 36 mil | IBGE 2025, critério 3.9 |
+| S16 | Coordenada entre as 1% mais frequentes, em área urbana ou a até 1 km de sede ou centroide | Rejeita | Sim | 759.143 | IBGE 2025, critério 3.10 |
+| S17 | Até 100 m de instituição de pesquisa | Rejeita | Sim | 8.318 | CoordinateCleaner, `institutions` |
+| S18 | Datum da coordenada | Datum antigo declarado, como SAD69, é convertido para WGS84. Ausente ou não reconhecido, usa a coordenada como está e marca | Não | 16.331 em SAD69, 8.589.487 sem datum | Própria |
+
+Detalhes:
+
+- **S2 e S3, rejeição por conflito:** país e ponto que se contradizem vão para a curadoria com esse motivo, e não como fora de escopo.
+- **S11, desmembramento:** vale para `Goiás` com ponto em Tocantins e `Mato Grosso` com ponto em Mato Grosso do Sul. Space não lê a data, então a exceção alcança também registros recentes.
+- **S16 prevalece sobre a S14:** uma sede municipal é só marcada enquanto a coordenada não estiver entre as 1% mais frequentes.
+- **S16, limite:** é o percentil 99 das coordenadas distintas, recalculado a cada rodada, depois das correções e sem os valores esvaziados. Na medição, equivalia a 93 registros. Vazios intraurbanos não contam como área urbana.
+- **Ciência cidadã** não tem isenção. O IBGE a isenta no teste de sede municipal, que aqui só marca.
+- **SIRGAS 2000** equivale a WGS84 nesses limiares: só o rótulo muda.
+
+### Dados de referência de Space
+
+| Uso | Fonte |
+| --- | --- |
+| Limites do Brasil, das UFs e dos municípios | Malha municipal do IBGE 2025 |
+| Centroides | Calculados da mesma malha |
+| Sedes municipais | BC250 2025, camada `lml_cidade_p` |
+| Mar brasileiro | Sistema Costeiro-Marinho 2024 |
+| Área urbana | Áreas Urbanizadas do IBGE 2022 |
+| Instituições de pesquisa | GRSciColl, 225 brasileiras com coordenada |
+
+Versões, licenças e cuidados de uso estão em [Dados geográficos de referência](./pesquisa/dados-geograficos-de-referencia.md).
+
+### Exemplos resolvidos de Space
+
+O destino supõe que o registro passa em todos os outros testes.
+
+| Registro | O que acontece | Regras | Destino |
+| --- | --- | --- | --- |
+| Espécime de 1950, com UF e município, sem coordenada | Nada muda | S7 | Base limpa, sem coordenada |
+| `0.0` / `0.0`, com UF e município | A coordenada vira vazio | S7 | Base limpa, sem coordenada |
+| `-43.8856` / `-22.6152`, UF `Rio de Janeiro` | Os eixos são trocados | S10 | Base limpa, com rastro da correção |
+| `-18731.0` / `-56.7233` | Nenhuma troca resolve | S9, S10 | Base de rejeitados |
+| Sem coordenada decimal, `23° 23' 6" S` / `51° 4' 33" W`, UF `Paraná` | A coordenada é preenchida | S8 | Base limpa, com rastro do preenchimento |
+| País `Paraguai`, código `PA` | O código é corrigido para `PY` | S4, S2 | Base de rejeitados, fora de escopo |
+| País `?`, UF `Bahia`, ponto na Bahia | O país é corrigido para Brasil | S1, S3 | Base limpa |
+| UF `Goiás`, ponto em Tocantins | Nada muda | S11 | Base limpa, com marcação |
+| Município `Recife`, ponto em Passira | Nada muda | S12 | Base limpa, ponto e município divergem |
+| UF `Bahia`, ponto `-10.8339` / `-52.8731`, no centro do Brasil | A coordenada vira vazio | S15 | Base limpa, sem coordenada |
+| `-15.7797223` / `-47.9297223`, em Brasília | Coordenada repetida demais, em área urbana | S16 | Base de rejeitados |
 
 ## Tamanho do problema
 

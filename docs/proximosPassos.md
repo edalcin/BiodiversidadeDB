@@ -13,17 +13,16 @@ Atualizado em 2026-12-30.
 
 ## Limpeza e qualificação das ocorrências
 
-Em fase de especificação, na pasta [`dataClean/`](../dataClean/index.md). As decisões estão no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137), com um ticket por decisão. Sete dos 15 tickets estão fechados: as três pesquisas, a [medição da base](../dataClean/pesquisa/medicao-da-raw.md), a [política de correção automática](../dataClean/processo.md#quando-a-rotina-altera-um-valor), a [distribuição dos testes](../dataClean/processo.md#onde-fica-cada-teste) e as [regras da rotina Taxonomy](../dataClean/processo.md#regras-da-rotina-taxonomy).
+Em fase de especificação, na pasta [`dataClean/`](../dataClean/index.md). As decisões estão no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137), com um ticket por decisão. Oito dos 15 tickets estão fechados: as três pesquisas, a [medição da base](../dataClean/pesquisa/medicao-da-raw.md), a [política de correção automática](../dataClean/processo.md#quando-a-rotina-altera-um-valor), a [distribuição dos testes](../dataClean/processo.md#onde-fica-cada-teste), as [regras da rotina Taxonomy](../dataClean/processo.md#regras-da-rotina-taxonomy) e as [regras da rotina Space](../dataClean/processo.md#regras-da-rotina-space).
 
 Tickets livres para a próxima sessão, na ordem sugerida:
 
-1. [Definir as regras da rotina Space](https://github.com/edalcin/BiodiversidadeDB/issues/145)
-2. [Definir as regras da rotina Time](https://github.com/edalcin/BiodiversidadeDB/issues/146)
-3. [Definir o contrato das bases geradas pelas rotinas](https://github.com/edalcin/BiodiversidadeDB/issues/147)
-4. [Definir os níveis de qualidade da base limpa](https://github.com/edalcin/BiodiversidadeDB/issues/148)
-5. [Definir os testes que cruzam dimensões na consolidação](https://github.com/edalcin/BiodiversidadeDB/issues/149)
+1. [Definir as regras da rotina Time](https://github.com/edalcin/BiodiversidadeDB/issues/146)
+2. [Definir o contrato das bases geradas pelas rotinas](https://github.com/edalcin/BiodiversidadeDB/issues/147)
+3. [Definir os níveis de qualidade da base limpa](https://github.com/edalcin/BiodiversidadeDB/issues/148)
+4. [Definir os testes que cruzam dimensões na consolidação](https://github.com/edalcin/BiodiversidadeDB/issues/149)
 
-Para retomar no Claude Code: `/wayfinder 137 resolver o ticket 145`. Cada sessão resolve um ticket.
+Para retomar no Claude Code: `/wayfinder 137 resolver o ticket 146`. Cada sessão resolve um ticket.
 
 ## Páginas de visualização
 

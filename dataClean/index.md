@@ -9,8 +9,9 @@ status: draft
 
 Especificação, ainda em andamento, das rotinas que vão testar, corrigir e classificar as ocorrências depois da carga. Nada foi implementado. As decisões ficam nos tickets do [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137).
 
-- [Processo](./processo.md) - Diagramas do fluxo, onde fica cada teste, o destino de cada registro e as regras da rotina Taxonomy.
+- [Processo](./processo.md) - Diagramas do fluxo, onde fica cada teste, o destino de cada registro e as regras das rotinas Taxonomy e Space.
 - [Decisões da rotina Taxonomy](./decisoes-taxonomy.md) - Evidência, alternativas recusadas, motivo e consequências de cada decisão.
+- [Decisões da rotina Space](./decisoes-space.md) - O mesmo, para as regras de local e coordenada.
 - [Glossário](./CONTEXT.md) - Base RAW, rotina de limpeza, registro incompleto, registro rejeitado e registro fora de escopo.
 - [ADR 0001: rastro das alterações em dois níveis](./adr/0001-rastro-em-dois-niveis.md) - Correções por ocorrência, padronizações em resumo.
 - [ADR 0002: GBIF só como diagnóstico dos nomes](./adr/0002-gbif-so-como-diagnostico.md) - Os catálogos nacionais definem o nome aceito.

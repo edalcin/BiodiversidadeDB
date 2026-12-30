@@ -48,6 +48,14 @@ _Avoid_: "nome inválido".
 **Identificação incerta**:
 Identificação que o taxonomista qualificou com `cf.`, `aff.`, `gr.` ou `?`. Vale só até gênero e não é erro.
 
+**Ponto confiável**:
+Coordenada precisa o bastante, e longe o bastante do limite, para determinar a UF ou o município.
+_Avoid_: "ponto válido", que só diz que a coordenada passou nos testes.
+
+**Ponto de referência**:
+Coordenada de uma sede municipal ou de um centroide, usada no lugar do local real da coleta.
+_Avoid_: "coordenada errada".
+
 **Registro incompleto**:
 Ocorrência em que falta informação, como coordenada ou data, sem que haja erro. Fica na Base limpa, com marcação do que falta.
 _Avoid_: "registro inválido".
