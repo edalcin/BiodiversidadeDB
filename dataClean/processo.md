@@ -97,6 +97,47 @@ Exemplos:
 | Sem coordenadas, com nome e data válidos | Base limpa, marcado como incompleto |
 | Latitude 95, sem correção possível | Base de rejeitados |
 
+## Quando a rotina altera um valor
+
+Vale para as três rotinas ([decisão](https://github.com/edalcin/BiodiversidadeDB/issues/142)). A evidência que confirma uma correção pode ser outro campo do registro, uma tabela de referência ou uma lista de equivalências revisada pelo responsável. Essas listas ficam em arquivos versionados em `dataClean/`.
+
+```mermaid
+flowchart TD
+    A(["Um campo de uma ocorrência"]) --> V{"O campo está vazio?"}
+
+    V -->|Sim| P{"Outros campos do registro<br/>determinam um único valor,<br/>sem estimar?"}
+    P -->|Não| INC["Marca o que falta"]
+    P -->|Sim| PRE["Preenchimento"]
+
+    V -->|Não| L{"O valor está em uma lista<br/>de equivalências revisada?"}
+    L -->|Sim| PAD["Padronização"]
+    L -->|Não| E{"O valor está errado<br/>ou suspeito?"}
+    PAD --> E
+    E -->|Não| OK["Valor mantido"]
+    E -->|Sim| C{"Há uma única correção possível,<br/>confirmada por evidência<br/>independente?"}
+    C -->|Sim| COR["Correção"]
+    C -->|Não| MAR["Mantém o original,<br/>marca o problema e guarda<br/>a sugestão, se houver"]
+
+    COR --> T{"O valor novo passa<br/>nos testes da rotina?"}
+    PRE --> T
+    T -->|Não| VOL["Volta ao original<br/>e marca o problema"]
+    T -->|Sim| REG[("Correções e preenchimentos<br/>uma linha por campo alterado<br/>em cada ocorrência")]
+    PAD -.-> RES[("Resumo das padronizações<br/>uma linha por troca de valor,<br/>com a contagem")]
+```
+
+| Caso | Tratamento |
+| --- | --- |
+| `Animallia` | Padronização para `Animalia` |
+| Latitude e longitude trocadas, e uma só troca leva à UF declarada | Correção |
+| Uma só troca leva ao Brasil, mas não há UF para conferir | Marca e guarda a sugestão |
+| `Microlicia parviflora`, parecido com `parvifolia` | Marca e guarda a sugestão, porque pode ser outra espécie |
+| Sem `eventDate`, com `year`, `month` e `day` válidos | Preenchimento |
+| Sem coordenada, com UF e município | Marca o que falta. O centroide do município não é usado |
+
+**Sinônimo não é erro.** `scientificName` não muda. O nome aceito entra em `acceptedNameUsage` e `acceptedNameUsageID`.
+
+O motivo de haver dois níveis de registro está na [ADR 0001](./adr/0001-rastro-em-dois-niveis.md).
+
 ## Tamanho do problema
 
 Medido em 15.438.723 ocorrências. A lista completa está em [Problemas da base RAW por dimensão](./pesquisa/medicao-da-raw.md).

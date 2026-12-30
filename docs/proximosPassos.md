@@ -13,15 +13,15 @@ Atualizado em 2026-12-30.
 
 ## Limpeza e qualificação das ocorrências
 
-Em fase de especificação, na pasta [`dataClean/`](../dataClean/index.md). As decisões estão no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137), com um ticket por decisão. Quatro dos 15 tickets estão fechados: as três pesquisas e a [medição da base](../dataClean/pesquisa/medicao-da-raw.md).
+Em fase de especificação, na pasta [`dataClean/`](../dataClean/index.md). As decisões estão no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137), com um ticket por decisão. Cinco dos 15 tickets estão fechados: as três pesquisas, a [medição da base](../dataClean/pesquisa/medicao-da-raw.md) e a [política de correção automática](../dataClean/processo.md#quando-a-rotina-altera-um-valor).
 
 Tickets livres para a próxima sessão, na ordem sugerida:
 
-1. [Definir a política de correção automática](https://github.com/edalcin/BiodiversidadeDB/issues/142)
-2. [Distribuir os testes entre Taxonomy, Space, Time e consolidação](https://github.com/edalcin/BiodiversidadeDB/issues/143)
-3. [Definir os níveis de qualidade da base limpa](https://github.com/edalcin/BiodiversidadeDB/issues/148)
+1. [Distribuir os testes entre Taxonomy, Space, Time e consolidação](https://github.com/edalcin/BiodiversidadeDB/issues/143)
+2. [Definir os níveis de qualidade da base limpa](https://github.com/edalcin/BiodiversidadeDB/issues/148)
+3. [Definir o contrato das bases geradas pelas rotinas](https://github.com/edalcin/BiodiversidadeDB/issues/147)
 
-Para retomar no Claude Code: `/wayfinder 137 resolver o ticket 142`. Cada sessão resolve um ticket.
+Para retomar no Claude Code: `/wayfinder 137 resolver o ticket 143`. Cada sessão resolve um ticket.
 
 ## Páginas de visualização
 

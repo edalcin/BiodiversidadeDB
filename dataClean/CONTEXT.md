@@ -22,6 +22,21 @@ _Avoid_: "etapa", porque não há ordem entre elas.
 O processo que junta os resultados das três Rotinas de limpeza, aplica os testes que cruzam dimensões e separa a Base limpa da Base de rejeitados.
 _Avoid_: "quarta rotina".
 
+**Correção**:
+Troca de um valor errado ou suspeito pela única alternativa possível, confirmada por evidência independente. Depende dos outros dados do registro.
+_Avoid_: usar para Padronização ou Preenchimento.
+
+**Preenchimento**:
+Inclusão de um valor em um campo vazio, quando outros campos do mesmo registro o determinam sem estimativa.
+_Avoid_: "imputação", que admite estimativa.
+
+**Padronização**:
+Troca em que o mesmo valor original sempre vira o mesmo valor novo, em qualquer registro, como `Animallia` para `Animalia`.
+_Avoid_: "Harmonização", que acontece na ingestão.
+
+**Sugestão**:
+Valor alternativo que a rotina encontrou, mas não aplicou por falta de confirmação.
+
 **Registro incompleto**:
 Ocorrência em que falta informação, como coordenada ou data, sem que haja erro. Fica na Base limpa, com marcação do que falta.
 _Avoid_: "registro inválido".

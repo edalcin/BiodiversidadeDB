@@ -11,6 +11,7 @@ Especificação, ainda em andamento, das rotinas que vão testar, corrigir e cla
 
 - [Processo](./processo.md) - Diagramas do fluxo e do destino de cada registro.
 - [Glossário](./CONTEXT.md) - Base RAW, rotina de limpeza, registro incompleto e registro rejeitado.
+- [ADR 0001: rastro das alterações em dois níveis](./adr/0001-rastro-em-dois-niveis.md) - Correções por ocorrência, padronizações em resumo.
 
 ## Pesquisas
 
