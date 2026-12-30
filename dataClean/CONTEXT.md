@@ -37,6 +37,17 @@ _Avoid_: "Harmonização", que acontece na ingestão.
 **Sugestão**:
 Valor alternativo que a rotina encontrou, mas não aplicou por falta de confirmação.
 
+**Catálogos nacionais**:
+A Flora e Funga do Brasil e o Catálogo Taxonômico da Fauna do Brasil, única autoridade para o nome aceito.
+_Avoid_: "referência" isolado, que também pode ser a lista do GBIF.
+
+**Nome fora do catálogo nacional**:
+Nome que os Catálogos nacionais não têm, mas o GBIF reconhece. Não é erro.
+_Avoid_: "nome inválido".
+
+**Identificação incerta**:
+Identificação que o taxonomista qualificou com `cf.`, `aff.`, `gr.` ou `?`. Vale só até gênero e não é erro.
+
 **Registro incompleto**:
 Ocorrência em que falta informação, como coordenada ou data, sem que haja erro. Fica na Base limpa, com marcação do que falta.
 _Avoid_: "registro inválido".

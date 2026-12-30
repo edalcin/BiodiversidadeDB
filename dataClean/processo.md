@@ -7,7 +7,7 @@ status: draft
 
 # Processo de limpeza e qualificação das ocorrências
 
-Este documento mostra só o que já foi decidido no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137). As rotinas ainda não foram implementadas. Os diagramas com as regras de cada rotina entram quando elas forem definidas. Os termos estão no [glossário](./CONTEXT.md).
+Este documento mostra só o que já foi decidido no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137). As rotinas ainda não foram implementadas. As regras de Taxonomy já estão definidas; as de Space e Time entram quando forem decididas. Os termos estão no [glossário](./CONTEXT.md).
 
 A divisão em Taxonomy, Space e Time segue o pacote bdc (Ribeiro et al. 2022, p. 1422). O IBGE 2025 avalia os registros nas mesmas três dimensões (p. 12).
 
@@ -186,6 +186,125 @@ flowchart TD
 **Sinônimo não é erro.** `scientificName` não muda. O nome aceito entra em `acceptedNameUsage` e `acceptedNameUsageID`.
 
 O motivo de haver dois níveis de registro está na [ADR 0001](./adr/0001-rastro-em-dois-niveis.md).
+
+## Regras da rotina Taxonomy
+
+[Decisão](https://github.com/edalcin/BiodiversidadeDB/issues/144). Os catálogos nacionais, isto é, a Flora e Funga do Brasil e o Catálogo Taxonômico da Fauna do Brasil, definem o nome aceito. Eles já estão nas tabelas `taxon` da base RAW. A lista de nomes do GBIF é consultada só para os nomes que eles não têm: ajuda a decidir o destino do registro, mas nunca altera um valor ([ADR 0002](./adr/0002-gbif-so-como-diagnostico.md)). O motivo de cada regra e as alternativas recusadas estão em [Decisões da rotina Taxonomy](./decisoes-taxonomy.md).
+
+### O caminho do nome
+
+```mermaid
+flowchart TD
+    A(["scientificName de uma ocorrência"]) --> L["Limpa a escrita e troca<br/>ausência declarada por vazio"]
+    L --> V{"O nome está vazio?"}
+    V -->|Sim| M{"genus e specificEpithet<br/>formam um nome?"}
+    M -->|Não| INC["Base limpa:<br/>marca o que falta"]
+    M -->|Sim| PRE["Preenchimento"]
+    V -->|Não| Q
+    PRE --> Q{"Há termo de incerteza?<br/>cf., aff., gr. ou ?"}
+    Q -->|Sim| GEN["Vale só até gênero.<br/>O termo vai para<br/>identificationQualifier"]
+    Q -->|Não| N
+    GEN --> N{"O nome está nos<br/>catálogos nacionais?"}
+
+    N -->|"Sim, com um só aceito"| ACE["Preenche o nome aceito"]
+    N -->|"Sim, com vários ou nenhum"| DES{"Reino, família e autoria<br/>levam a um só aceito?"}
+    DES -->|Sim| ACE
+    DES -->|Não| AMB["Base limpa: marca<br/>nome ambíguo"]
+    N -->|"Só a espécie do<br/>nome infraespecífico"| ESP["Usa a espécie aceita<br/>e marca o nível"]
+    N -->|Não| G{"O GBIF reconhece<br/>o nome?"}
+
+    G -->|Sim| FORA["Base limpa: marca fora<br/>do catálogo nacional"]
+    G -->|Não| C{"Há uma só grafia parecida,<br/>com confirmação forte?"}
+    C -->|Sim| COR["Correção da grafia"]
+    COR --> ACE
+    C -->|Não| REJ["Rejeita e guarda<br/>a sugestão, se houver"]
+```
+
+"Base limpa" e "Rejeita" indicam o efeito desta parte. O registro ainda passa pelos testes abaixo, e um só motivo basta para rejeitá-lo.
+
+### A coerência entre os campos
+
+```mermaid
+flowchart TD
+    A(["Nome já tratado"]) --> E{"genus e specificEpithet<br/>combinam com o nome?"}
+    E -->|"Sim, ou a sinonímia<br/>explica a diferença"| F
+    E -->|"Não, e não formam<br/>nome reconhecido"| E1["Corrige pelo nome,<br/>se ele for reconhecido"]
+    E -->|"Não, e formam outra<br/>espécie reconhecida"| R["Rejeita"]
+    E1 --> F{"Família e reino combinam<br/>com a referência?"}
+    F -->|Sim| T
+    F -->|"Vazio ou inválido"| F1["Preenche ou corrige<br/>pela referência"]
+    F -->|"Outra família válida"| F2["Mantém e marca<br/>classificação diferente"]
+    F -->|"Outro reino válido"| R
+    F -->|"Inválido, sem referência<br/>para corrigir"| R
+    F1 --> T["taxonRank é deduzido<br/>do nome"]
+    F2 --> T
+    T --> K{"O grupo combina com<br/>o tipo de coleção?"}
+    K -->|Não| R
+    K -->|Sim| OK(["Passou nos testes<br/>de Taxonomy"])
+```
+
+### Catálogo de regras
+
+As contagens são da [medição da RAW](./pesquisa/medicao-da-raw.md), se sobrepõem e mostram o tamanho do problema, não quantos registros cada regra vai rejeitar.
+
+| Regra | Situação | Tratamento | Rejeita? | Registros | Fonte |
+| --- | --- | --- | --- | ---: | --- |
+| T1 | Texto que declara ausência em nome, família ou reino, como `Indeterminada` e `Nada consta` | Vira vazio, por lista revisada pelo responsável | Não | não medido | Própria |
+| T2 | Família antes do nome, inicial minúscula, espaços sobrando ou codificação corrompida | Padronização em `scientificName`, com a autoria mantida. O nome sem autoria, usado na busca, fica em campo separado | Não | 947 a 103.023 por defeito | bdc, `bdc_clean_names` |
+| T3 | Grafia de `kingdom`, `family` e `taxonRank`, como `Animallia`, `POACEAE` e `specie` | Padronização por lista revisada | Não | 308.231 em `kingdom` | Própria |
+| T4 | `scientificName` vazio, com `genus` e `specificEpithet` | Preenchimento | Não | 185.827 | Própria. O bdc só marca |
+| T5 | `cf.`, `aff.`, `gr.` ou `?` | O nome não muda. Vale só até gênero, o termo é copiado para `identificationQualifier` e a espécie citada não recebe nome aceito | Não | 116.096 | IBGE 2025, critério 2.2; bdc, `bdc_clean_names` |
+| T6 | Nome nos catálogos nacionais, com um só aceito | Preenche `acceptedNameUsage` e `acceptedNameUsageID`. `scientificName` não muda | Não | 10.780.212 | IBGE 2025, critério 2.1; bdc, `bdc_query_names_taxadb` |
+| T7 | Mais de um aceito, ou nenhum | Desambigua por reino, família e autoria. Se não chegar a um só, deixa o aceito vazio e marca | Não | 53.276 | bdc, `bdc_query_names_taxadb`, sem a desambiguação |
+| T8 | Nome infraespecífico, e só a espécie está no catálogo | Usa a espécie aceita e marca "correspondência no nível de espécie" | Não | 82.421 | Própria |
+| T9 | Grafia parecida com a de um nome do catálogo | Corrige só com [confirmação forte](#quando-a-grafia-é-corrigida). Senão, guarda a sugestão | Não | 139.078 com candidata única | bdc, `bdc_query_names_taxadb`, com exigência maior |
+| T10 | Nome fora dos catálogos nacionais e não corrigido | Se o GBIF reconhece, marca "fora do catálogo nacional". Se não, rejeita | Só se o GBIF não reconhece | 1.084.797 | IBGE 2025, critério 6.2 |
+| T11 | `genus` ou `specificEpithet` diverge do nome | Sinonímia não é problema. Campos que não formam nome reconhecido são corrigidos pelo nome. Se formam outra espécie, rejeita | Só no conflito real | 417.731 em `genus`, 91.383 no epíteto | Própria |
+| T12 | Família ou reino difere da referência | Preenche o vazio e corrige o inválido. Família válida é mantida e marcada "classificação diferente" | Só reino válido em conflito | 507.004 em `family`, 88 em `kingdom` | Própria |
+| T13 | Texto que não é nome nem declara ausência, como `Lixo ou Problemáticos` e `-48`, sem correção possível | Rejeita | Sim | até 109.307 em `kingdom` | Própria |
+| T14 | `taxonRank` vazio, inválido ou contraditório | O nome decide. Se não permite deduzir, fica vazio e marcado | Não | 7.225.035 vazios, 66.540 contraditórios | Própria |
+| T15 | Planta ou fungo em conjunto com pelo menos 95% de animais, ou o inverso | Rejeita | Sim | 206 | Própria |
+
+Detalhes:
+
+- **Gênero ou família sem espécie:** a T10 também vale. `Astyanax sp.` é incompleto, não errado. Um gênero que nem os catálogos nem o GBIF reconhecem rejeita o registro.
+- **Grupo que os catálogos não cobrem**, como bactérias: segue a T10, com a marcação "grupo sem referência nacional".
+- **`ssp.`** indica subespécie, não incerteza. O bdc trata como incerteza.
+- **Híbrido** é legítimo, e o sinal `×` permanece no nome.
+- **Só o epíteto**, como `carbo`: corrigido apenas se `genus` completar um nome reconhecido.
+- **Epíteto igual ao gênero:** `Ameiva ameiva` é legítimo. `Miconia` + `Miconia` cai na T11.
+
+### Quando a grafia é corrigida
+
+São três condições, todas obrigatórias:
+
+1. O GBIF não reconhece o nome original.
+2. Há uma única candidata nos catálogos nacionais, com similaridade de pelo menos 0,9.
+3. Há uma destas confirmações:
+   - só muda a terminação de gênero gramatical do epíteto, como `Uranoscodon superciliosum` para `superciliosus`;
+   - outro campo do registro, como `genus` ou `specificEpithet`, traz a parte corrigida com a grafia da candidata.
+
+A família não serve de confirmação, porque espécies do mesmo gênero têm a mesma família: `Microlicia parviflora` e `parvifolia` passariam.
+
+### Exemplos resolvidos
+
+O destino supõe que o registro passa em todos os outros testes.
+
+| Registro | O que acontece | Regras | Destino |
+| --- | --- | --- | --- |
+| `Pipridae Chiroxiphia caudata` | `scientificName` vira `Chiroxiphia caudata` | T2 | Base limpa |
+| Nome vazio, `genus` = `Aedes`, `specificEpithet` = `aegypti` | `scientificName` é preenchido com `Aedes aegypti` | T4 | Base limpa |
+| `Lathyrus cf. linearifolius` | Vale só até `Lathyrus`; `cf.` é copiado para `identificationQualifier` | T5, T14 | Base limpa, identificação incerta |
+| `Melipona seminigra abunensis` | O nome aceito é o da espécie | T8 | Base limpa, correspondência no nível de espécie |
+| `Uranoscodon superciliosum`, se o GBIF não o reconhece | Vira `Uranoscodon superciliosus`, porque só muda a terminação | T9 | Base limpa, com rastro da correção |
+| `Bufo marinus`, se o GBIF o reconhece | Nada muda | T10 | Base limpa, fora do catálogo nacional |
+| `Erytholamprus`, sem outro campo que confirme, se o GBIF não o reconhece | Guarda a sugestão `Erythrolamprus` | T9, T10 | Base de rejeitados |
+| `Ocotea pulchella`, com `genus` = `Mespilodaphne` | Nada muda, porque a sinonímia explica | T11 | Base limpa |
+| `Artibeus jamaicensis`, com `specificEpithet` = `planirostris` | Não se sabe qual espécie vale | T11 | Base de rejeitados |
+| `Gonatodes humeralis`, com `family` = `Gekkonidae` | A família é mantida | T12 | Base limpa, classificação diferente |
+| `Ficus paraensis`, com `kingdom` = `Animalia` | O reino conflita com o da referência | T12 | Base de rejeitados |
+| Nome `Indeterminada`, sem `genus` | O nome vira vazio | T1 | Base limpa, incompleto |
+| `Uroxys`, com `taxonRank` = `espécie` | O nível vira `gênero` | T14 | Base limpa, incompleto |
 
 ## Tamanho do problema
 
