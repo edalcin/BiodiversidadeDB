@@ -19,4 +19,4 @@ Especificação, ainda em andamento, das rotinas que vão testar, corrigir e cla
 - [Critérios do IBGE e estrutura de Veiga 2017](./pesquisa/criterios-ibge-e-veiga.md) - O que o IBGE exige em 2022 e 2025.
 - [Dados geográficos de referência](./pesquisa/dados-geograficos-de-referencia.md) - Limites, sedes municipais e a extensão `spatial`.
 
-Os PDFs das fontes estão em [`docs/referencias/`](../docs/referencias/). Os direitos de cada um são dos seus autores e editores; a licença GPL do projeto não se aplica a eles.
+Os PDFs das fontes estão em [`docs/referencias/`](../docs/referencias/). São documentos de acesso livre; o crédito é dos seus autores.
