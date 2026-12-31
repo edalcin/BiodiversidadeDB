@@ -9,7 +9,7 @@ status: draft
 
 Especificação, ainda em andamento, das rotinas que vão testar, corrigir e classificar as ocorrências depois da carga. Nada foi implementado. As decisões ficam nos tickets do [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137).
 
-- [Processo](./processo.md) - Diagramas do fluxo, onde fica cada teste, o destino de cada registro, as regras das rotinas Taxonomy, Space e Time, as coletas numeradas, o seu identificador, a propagação entre duplicatas, os testes da consolidação, os níveis de qualidade, as bases geradas, a curadoria dos rejeitados e o relatório de rodada.
+- [Processo](./processo.md) - Diagramas do fluxo, onde fica cada teste, o destino de cada registro, as regras das rotinas Taxonomy, Space e Time, as coletas numeradas, o seu identificador, a propagação entre duplicatas, os testes da consolidação, os níveis de qualidade, as bases geradas, a curadoria dos rejeitados, o relatório de rodada e o relatório para o curador.
 - [Decisões da rotina Taxonomy](./decisoes-taxonomy.md) - Evidência, alternativas recusadas, motivo e consequências de cada decisão.
 - [Decisões da rotina Space](./decisoes-space.md) - O mesmo, para as regras de local e coordenada.
 - [Decisões da rotina Time](./decisoes-time.md) - O mesmo, para as regras de data.
@@ -21,6 +21,7 @@ Especificação, ainda em andamento, das rotinas que vão testar, corrigir e cla
 - [Decisões sobre os níveis de qualidade](./decisoes-niveis.md) - O mesmo, para os níveis de nome, local e data e para as marcas do que falta.
 - [Decisões sobre a curadoria dos rejeitados](./decisoes-curadoria.md) - O mesmo, para os casos que os especialistas revisam.
 - [Decisões sobre o relatório de rodada](./decisoes-relatorio.md) - O mesmo, para o formato, o local, o histórico e os números do relatório de cada comando.
+- [Decisões sobre o relatório para o curador](./decisoes-relatorio-curador.md) - O mesmo, para o relatório opcional de cada coleção.
 - [Glossário](./CONTEXT.md) - Base RAW, rotina de limpeza, coleta numerada, duplicata de herbário, registro incompleto, registro rejeitado e registro fora de escopo.
 - [ADR 0001: rastro das alterações em dois níveis](./adr/0001-rastro-em-dois-niveis.md) - Correções por ocorrência, padronizações em resumo.
 - [ADR 0002: GBIF só como diagnóstico dos nomes](./adr/0002-gbif-so-como-diagnostico.md) - Os catálogos nacionais definem o nome aceito.

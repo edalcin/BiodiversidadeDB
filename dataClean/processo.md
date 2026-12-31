@@ -1,13 +1,13 @@
 ---
 type: Reference
 title: "Processo de limpeza e qualificação das ocorrências"
-description: "Diagramas do fluxo das rotinas Taxonomy, Space e Time, da consolidação e dos seus testes, das coletas numeradas e do seu identificador, da propagação entre duplicatas, dos níveis de qualidade, das bases geradas, da curadoria dos rejeitados, do relatório de rodada e do destino de cada registro."
+description: "Diagramas do fluxo das rotinas Taxonomy, Space e Time, da consolidação e dos seus testes, das coletas numeradas e do seu identificador, da propagação entre duplicatas, dos níveis de qualidade, das bases geradas, da curadoria dos rejeitados, do relatório de rodada, do relatório para o curador e do destino de cada registro."
 status: draft
 ---
 
 # Processo de limpeza e qualificação das ocorrências
 
-Este documento mostra só o que já foi decidido no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137). As rotinas ainda não foram implementadas. As regras de Taxonomy, Space, Time e da consolidação já estão definidas, inclusive as das coletas numeradas. O contrato das [bases geradas](#as-bases-geradas), os [níveis de qualidade](#níveis-de-qualidade), a [curadoria dos rejeitados](#curadoria-dos-rejeitados) e o [relatório de rodada](#o-relatório-de-rodada) também. Falta o relatório para os curadores. A especificação vai até a constatação e a organização dos problemas: a revisão por especialistas é um trabalho posterior, fora deste processo. Os termos estão no [glossário](./CONTEXT.md).
+Este documento mostra só o que já foi decidido no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137). As rotinas ainda não foram implementadas. As regras de Taxonomy, Space, Time e da consolidação já estão definidas, inclusive as das coletas numeradas. O contrato das [bases geradas](#as-bases-geradas), os [níveis de qualidade](#níveis-de-qualidade), a [curadoria dos rejeitados](#curadoria-dos-rejeitados) e o [relatório de rodada](#o-relatório-de-rodada) também. O [relatório para o curador](#o-relatório-para-o-curador) também está definido. A especificação vai até a constatação e a organização dos problemas: a revisão por especialistas é um trabalho posterior, fora deste processo. Os termos estão no [glossário](./CONTEXT.md).
 
 A divisão em Taxonomy, Space e Time segue o pacote bdc (Ribeiro et al. 2022, p. 1422). O IBGE 2025 avalia os registros nas mesmas três dimensões (p. 12).
 
@@ -1041,7 +1041,7 @@ Aparece no início da lista de conjuntos e em cada ficha:
 
 ### Problemas do conjunto inteiro
 
-Além deste relatório, um comando separado e opcional vai gerar um relatório para os curadores de cada herbário, com o que deveria ser corrigido ou acrescentado, para que os dados sejam corrigidos na fonte. Conteúdo, formato e entrega serão definidos em [Definir o relatório para os curadores de cada herbário](https://github.com/edalcin/BiodiversidadeDB/issues/158). As regras não dependem dessa resposta: a evidência continua vindo dos próprios dados ou das referências.
+São os que atingem quase todos os registros de um conjunto, ou o conjunto como publicação. Aparecem também no [relatório para o curador](#o-relatório-para-o-curador).
 
 Casos já conhecidos:
 
@@ -1054,6 +1054,63 @@ Casos já conhecidos:
 | `unicamp_hemiptera_01` e `zuec-hem` | A mesma coleção zoológica publicada em dois conjuntos | 4.589 pares |
 | `esa` | Identificação em 1905, anterior à coleta | 9.782 |
 | Herbário CEPEC | Data isolada contra a de dois ou mais herbários da mesma coleta | 8.079 |
+
+## O relatório para o curador
+
+[Decisão](https://github.com/edalcin/BiodiversidadeDB/issues/158). Um comando separado e opcional gera, para cada conjunto de dados de uma coleção brasileira, um relatório com o que deveria ser corrigido ou acrescentado na fonte. Vale para herbários e coleções zoológicas. O motivo de cada escolha está em [Decisões sobre o relatório para o curador](./decisoes-relatorio-curador.md).
+
+```mermaid
+flowchart TD
+    A(["O operador pede um ou mais<br/>conjuntos, ou todos"]) --> Q{"O pedido é<br/>explícito?"}
+    Q -->|Não| X["Não gera nada"]
+    Q -->|Sim| S{"As bases finais e a RAW têm<br/>o mesmo SHA-256 da RAW?"}
+    S -->|Não| Y["Recusa e informa o motivo"]
+    S -->|Sim| I["Reúne os itens<br/>do conjunto"]
+    I --> G1["Corrigir"]
+    I --> G2["Acrescentar"]
+    I --> G3["Conferir"]
+    G1 & G2 & G3 --> W[("Servidor web:<br/>página HTML e CSV,<br/>com a data")]
+    ANT[("Relatório anterior<br/>do conjunto")] -->|"compara o valor<br/>publicado"| W
+    W -.-> E(["O responsável envia<br/>o link ao curador"])
+```
+
+### Os três grupos
+
+| Grupo | O que entra | Exemplo |
+| --- | --- | --- |
+| **Corrigir** | Valor com erro. Traz o valor proposto, se houver: correção, rebaixamento ou valor reprovado sem correção | Latitude e longitude trocadas |
+| **Acrescentar** | Campo vazio para o qual o processo encontrou um valor: preenchimento ou propagação | Município vindo de uma duplicata em outro herbário |
+| **Conferir** | Dúvida em que a coleção pode ter razão: sugestão não aplicada, data isolada, divergência com duplicatas, ponto discrepante | Data diferente da de dois outros herbários |
+
+- **A data isolada fica em Conferir**, mesmo quando a base limpa usa a data das duplicatas.
+- **Padronizações** ocupam uma linha por troca de valor, com a contagem, e não entram no CSV.
+- **O que falta sem valor proposto** aparece só como total.
+- **Fora de escopo** (fóssil, ausência e coleta em outro país) aparece só como total, porque não é erro.
+
+### A página
+
+Nesta ordem: [aviso](#o-aviso), [problemas do conjunto inteiro](#problemas-do-conjunto-inteiro), totais, o que mudou na fonte, exemplos de cada grupo, padronizações e o que falta. A ficha do conjunto, no relatório de rodada, tem um link para ela quando existe.
+
+### O CSV
+
+Uma linha por item, com todos os itens:
+
+| Coluna | Conteúdo |
+| --- | --- |
+| Grupo | Corrigir, Acrescentar ou Conferir |
+| Tombo e `occurrenceID` | Identificam o registro |
+| Campo | Nome Darwin Core, como `decimalLatitude` |
+| Valor publicado e valor proposto | O proposto fica vazio quando não há |
+| Motivo | Em linguagem simples, como "Latitude e longitude trocadas" |
+| Evidência | O que sustenta o item. Em um valor vindo de duplicata, o conjunto de dados, o tombo e o `occurrenceID` da fonte |
+| Regra | Código da regra, como `S10` |
+| Verificação | Informa que o item não foi verificado por um especialista, porque a planilha circula sem a página |
+
+O arquivo abre direto no Excel em português: UTF-8 com BOM, ponto e vírgula e vírgula decimal nas coordenadas.
+
+### O que mudou na fonte
+
+Se há relatório anterior do conjunto, o novo conta, entre os itens dele, quantos tiveram o valor publicado alterado pela coleção, quantos continuam iguais e quantos são de registros que saíram da fonte. São só contagens: não há acompanhamento por item. As regras não dependem da resposta das coleções: a evidência vem sempre dos próprios dados ou das referências.
 
 ## Tamanho do problema
 

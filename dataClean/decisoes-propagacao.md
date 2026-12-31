@@ -176,4 +176,4 @@ Não foram perguntas separadas. Foram apresentadas no resumo final e aprovadas p
 ## O que ainda falta
 
 - **Medir** as regras juntas, com os valores já tratados pelas rotinas.
-- **Informar os herbários:** o responsável pediu um relatório opcional para os curadores, em ticket próprio: [Definir o relatório para os curadores de cada herbário](https://github.com/edalcin/BiodiversidadeDB/issues/158).
+- **Informar os herbários:** o responsável pediu um relatório opcional para os curadores, já definido: [relatório para o curador](./processo.md#o-relatório-para-o-curador).

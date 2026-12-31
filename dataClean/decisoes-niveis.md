@@ -124,7 +124,7 @@ Este documento explica **por que** os níveis são assim. Os critérios, com o d
 
 **Motivo.** A marca já é definida como algo que falta ou que merece atenção. O prefixo separa os dois tipos.
 
-**Consequências.** São oito marcas, em lista fechada. Coletor, número e tombo vazios não são marcados, porque não entram nos níveis; podem ser tratados no [relatório para os curadores](https://github.com/edalcin/BiodiversidadeDB/issues/158).
+**Consequências.** São oito marcas, em lista fechada. Coletor, número e tombo vazios não são marcados, porque não entram nos níveis; podem ser tratados no [relatório para o curador](./processo.md#o-relatório-para-o-curador).
 
 ## 8. Período de coleta
 

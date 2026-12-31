@@ -58,7 +58,7 @@ O segundo número inclui nomes que o GBIF reconhece e que, por isso, não serão
 | Por grupo taxonômico | 0,00 |
 | Por coleção | 0,00 |
 
-**Motivo.** Cada tipo pede um conhecimento diferente. A divisão por coleção já é atendida pelo [relatório para os curadores](https://github.com/edalcin/BiodiversidadeDB/issues/158).
+**Motivo.** Cada tipo pede um conhecimento diferente. A divisão por coleção já é atendida pelo [relatório para o curador](./processo.md#o-relatório-para-o-curador).
 
 **Consequências.** Há uma só base, sem arquivo por especialista. Um caso com vários grupos taxonômicos fica sem família.
 

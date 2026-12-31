@@ -158,8 +158,12 @@ Registro com um valor que não passou em uma regra. Só vira Registro rejeitado 
 _Avoid_: usar como sinônimo de Registro rejeitado.
 
 **Relatório para o curador**:
-Relatório opcional, um por herbário, com o que deveria ser corrigido ou acrescentado nos dados da coleção.
+Relatório opcional, um por conjunto de dados de herbário ou coleção zoológica brasileira, com o que deveria ser corrigido ou acrescentado na fonte. Reúne Itens para o curador.
 _Avoid_: "Relatório de rodada", que descreve o processamento inteiro.
+
+**Item para o curador**:
+Um campo de um registro que a coleção deveria corrigir, acrescentar ou conferir. "Conferir" é uma dúvida em que a coleção pode ter razão.
+_Avoid_: "erro", porque só parte dos itens é erro; e "Caso de curadoria", que reúne registros rejeitados de vários conjuntos.
 
 **Registro incompleto**:
 Ocorrência em que falta informação, como coordenada ou data, sem que haja erro. Fica na Base limpa, com marcação do que falta.
