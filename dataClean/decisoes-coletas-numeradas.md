@@ -42,7 +42,7 @@ Este documento explica **por que** as regras são assim. As regras em si, com o 
 
 **Motivo.** Contar as cópias como evidências independentes faria um erro copiado parecer confirmado. As cópias também se completam: K000976359 está só no gênero em uma e traz a espécie na outra.
 
-**Consequências.** As cópias são reconhecidas antes das coletas. Rejeitar ou só marcar as cópias cabe ao ticket [Definir os testes que cruzam dimensões na consolidação](https://github.com/edalcin/BiodiversidadeDB/issues/149). Regra C2.
+**Consequências.** As cópias são reconhecidas antes das coletas. As cópias ficam na base limpa, marcadas e com uma principal ([decisão](./decisoes-consolidacao.md#2-cópias-da-mesma-exsicata)). Regra C2.
 
 ## 3. Como comparar o coletor
 

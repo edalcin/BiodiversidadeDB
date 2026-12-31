@@ -91,6 +91,22 @@ _Avoid_: "registro duplicado", que é a mesma amostra publicada mais de uma vez.
 Registro da mesma amostra física publicado em outro conjunto de dados. Conta como uma só amostra.
 _Avoid_: "duplicata", que é outra amostra da mesma coleta.
 
+**Cópia da mesma amostra**:
+Registro da mesma amostra física, de herbário ou de coleção zoológica, publicado em outro conjunto de dados. A Cópia da mesma exsicata é o caso do herbário.
+_Avoid_: "redundante", que costuma ser outro espécime.
+
+**Registro redundante**:
+Registro com o mesmo nome, a mesma coordenada em 3 casas e a mesma data de outro. Costuma ser um espécime distinto e não é erro.
+_Avoid_: "duplicado" e "duplicata".
+
+**Registro principal**:
+O registro mais completo de um grupo de cópias ou de redundantes, usado quando se quer um só por grupo.
+_Avoid_: "registro correto" ou "original".
+
+**Ponto discrepante**:
+Coordenada muito mais distante dos outros pontos da mesma espécie do que o normal. É um alerta, não um erro.
+_Avoid_: "coordenada errada".
+
 **Homônimo**:
 Coletor diferente com o mesmo sobrenome. Pode ter usado o mesmo número em outra Coleta numerada.
 

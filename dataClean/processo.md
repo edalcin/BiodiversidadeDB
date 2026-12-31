@@ -1,13 +1,13 @@
 ---
 type: Reference
 title: "Processo de limpeza e qualificação das ocorrências"
-description: "Diagramas do fluxo das rotinas Taxonomy, Space e Time, da consolidação, das coletas numeradas e do seu identificador, da propagação entre duplicatas e do destino de cada registro."
+description: "Diagramas do fluxo das rotinas Taxonomy, Space e Time, da consolidação e dos seus testes, das coletas numeradas e do seu identificador, da propagação entre duplicatas e do destino de cada registro."
 status: draft
 ---
 
 # Processo de limpeza e qualificação das ocorrências
 
-Este documento mostra só o que já foi decidido no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137). As rotinas ainda não foram implementadas. As regras de Taxonomy, Space e Time, o reconhecimento das coletas numeradas, o seu identificador e a propagação entre duplicatas já estão definidos; o restante da consolidação entra quando for decidido. Os termos estão no [glossário](./CONTEXT.md).
+Este documento mostra só o que já foi decidido no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137). As rotinas ainda não foram implementadas. As regras de Taxonomy, Space, Time e da consolidação já estão definidas, inclusive as das coletas numeradas. Faltam os contratos das bases, os níveis de qualidade e os relatórios. Os termos estão no [glossário](./CONTEXT.md).
 
 A divisão em Taxonomy, Space e Time segue o pacote bdc (Ribeiro et al. 2022, p. 1422). O IBGE 2025 avalia os registros nas mesmas três dimensões (p. 12).
 
@@ -576,11 +576,12 @@ Já está decidido:
 ```mermaid
 flowchart TD
     A(["Resultados de Taxonomy,<br/>Space e Time"]) --> J["Junta os três resultados"]
-    J --> R["Reconhece as<br/>coletas numeradas"]
+    J --> M["Testa organismo terrestre<br/>no mar e tipo de registro"]
+    M --> R["Reconhece as<br/>coletas numeradas"]
     R --> I["Dá a cada coleta um<br/>identificador próprio"]
     I --> P["Propaga atributos<br/>entre as duplicatas"]
     P --> T["Repete os testes nos<br/>valores propagados"]
-    T --> X["Aplica os testes que<br/>cruzam dimensões"]
+    T --> X["Marca ponto discrepante,<br/>cópias e redundância"]
     X --> L[("Base limpa")]
     X --> N[("Base de rejeitados")]
 ```
@@ -756,6 +757,48 @@ Resultado da propagação, também aplicada à mão:
 | MBM | Continua sem coordenada: as fontes K000976360 e MO ficam a cerca de 2,3 km uma da outra. Os valores viram sugestão | P4 |
 | As 8 | Os nomes não mudam, e a coleta é marcada "identificações divergentes" | P9 |
 
+## Regras da consolidação
+
+[Decisão](https://github.com/edalcin/BiodiversidadeDB/issues/149). São os testes que cruzam dimensões, ou que não pertencem a nenhuma. Só fóssil, ausência e organismo terrestre no mar rejeitam. O motivo de cada regra está em [Decisões sobre os testes da consolidação](./decisoes-consolidacao.md).
+
+```mermaid
+flowchart TD
+    A(["Resultados das três<br/>rotinas, já juntos"]) --> B{"É fóssil ou<br/>registro de ausência?"}
+    B -->|Sim| FE["Rejeita:<br/>fora de escopo"]
+    B -->|Não| M{"Planta terrestre, fungo ou anfíbio<br/>no mar, a mais de 0,1 grau da costa?"}
+    M -->|Sim| RM["Coordenada reprovada"]
+    M -->|Não| P
+    RM --> P["Coletas numeradas<br/>e propagação"]
+    P --> T{"Continua com valor<br/>reprovado nos testes?"}
+    T -->|Sim| REJ["Rejeita"]
+    T -->|Não| D["Marca o ponto discrepante<br/>para a espécie"]
+    D --> G["Marca cópias da mesma amostra<br/>e registros redundantes, com<br/>um principal por grupo"]
+    G --> OK[("Base limpa")]
+```
+
+| Regra | Situação | Tratamento | Rejeita? | Registros | Fonte |
+| --- | --- | --- | --- | ---: | --- |
+| X1 | `basisOfRecord` | Padroniza a grafia, como `preservedSpecimen`. `FossilSpecimen` é fora de escopo. Valor não reconhecido é marcado | Só fóssil | 480.873 com outra grafia, 62 fósseis | IBGE 2025, critério 1.2; bdc, `bdc_basisOfRecords_notStandard` |
+| X2 | `occurrenceStatus` | `DETECTED` e variações de `present` viram `present`. `absent` e `NOT_DETECTED` viram `absent`, fora de escopo. Vazio ou não reconhecido é marcado | Só ausência | 77 ausências, 7.206.652 vazios | IBGE 2025, critério 1.1 |
+| X3 | Organismo terrestre no mar, a mais de 0,1 grau da costa | Reprova a coordenada de planta, fungo e anfíbio. Algas e plantas marinhas são isentas. Animal sem hábitat marinho no catálogo e gênero de planta ou fungo fora do catálogo são só marcados | Sim, se não corrigido | cerca de 12 mil; 1.155 e 696 só marcados | IBGE 2025, critério 1.6, sem a isenção e as marcas |
+| X4 | Ponto discrepante para a espécie: distância média acima de Q3 + 5 × IQR | Marca, e indica se a UF e o município publicados confirmam o ponto. Avalia espécies com mais de 7 registros e pelo menos 7 pontos distintos | Não | 83.268 | CoordinateCleaner, `outliers` |
+| X5 | Cópia da mesma amostra em conjuntos diferentes | Marca, com grupo e principal. Herbário: regra C2. Coleção zoológica: mesma instituição, coleção, tombo e nome. Tombo repetido no mesmo conjunto não conta | Não | 647.382 em herbários, 66.564 em coleções zoológicas | Própria |
+| X6 | Redundância: mesmo nome, coordenada em 3 casas e data completa | Marca, com grupo e principal. O nome é o aceito ou, sem ele, o publicado sem autoria. Sem um dos campos, não avalia | Não | 1.370.340 além do primeiro de cada grupo | IBGE 2025, p. 13 e 70 |
+| X7 | Principal do grupo | O não rejeitado com mais campos preenchidos entre espécie, coordenada, data completa, município, coletor, número e tombo, sem contar os propagados. No empate, o menor `occurrenceID` | – | – | Própria |
+
+**Para contar espécimes**, é preciso filtrar as cópias pelo principal. Redundantes não devem ser filtrados nesse caso: quase todos são espécimes distintos.
+
+Exemplos, supondo que o registro passa em todos os outros testes:
+
+| Registro | O que acontece | Regras | Destino |
+| --- | --- | --- | --- |
+| Planta coletada na `Serra da Jibóia`, com ponto no oceano | A coordenada é reprovada; uma duplicata ainda pode corrigi-la | X3, P6 | Base de rejeitados, se não corrigida |
+| `Halophila` no mar | Nada muda | X3 | Base limpa |
+| `Thalurania furcata`, um beija-flor, no mar | Nada muda | X3 | Base limpa, com marcação |
+| `Partamona batesi` em Tapauá, AM, longe dos outros pontos da espécie | Nada muda; UF e município confirmam | X4 | Base limpa, com marcação |
+| A mesma vespa em `dzup-hymenoptera` e `ufpr_dzup_hymenoptera_01` | As duas são ligadas | X5, X7 | Base limpa, uma delas como principal |
+| 1.505 `Braconidae` da mesma coleta, com tombos diferentes | Formam um grupo redundante | X6, X7 | Base limpa, uma como principal |
+
 ## Problemas por herbário no relatório final
 
 O relatório final do processamento registra os problemas de publicação encontrados em cada herbário ou coleção. O formato será definido em [Prototipar o relatório de rodada](https://github.com/edalcin/BiodiversidadeDB/issues/151).
@@ -769,6 +812,8 @@ Casos já conhecidos:
 | `inpa_herbario` | O mesmo nome em `recordedBy` | 249.919 |
 | `inpa_herbario` | Ano com 2 dígitos | 238.732 |
 | `hub` e `ub_herbario` | O mesmo herbário publicado em dois conjuntos | 225.701 em `ub_herbario` |
+| `dzup-hymenoptera` e `ufpr_dzup_hymenoptera_01` | A mesma coleção zoológica publicada em dois conjuntos | 28.698 pares |
+| `unicamp_hemiptera_01` e `zuec-hem` | A mesma coleção zoológica publicada em dois conjuntos | 4.589 pares |
 | `esa` | Identificação em 1905, anterior à coleta | 9.782 |
 | Herbário CEPEC | Data isolada contra a de dois ou mais herbários da mesma coleta | 8.079 |
 
