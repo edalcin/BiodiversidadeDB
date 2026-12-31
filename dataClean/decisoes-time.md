@@ -116,9 +116,21 @@ As regras já fixadas para todo o processo estão em [O destino de cada registro
 
 **Motivo.** Supor o século é estimar. Um só conjunto, o `inpa_herbario`, concentra 96% dos casos.
 
-**Consequências.** A lista começa vazia. Um conjunto só entra quando os próprios dados publicados sustentam o século, com revisão do responsável. O projeto não consulta as coleções. Regra D6.
+**Consequências.** Um conjunto só entra quando os próprios dados publicados sustentam o século, com revisão do responsável. O projeto não consulta as coleções. Regra D6.
 
-**Evidência posterior (2026-12-31).** As [coletas numeradas](./pesquisa/medicao-das-coletas-numeradas.md#inpa-coletor-trocado-e-século-da-data) mostram o século em 105.105 registros do INPA que têm duplicata em outro herbário. De 15 a 99, quase todos são do século XX; de 00 a 14, 99,3% são do século XXI. É a evidência disponível para decidir se o conjunto entra na lista.
+**Evidência posterior (2026-12-31).** As [coletas numeradas](./pesquisa/medicao-das-coletas-numeradas.md#inpa-coletor-trocado-e-século-da-data) mostram o século em 105.105 registros do INPA que têm duplicata em outro herbário. De 15 a 99, quase todos são do século XX; de 00 a 14, 99,3% são do século XXI.
+
+**Decisão sobre o `inpa_herbario` (2026-12-31).** O conjunto entra na lista: finais 00 a 14 viram 20xx, e 15 a 99 viram 19xx, com a marca "século deduzido".
+
+| Opção | `judge` |
+| --- | ---: |
+| **Adotada:** preencher as 238.732 datas pelo corte | 0,68 |
+| Preencher só as 105.105 com duplicata | 0,17 |
+| Não preencher | 0,15 |
+
+- **Motivo.** O corte acerta 99,9% dos casos conferidos; nos finais 00 a 14, 99,3%.
+- **Risco.** As outras 133.627 datas não têm duplicata para conferir. Parte pode ser do século XIX, como 257 dos registros com ano completo. A marca permite filtrar ou desfazer.
+- **Validade.** O corte vale para a versão medida. Uma versão nova, com coletas de 2015 em diante, exige medir de novo.
 
 ## 8. Período de coleta
 
@@ -181,7 +193,7 @@ Não foram perguntas separadas. Foram apresentadas no resumo final e aprovadas p
 ## O que ainda falta
 
 - **Medir** quantos registros cada regra altera e rejeita.
-- **Montar as listas:** textos de ausência e séculos por conjunto, a começar pelo `inpa_herbario`.
+- **Montar as listas:** textos de ausência e séculos por conjunto, que já tem o `inpa_herbario`.
 - **Estimar o tamanho do rastro.** D3, D4, D10, D11 e D16 alteram milhões de registros. O ticket [Definir o contrato das bases](https://github.com/edalcin/BiodiversidadeDB/issues/147) precisa considerar esse volume.
 
 ## Fontes

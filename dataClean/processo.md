@@ -506,7 +506,7 @@ As contagens são da [medição da RAW](./pesquisa/medicao-da-raw.md) ou foram f
 | D3 | Sem `eventDate`, com `year` | Preenche com `year`, `month` e `day`, até onde houver informação | Não | 2.467.481, dos quais 2.304.761 com data completa | Própria |
 | D4 | `eventDate` sem `year` | Preenche `year`, `month` e `day` com o que restar da data depois das outras regras | Não | 2.254.780 | bdc, `bdc_year_from_eventDate`, que só deriva o ano |
 | D5 | Data só em `verbatimEventDate`, com ano de 4 dígitos | Preenche o que for inequívoco. Se dia e mês são ambíguos, usa a [ordem provada pelo conjunto](#quando-o-conjunto-prova-a-ordem). Sem prova, só o ano | Não | 95.079 | IBGE 2022, leitura inequívoca, com a ordem do conjunto como acréscimo |
-| D6 | Data só em `verbatimEventDate`, com ano de 2 dígitos | Preenche só nos conjuntos de uma lista revisada, com a regra do século sustentada pelos dados publicados. Os demais são marcados "século desconhecido" | Não | 247.484 | Própria |
+| D6 | Data só em `verbatimEventDate`, com ano de 2 dígitos | Preenche só nos conjuntos de uma lista revisada, com a regra do século sustentada pelos dados publicados, e marca "século deduzido". Hoje a lista tem só o `inpa_herbario`: 00 a 14 vira 20xx, e 15 a 99 vira 19xx. Os demais são marcados "século desconhecido" | Não | 247.484 | Própria |
 | D7 | Número de série de planilha em `verbatimEventDate`, como `40723.0` | Converte e preenche | Não | 1.190 | IBGE 2022, p. 30 |
 | D8 | Período no texto original, como `22.XII.2020 – 06.I.2021` | `eventDate` recebe início e fim. `year`, `month` e `day` só ficam preenchidos se forem iguais nos dois. Marca "período" | Não | cerca de 68 mil | Própria |
 | D9 | `eventDate` difere de `year`, `month` e `day` | Se o texto original confirma um dos lados, corrige. `eventDate` de 1905 que, contado como número de planilha, dá o próprio `year` também é corrigido. Senão, rejeita | Sim, se não corrigido | 1.760 com as duas datas completas, incluídos os períodos | Própria |
@@ -556,6 +556,7 @@ O destino supõe que o registro passa em todos os outros testes.
 | `1899-12-31`, sem outros campos | A data vira vazio | D2 | Base limpa, sem data |
 | Só o texto `12.ix.1993` | `eventDate` vira `1993-09-12` | D5 | Base limpa, com rastro do preenchimento |
 | Só o texto `16/08/99`, em conjunto fora da lista | Nada muda | D6 | Base limpa, século desconhecido |
+| Só o texto `25/03/58`, no `inpa_herbario` | `eventDate` = `1958-03-25` | D6 | Base limpa, século deduzido |
 | `2016-11-01`, texto `XI.2016-II.2017` | `eventDate` vira `2016-11/2017-02` | D8 | Base limpa, período |
 | `1905-07-01`, com `year` = `2009` | `eventDate` vira `2009` | D9 | Base limpa, com rastro da correção |
 | `2016-08-06`, com `month` = `6` e `day` = `8`, sem texto original | Não se sabe qual vale | D9 | Base de rejeitados |
