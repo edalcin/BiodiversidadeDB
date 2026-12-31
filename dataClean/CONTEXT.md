@@ -18,6 +18,10 @@ _Avoid_: "dados brutos", porque a Harmonização já aconteceu.
 Cada um dos três processos independentes, Taxonomy, Space e Time, que testam e corrigem uma dimensão das ocorrências da Base RAW.
 _Avoid_: "etapa", porque não há ordem entre elas.
 
+**Base da rotina**:
+A base gerada por uma Rotina de limpeza, com todas as ocorrências, mas só os campos da sua dimensão. Pode ser apagada depois da Consolidação.
+_Avoid_: "base final", que é a Base limpa ou a de rejeitados.
+
 **Consolidação**:
 O processo que junta os resultados das três Rotinas de limpeza, aplica os testes que cruzam dimensões e separa a Base limpa da Base de rejeitados.
 _Avoid_: "quarta rotina".
@@ -36,6 +40,14 @@ _Avoid_: "Harmonização", que acontece na ingestão.
 
 **Sugestão**:
 Valor alternativo que a rotina encontrou, mas não aplicou por falta de confirmação.
+
+**Marca**:
+Aviso sobre uma ocorrência que não a rejeita: algo que falta ou que merece atenção.
+_Avoid_: "erro", e usar para Motivo de rejeição.
+
+**Motivo de rejeição**:
+Problema que leva a ocorrência à Base de rejeitados. Um só basta.
+_Avoid_: "marca", que não rejeita.
 
 **Catálogos nacionais**:
 A Flora e Funga do Brasil e o Catálogo Taxonômico da Fauna do Brasil, única autoridade para o nome aceito.

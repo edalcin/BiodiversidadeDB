@@ -9,7 +9,7 @@ status: draft
 
 Especificação, ainda em andamento, das rotinas que vão testar, corrigir e classificar as ocorrências depois da carga. Nada foi implementado. As decisões ficam nos tickets do [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137).
 
-- [Processo](./processo.md) - Diagramas do fluxo, onde fica cada teste, o destino de cada registro, as regras das rotinas Taxonomy, Space e Time, as coletas numeradas, o seu identificador, a propagação entre duplicatas e os testes da consolidação.
+- [Processo](./processo.md) - Diagramas do fluxo, onde fica cada teste, o destino de cada registro, as regras das rotinas Taxonomy, Space e Time, as coletas numeradas, o seu identificador, a propagação entre duplicatas, os testes da consolidação e as bases geradas.
 - [Decisões da rotina Taxonomy](./decisoes-taxonomy.md) - Evidência, alternativas recusadas, motivo e consequências de cada decisão.
 - [Decisões da rotina Space](./decisoes-space.md) - O mesmo, para as regras de local e coordenada.
 - [Decisões da rotina Time](./decisoes-time.md) - O mesmo, para as regras de data.
@@ -17,6 +17,7 @@ Especificação, ainda em andamento, das rotinas que vão testar, corrigir e cla
 - [Decisões sobre o identificador da coleta numerada](./decisoes-identificador.md) - O mesmo, para o campo `gatheringID`.
 - [Decisões sobre a propagação entre duplicatas](./decisoes-propagacao.md) - O mesmo, para o que uma duplicata completa ou corrige em outra.
 - [Decisões sobre os testes da consolidação](./decisoes-consolidacao.md) - O mesmo, para redundância, cópias, organismo terrestre no mar e ponto discrepante.
+- [Decisões sobre as bases geradas](./decisoes-bases.md) - O mesmo, para o que cada comando grava, como a RAW é identificada e o que acontece ao repetir um comando.
 - [Glossário](./CONTEXT.md) - Base RAW, rotina de limpeza, coleta numerada, duplicata de herbário, registro incompleto, registro rejeitado e registro fora de escopo.
 - [ADR 0001: rastro das alterações em dois níveis](./adr/0001-rastro-em-dois-niveis.md) - Correções por ocorrência, padronizações em resumo.
 - [ADR 0002: GBIF só como diagnóstico dos nomes](./adr/0002-gbif-so-como-diagnostico.md) - Os catálogos nacionais definem o nome aceito.

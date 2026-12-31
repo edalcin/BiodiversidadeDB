@@ -1,13 +1,13 @@
 ---
 type: Reference
 title: "Processo de limpeza e qualificação das ocorrências"
-description: "Diagramas do fluxo das rotinas Taxonomy, Space e Time, da consolidação e dos seus testes, das coletas numeradas e do seu identificador, da propagação entre duplicatas e do destino de cada registro."
+description: "Diagramas do fluxo das rotinas Taxonomy, Space e Time, da consolidação e dos seus testes, das coletas numeradas e do seu identificador, da propagação entre duplicatas, das bases geradas e do destino de cada registro."
 status: draft
 ---
 
 # Processo de limpeza e qualificação das ocorrências
 
-Este documento mostra só o que já foi decidido no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137). As rotinas ainda não foram implementadas. As regras de Taxonomy, Space, Time e da consolidação já estão definidas, inclusive as das coletas numeradas. Faltam os contratos das bases, os níveis de qualidade e os relatórios. Os termos estão no [glossário](./CONTEXT.md).
+Este documento mostra só o que já foi decidido no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137). As rotinas ainda não foram implementadas. As regras de Taxonomy, Space, Time e da consolidação já estão definidas, inclusive as das coletas numeradas. O contrato das [bases geradas](#as-bases-geradas) também. Faltam os níveis de qualidade e os relatórios. Os termos estão no [glossário](./CONTEXT.md).
 
 A divisão em Taxonomy, Space e Time segue o pacote bdc (Ribeiro et al. 2022, p. 1422). O IBGE 2025 avalia os registros nas mesmas três dimensões (p. 12).
 
@@ -64,7 +64,7 @@ sequenceDiagram
     end
 
     OP->>CON: dispara a consolidação
-    CON->>BR: confere se as três bases vieram da mesma RAW
+    CON->>BR: confere o SHA-256 da RAW nas três bases
     alt Bases de RAWs diferentes
         CON-->>OP: recusa e informa o motivo
     else Mesma RAW
@@ -798,6 +798,72 @@ Exemplos, supondo que o registro passa em todos os outros testes:
 | `Partamona batesi` em Tapauá, AM, longe dos outros pontos da espécie | Nada muda; UF e município confirmam | X4 | Base limpa, com marcação |
 | A mesma vespa em `dzup-hymenoptera` e `ufpr_dzup_hymenoptera_01` | As duas são ligadas | X5, X7 | Base limpa, uma delas como principal |
 | 1.505 `Braconidae` da mesma coleta, com tombos diferentes | Formam um grupo redundante | X6, X7 | Base limpa, uma como principal |
+
+## As bases geradas
+
+[Decisão](https://github.com/edalcin/BiodiversidadeDB/issues/147). O motivo de cada escolha e as alternativas recusadas estão em [Decisões sobre as bases geradas](./decisoes-bases.md).
+
+```mermaid
+flowchart TD
+    A(["O operador dispara<br/>um comando"]) --> H["Calcula o SHA-256<br/>do arquivo da RAW"]
+    H --> Q{"É a consolidação?"}
+    Q -->|Não| W["Grava em arquivo temporário"]
+    Q -->|Sim| S{"As três bases têm o<br/>mesmo SHA-256 da RAW?"}
+    S -->|Não| X["Recusa e informa<br/>qual base difere"]
+    S -->|Sim| P{"Foram geradas pela mesma<br/>versão do programa?"}
+    P -->|Não| AV["Avisa e continua"]
+    P -->|Sim| W
+    AV --> W
+    W --> C{"Passou nas<br/>conferências?"}
+    C -->|Não| F["Falha: a base anterior<br/>continua intacta"]
+    C -->|Sim| T[("Substitui a<br/>base anterior")]
+```
+
+### A base de cada rotina
+
+A tabela `occurrence` tem uma linha para cada ocorrência da RAW, com `occurrenceID`, os campos da rotina já com o valor final e as duas listas de resultados. A consolidação busca os outros campos na RAW.
+
+| Rotina | Campos da RAW | Campos novos |
+| --- | --- | --- |
+| Taxonomy | `scientificName`, `kingdom`, `family`, `genus`, `specificEpithet`, `taxonRank` | Nome sem autoria, `acceptedNameUsage`, `acceptedNameUsageID`, `identificationQualifier` |
+| Space | `country`, `countryCode`, `stateProvince`, `municipality`, `decimalLatitude`, `decimalLongitude`, `geodeticDatum`, `coordinateUncertaintyInMeters` | – |
+| Time | `eventDate` e `dateIdentified`, que viram texto, `year`, `month`, `day` | – |
+
+### As tabelas
+
+Têm os mesmos nomes nas bases das rotinas e nas bases finais.
+
+| Tabela | Conteúdo |
+| --- | --- |
+| `occurrence` | Valores finais, mais `rejectionReasons`, com os motivos de rejeição, e `flags`, com as marcas que não rejeitam |
+| `change` | Uma linha por campo alterado em cada ocorrência: valor original, valor novo, tipo, regra e evidência. O tipo é correção, preenchimento, rebaixamento ou propagação |
+| `suggestion` | Valores encontrados e não aplicados: `occurrenceID`, campo, valor original, valor sugerido, regra e evidência |
+| `standardization` | Resumo das padronizações: uma linha por troca de valor, com a regra e a contagem por conjunto de dados |
+| `flag` | Dicionário das marcas e dos motivos: nome, regra, efeito, descrição e fonte |
+| `cleaning_run` | Comando, versão do programa, SHA-256 da RAW, total de ocorrências e data da última carga, versões dos dados de referência, início e fim |
+
+- **Nomes:** tabelas e colunas em inglês, como no resto do projeto. Marcas e motivos em português, como `ponto_fora_da_uf`.
+- **Valor original:** fica só em `change`. O de uma padronização, por registro, exige juntar com a RAW ([ADR 0001](./adr/0001-rastro-em-dois-niveis.md)).
+- **Valor reprovado e não corrigido:** continua no campo como foi publicado, com o motivo em `rejectionReasons`.
+- **Campo novo**, como o nome aceito, não gera linha em `change`, porque nenhum valor publicado foi alterado.
+
+### As bases finais
+
+`biodiversidade.clean.duckdb` e `biodiversidade.rejected.duckdb` abrem sozinhas, sem a RAW nem as bases das rotinas:
+
+- `occurrence` traz todas as colunas da RAW, com os valores finais, e os campos novos das rotinas e da consolidação, como `gatheringID`.
+- As listas das três rotinas e da consolidação são concatenadas. Um valor corrigido por duplicata retira o motivo correspondente. `rejectionReasons` é sempre vazia na base limpa e nunca vazia na de rejeitados.
+- `change` e `suggestion` trazem só os registros daquela base. Em um valor propagado, `change` guarda também o `occurrenceID` da fonte, o nível de confiança e o número de herbários de acordo (P10).
+- `standardization` descreve a rodada inteira e vai igual para as duas.
+- `cleaning_run` traz a linha da consolidação e as das três rotinas.
+- `dataset` e as tabelas `taxon*` são copiadas da RAW sem mudança.
+
+### Conferências antes de substituir
+
+- Rotina: o total é igual ao da RAW, sem `occurrenceID` repetido ou faltando.
+- Consolidação: a base limpa e a de rejeitados, somadas, têm exatamente os registros da RAW, e nenhum está nas duas.
+
+Os níveis de qualidade e a organização da curadoria serão definidos nos seus próprios tickets e podem acrescentar colunas.
 
 ## Problemas por herbário no relatório final
 
