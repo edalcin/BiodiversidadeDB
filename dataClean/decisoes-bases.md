@@ -109,7 +109,7 @@ A medição de Taxonomy incluiu campos que a rotina não trata, como `phylum` e 
 
 **Motivo.** Uma base pela metade nunca tem o nome da pronta. Se o comando falha, a anterior continua intacta.
 
-**Consequências.** Só a última versão fica guardada. Para manter uma rodada, é preciso copiar o arquivo. A comparação entre rodadas será tratada em [Prototipar o relatório de rodada](https://github.com/edalcin/BiodiversidadeDB/issues/151).
+**Consequências.** Só a última versão fica guardada. Para manter uma rodada, é preciso copiar o arquivo. A comparação entre rodadas usa os números guardados pelo [relatório de rodada](./decisoes-relatorio.md#4-rodadas-guardadas).
 
 ## 8. Idioma dos nomes
 

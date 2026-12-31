@@ -91,7 +91,7 @@ IPT_SOURCES_CSV=./ipt_sources.csv
 
 ## Arquitetura — Posição atual
 
-Este repositório é de propósito único: baixar, harmonizar e gravar dados de espécies e ocorrências num único arquivo DuckDB. As páginas de visualização ficam no servidor web, em `WEB_DIR` (`S:\appsdata\web.dalc.in\BiodiversidadeDB`, <https://web.dalc.in/BiodiversidadeDB/resumo.html>), nunca neste repositório; o gerador em `dataVis/` só lê o banco. Não há mais suite multi-contexto (Curadoria/Enriquecimento/Apresentação foram removidos do escopo).
+Este repositório é de propósito único: baixar, harmonizar e gravar dados de espécies e ocorrências num único arquivo DuckDB. As páginas de visualização e os futuros relatórios de rodada ficam no servidor web, em `WEB_DIR` (`S:\appsdata\web.dalc.in\BiodiversidadeDB`, <https://web.dalc.in/BiodiversidadeDB/resumo.html>), nunca neste repositório; o gerador em `dataVis/` só lê o banco. Não há mais suite multi-contexto (Curadoria/Enriquecimento/Apresentação foram removidos do escopo).
 
 Ver `docs/arquitetura.md` para os diagramas C4. Ver `docs/adr/` para as decisões de arquitetura (DuckDB, script único, esquema fixo, tabelas de extensão).
 

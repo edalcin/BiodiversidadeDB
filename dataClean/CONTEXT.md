@@ -145,9 +145,21 @@ _Avoid_: "data errada", porque ela passa nos testes.
 Espécie em que as Fontes de uma Coleta numerada concordam, atribuída em campo próprio a uma amostra sem espécie.
 _Avoid_: "nome corrigido", porque o nome publicado não muda.
 
+**Rodada**:
+Uma execução completa de uma Rotina de limpeza ou da Consolidação. Os seus números ficam guardados para comparação.
+_Avoid_: "carga", que é a ingestão da Base RAW.
+
+**Relatório de rodada**:
+Relatório público que cada Rodada gera automaticamente, com o que cada regra fez e os problemas de cada conjunto de dados. Não é verificado por especialista.
+_Avoid_: "relatório final".
+
+**Registro reprovado**:
+Registro com um valor que não passou em uma regra. Só vira Registro rejeitado se a Consolidação não corrigir o valor.
+_Avoid_: usar como sinônimo de Registro rejeitado.
+
 **Relatório para o curador**:
 Relatório opcional, um por herbário, com o que deveria ser corrigido ou acrescentado nos dados da coleção.
-_Avoid_: "relatório da rodada", que descreve o processamento inteiro.
+_Avoid_: "Relatório de rodada", que descreve o processamento inteiro.
 
 **Registro incompleto**:
 Ocorrência em que falta informação, como coordenada ou data, sem que haja erro. Fica na Base limpa, com marcação do que falta.

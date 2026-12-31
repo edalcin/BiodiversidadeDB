@@ -1,13 +1,13 @@
 ---
 type: Reference
 title: "Processo de limpeza e qualificação das ocorrências"
-description: "Diagramas do fluxo das rotinas Taxonomy, Space e Time, da consolidação e dos seus testes, das coletas numeradas e do seu identificador, da propagação entre duplicatas, dos níveis de qualidade, das bases geradas, da curadoria dos rejeitados e do destino de cada registro."
+description: "Diagramas do fluxo das rotinas Taxonomy, Space e Time, da consolidação e dos seus testes, das coletas numeradas e do seu identificador, da propagação entre duplicatas, dos níveis de qualidade, das bases geradas, da curadoria dos rejeitados, do relatório de rodada e do destino de cada registro."
 status: draft
 ---
 
 # Processo de limpeza e qualificação das ocorrências
 
-Este documento mostra só o que já foi decidido no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137). As rotinas ainda não foram implementadas. As regras de Taxonomy, Space, Time e da consolidação já estão definidas, inclusive as das coletas numeradas. O contrato das [bases geradas](#as-bases-geradas), os [níveis de qualidade](#níveis-de-qualidade) e a [curadoria dos rejeitados](#curadoria-dos-rejeitados) também. Faltam a volta das decisões da curadoria e os relatórios. Os termos estão no [glossário](./CONTEXT.md).
+Este documento mostra só o que já foi decidido no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137). As rotinas ainda não foram implementadas. As regras de Taxonomy, Space, Time e da consolidação já estão definidas, inclusive as das coletas numeradas. O contrato das [bases geradas](#as-bases-geradas), os [níveis de qualidade](#níveis-de-qualidade), a [curadoria dos rejeitados](#curadoria-dos-rejeitados) e o [relatório de rodada](#o-relatório-de-rodada) também. Faltam a volta das decisões da curadoria e o relatório para os curadores. Os termos estão no [glossário](./CONTEXT.md).
 
 A divisão em Taxonomy, Space e Time segue o pacote bdc (Ribeiro et al. 2022, p. 1422). O IBGE 2025 avalia os registros nas mesmas três dimensões (p. 12).
 
@@ -27,7 +27,7 @@ flowchart TD
     SPA --> BSPA[("Base da rotina<br/>Space")]
     TIM --> BTIM[("Base da rotina<br/>Time")]
 
-    TAX -.-> REL["Relatórios da rodada"]
+    TAX -.-> REL["Relatório de rodada<br/>no servidor web"]
     SPA -.-> REL
     TIM -.-> REL
 
@@ -986,11 +986,62 @@ Exemplo, com números inventados: um caso tem 1.000 registros na mesma coordenad
 
 A base só é lida. As decisões ficam fora dela, porque repetir a consolidação a substitui. O formato das decisões e a forma de reaplicá-las serão definidos em [Definir a volta das decisões da curadoria](https://github.com/edalcin/BiodiversidadeDB/issues/159).
 
-## Problemas por herbário no relatório final
+## O relatório de rodada
 
-O relatório final do processamento registra os problemas de publicação encontrados em cada herbário ou coleção. O formato será definido em [Prototipar o relatório de rodada](https://github.com/edalcin/BiodiversidadeDB/issues/151).
+[Decisão](https://github.com/edalcin/BiodiversidadeDB/issues/151). Cada um dos quatro comandos gera, ao terminar, um relatório em HTML no servidor web. O relatório fica público na hora. O motivo de cada escolha está em [Decisões sobre o relatório de rodada](./decisoes-relatorio.md).
 
-Além dele, um comando separado e opcional vai gerar um relatório para os curadores de cada herbário, com o que deveria ser corrigido ou acrescentado, para que os dados sejam corrigidos na fonte. Conteúdo, formato e entrega serão definidos em [Definir o relatório para os curadores de cada herbário](https://github.com/edalcin/BiodiversidadeDB/issues/158). As regras não dependem dessa resposta: a evidência continua vindo dos próprios dados ou das referências.
+```mermaid
+flowchart TD
+    A(["O operador dispara<br/>um comando"]) --> S{"A pasta do servidor<br/>web está acessível?"}
+    S -->|Não| X["Recusa antes de começar"]
+    S -->|Sim| R["Executa e substitui a base"]
+    R -->|falhou| F["Não gera relatório"]
+    R -->|concluiu| N[("Números da rodada<br/>um arquivo por execução,<br/>nunca substituído")]
+    N --> P["Página única<br/>com seletor de comando"]
+    ANT[("Números das<br/>rodadas anteriores")] --> P
+    P --> L(["Leitor escolhe o comando,<br/>a rodada e com qual comparar"])
+```
+
+### O que a página mostra
+
+Nesta ordem:
+
+| Parte | Conteúdo | Onde aparece |
+| --- | --- | --- |
+| Seletores | Comando, rodada e rodada comparada. Cada rodada traz data e hora, versão do programa e início do SHA-256 da RAW | Todos |
+| Totais | Base limpa, rejeitados por erro, fora de escopo e registros recuperáveis, com a variação | Consolidação |
+| Destino e níveis | Gráficos do destino dos registros e dos [níveis de qualidade](#níveis-de-qualidade) geral, de nome, de local e de data | Consolidação |
+| O que mais mudou | As 5 regras com maior variação percentual | Todos |
+| Regras | Tabela que pode ser ordenada, com as regras do comando. Na consolidação, traz as de todas as dimensões, com filtro. Cada linha abre a fonte citada e os 5 conjuntos com mais casos | Todos |
+| Conjuntos de dados | Lista com busca e ordenação, e a ficha do conjunto escolhido | Todos |
+| Fontes | Referências completas das regras | Todos |
+
+A página abre na rodada mais recente do comando e a compara com a anterior. Na primeira rodada não há comparação. A página informa se a RAW, a versão do programa ou as duas mudaram: com a mesma RAW, a variação vem das regras ou dos dados de referência.
+
+### Os números
+
+- **Atingidos:** registros distintos em que a regra encontrou a situação.
+- **Alterados, marcados e reprovados:** quantos dos atingidos tiveram cada desfecho. Fora de escopo conta como reprovado.
+- **Variação:** compara os atingidos das duas rodadas, em cor neutra, porque crescer pode ser bom ou ruim.
+- **As linhas não se somam**, porque um registro pode cair em várias regras.
+- **Reprovado não é rejeitado** no relatório de uma rotina: uma duplicata de herbário ainda pode corrigir o valor na consolidação.
+
+### A ficha de cada conjunto
+
+- Total de registros e de registros distintos com erro.
+- Erros, por regra, com a parte do conjunto que cada um atinge.
+- Informação que falta, separada dos erros.
+- Problemas do conjunto inteiro, como o mesmo nome em `recordedBy`.
+
+### O aviso
+
+Aparece no início da lista de conjuntos e em cada ficha:
+
+> **Aviso:** este relatório foi gerado automaticamente e não foi verificado por um especialista. Os problemas apontados podem não ser erros da coleção.
+
+### Problemas do conjunto inteiro
+
+Além deste relatório, um comando separado e opcional vai gerar um relatório para os curadores de cada herbário, com o que deveria ser corrigido ou acrescentado, para que os dados sejam corrigidos na fonte. Conteúdo, formato e entrega serão definidos em [Definir o relatório para os curadores de cada herbário](https://github.com/edalcin/BiodiversidadeDB/issues/158). As regras não dependem dessa resposta: a evidência continua vindo dos próprios dados ou das referências.
 
 Casos já conhecidos:
 
