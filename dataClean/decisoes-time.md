@@ -118,6 +118,8 @@ As regras já fixadas para todo o processo estão em [O destino de cada registro
 
 **Consequências.** A lista começa vazia e depende de contato com o INPA. Regra D6.
 
+**Evidência posterior (2026-12-31).** As [coletas numeradas](./pesquisa/medicao-das-coletas-numeradas.md#inpa-coletor-trocado-e-século-da-data) mostram o século em 105.105 registros do INPA que têm duplicata em outro herbário. De 27 a 99, quase todos são do século XX; de 00 a 26, 98,5% são do século XXI. A decisão não muda: a confirmação do INPA continua necessária.
+
 ## 8. Período de coleta
 
 **Evidência.** Cerca de 68 mil registros trazem um período no texto original. Em cerca de 58 mil, a data disponível é só um ponto dele, em geral o início. Cerca de 7,7 mil não têm outra data.

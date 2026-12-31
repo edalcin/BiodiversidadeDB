@@ -13,21 +13,22 @@ Atualizado em 2026-12-31.
 
 ## Limpeza e qualificação das ocorrências
 
-Em fase de especificação, na pasta [`dataClean/`](../dataClean/index.md). As decisões estão no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137), com um ticket por decisão. Dez dos 20 tickets estão fechados: as quatro pesquisas, a [medição da base](../dataClean/pesquisa/medicao-da-raw.md), a [política de correção automática](../dataClean/processo.md#quando-a-rotina-altera-um-valor), a [distribuição dos testes](../dataClean/processo.md#onde-fica-cada-teste), as [regras da rotina Taxonomy](../dataClean/processo.md#regras-da-rotina-taxonomy), as [regras da rotina Space](../dataClean/processo.md#regras-da-rotina-space) e as [regras da rotina Time](../dataClean/processo.md#regras-da-rotina-time).
+Em fase de especificação, na pasta [`dataClean/`](../dataClean/index.md). As decisões estão no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137), com um ticket por decisão. Onze dos 20 tickets estão fechados: as quatro pesquisas, a [medição da base](../dataClean/pesquisa/medicao-da-raw.md), a [medição das coletas numeradas](../dataClean/pesquisa/medicao-das-coletas-numeradas.md), a [política de correção automática](../dataClean/processo.md#quando-a-rotina-altera-um-valor), a [distribuição dos testes](../dataClean/processo.md#onde-fica-cada-teste), as [regras da rotina Taxonomy](../dataClean/processo.md#regras-da-rotina-taxonomy), as [regras da rotina Space](../dataClean/processo.md#regras-da-rotina-space) e as [regras da rotina Time](../dataClean/processo.md#regras-da-rotina-time).
 
 Tickets livres para a próxima sessão, na ordem sugerida:
 
-1. [Medir as coletas numeradas na base RAW](https://github.com/edalcin/BiodiversidadeDB/issues/154)
+1. [Definir como reconhecer uma coleta numerada](https://github.com/edalcin/BiodiversidadeDB/issues/155)
 2. [Definir o contrato das bases geradas pelas rotinas](https://github.com/edalcin/BiodiversidadeDB/issues/147)
 3. [Definir os níveis de qualidade da base limpa](https://github.com/edalcin/BiodiversidadeDB/issues/148)
 
-Para retomar no Claude Code: `/wayfinder 137 resolver o ticket 154`. Cada sessão resolve um ticket.
+Para retomar no Claude Code: `/wayfinder 137 resolver o ticket 155`. Cada sessão resolve um ticket.
 
-**Acréscimo de 2026-12-30:** reconhecer as [duplicatas de herbário](../dataClean/processo.md#coletas-numeradas-e-duplicatas-de-herbário) da mesma coleta, dar a elas um identificador comum, sem alterar o `occurrenceID`, e propagar atributos entre elas. A [pesquisa de métodos](../dataClean/pesquisa/duplicatas-de-herbario.md) está pronta. A medição, primeira da lista, libera três decisões e, com elas, [Definir os testes que cruzam dimensões na consolidação](https://github.com/edalcin/BiodiversidadeDB/issues/149).
+**Acréscimo de 2026-12-30:** reconhecer as [duplicatas de herbário](../dataClean/processo.md#coletas-numeradas-e-duplicatas-de-herbário) da mesma coleta, dar a elas um identificador comum, sem alterar o `occurrenceID`, e propagar atributos entre elas. A [pesquisa de métodos](../dataClean/pesquisa/duplicatas-de-herbario.md) e a [medição na RAW](../dataClean/pesquisa/medicao-das-coletas-numeradas.md) estão prontas: 1,27 milhão de coletas têm amostras em dois ou mais herbários. A decisão sobre o reconhecimento, primeira da lista, libera as seguintes e, com elas, [Definir os testes que cruzam dimensões na consolidação](https://github.com/edalcin/BiodiversidadeDB/issues/149).
 
 Dependem do responsável:
 
-- Confirmar com o INPA o século dos anos de 2 dígitos do `inpa_herbario`, até 238.732 datas ([regra D6](../dataClean/processo.md#catálogo-de-regras-de-time)).
+- Confirmar com o INPA o século dos anos de 2 dígitos do `inpa_herbario`, até 238.732 datas ([regra D6](../dataClean/processo.md#catálogo-de-regras-de-time)). As duplicatas em outros herbários já indicam o século em 105.105 delas.
+- Avisar o INPA de que `recordedBy` traz o mesmo nome, `Mike Hopkins`, em todos os registros do `inpa_herbario`, e a UnB de que o herbário UB está publicado em dois conjuntos, `hub` e `ub_herbario` ([medição](../dataClean/pesquisa/medicao-das-coletas-numeradas.md)).
 - Avisar a coleção `esa` do defeito em `dateIdentified`, que levaria cerca de 9,8 mil registros à rejeição ([decisão](../dataClean/decisoes-time.md#9-identificação-anterior-à-coleta)).
 
 ## Páginas de visualização

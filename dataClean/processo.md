@@ -586,9 +586,16 @@ flowchart TD
 
 Falta decidir:
 
-- [Como reconhecer uma coleta numerada](https://github.com/edalcin/BiodiversidadeDB/issues/155), com base na [pesquisa de métodos](./pesquisa/duplicatas-de-herbario.md), já concluída, e depois da [medição na RAW](https://github.com/edalcin/BiodiversidadeDB/issues/154);
+- [Como reconhecer uma coleta numerada](https://github.com/edalcin/BiodiversidadeDB/issues/155), com base na [pesquisa de métodos](./pesquisa/duplicatas-de-herbario.md), e na [medição na RAW](./pesquisa/medicao-das-coletas-numeradas.md), já concluídas;
 - [O formato do identificador](https://github.com/edalcin/BiodiversidadeDB/issues/156);
 - [O que pode ser propagado, e em que condições](https://github.com/edalcin/BiodiversidadeDB/issues/157). Até lá, vale a regra atual: um campo vazio só é preenchido com dados do próprio registro.
+
+### O que a medição mostrou
+
+- Cerca de 1,27 milhão de coletas têm amostras em dois ou mais herbários, com 3,84 milhões de registros.
+- Poderiam receber coordenada de uma duplicata 793.890 registros, mas em 23% dos grupos com duas ou mais fontes os pontos ficam a mais de 10 km.
+- Pelo menos 647 mil registros são a mesma exsicata em dois conjuntos, como `hub` e `ub_herbario`. Não são duplicatas de herbário.
+- O INPA publica o mesmo nome como coletor de todos os registros. Esse campo não serve para reconhecer as coletas dele.
 
 ### Caso de teste: Forzza 2843
 
