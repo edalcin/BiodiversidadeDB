@@ -1,13 +1,13 @@
 ---
 type: Reference
 title: "Processo de limpeza e qualificação das ocorrências"
-description: "Diagramas do fluxo das rotinas Taxonomy, Space e Time, da consolidação e dos seus testes, das coletas numeradas e do seu identificador, da propagação entre duplicatas, das bases geradas e do destino de cada registro."
+description: "Diagramas do fluxo das rotinas Taxonomy, Space e Time, da consolidação e dos seus testes, das coletas numeradas e do seu identificador, da propagação entre duplicatas, dos níveis de qualidade, das bases geradas e do destino de cada registro."
 status: draft
 ---
 
 # Processo de limpeza e qualificação das ocorrências
 
-Este documento mostra só o que já foi decidido no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137). As rotinas ainda não foram implementadas. As regras de Taxonomy, Space, Time e da consolidação já estão definidas, inclusive as das coletas numeradas. O contrato das [bases geradas](#as-bases-geradas) também. Faltam os níveis de qualidade e os relatórios. Os termos estão no [glossário](./CONTEXT.md).
+Este documento mostra só o que já foi decidido no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137). As rotinas ainda não foram implementadas. As regras de Taxonomy, Space, Time e da consolidação já estão definidas, inclusive as das coletas numeradas. O contrato das [bases geradas](#as-bases-geradas) e os [níveis de qualidade](#níveis-de-qualidade) também. Faltam a organização da curadoria e os relatórios. Os termos estão no [glossário](./CONTEXT.md).
 
 A divisão em Taxonomy, Space e Time segue o pacote bdc (Ribeiro et al. 2022, p. 1422). O IBGE 2025 avalia os registros nas mesmas três dimensões (p. 12).
 
@@ -799,6 +799,70 @@ Exemplos, supondo que o registro passa em todos os outros testes:
 | A mesma vespa em `dzup-hymenoptera` e `ufpr_dzup_hymenoptera_01` | As duas são ligadas | X5, X7 | Base limpa, uma delas como principal |
 | 1.505 `Braconidae` da mesma coleta, com tombos diferentes | Formam um grupo redundante | X6, X7 | Base limpa, uma como principal |
 
+## Níveis de qualidade
+
+[Decisão](https://github.com/edalcin/BiodiversidadeDB/issues/148). Cada ocorrência da base limpa recebe um nível para o nome, um para o local, um para a data e um geral. O nível mede quanta informação útil o registro tem, não se ele está certo: o errado já foi rejeitado. O motivo de cada escolha está em [Decisões sobre os níveis de qualidade](./decisoes-niveis.md).
+
+```mermaid
+flowchart TD
+    A(["Ocorrência aceita na base limpa,<br/>depois da propagação"]) --> T{"Nome"}
+    A --> S{"Local"}
+    A --> D{"Data"}
+    T -->|"Espécie dos catálogos<br/>nacionais, sem incerteza"| T1["1"]
+    T -->|"Pelo menos gênero"| T2["2"]
+    T -->|"O resto"| T3["3"]
+    S -->|"Coordenada sem marca<br/>que baixe o nível"| S1["1"]
+    S -->|"Pelo menos UF"| S2["2"]
+    S -->|"O resto"| S3["3"]
+    D -->|"Ano e mês"| D1["1"]
+    D -->|"Só ano"| D2["2"]
+    D -->|"O resto"| D3["3"]
+    T1 & T2 & T3 & S1 & S2 & S3 & D1 & D2 & D3 --> G[("Nível geral:<br/>o pior dos três")]
+```
+
+| Coluna | Nível 1 | Nível 2 | Nível 3 |
+| --- | --- | --- | --- |
+| `taxonLevel` | Espécie ou abaixo, presente nos catálogos nacionais | Pelo menos gênero. Inclui identificação incerta e espécie fora dos catálogos nacionais | O resto |
+| `spaceLevel` | Coordenada sem as marcas da S13 e da S14 | Pelo menos UF | O resto |
+| `timeLevel` | `year` e `month` preenchidos | Só `year` | O resto |
+| `qualityLevel` | Os três no nível 1 | O pior dos três é 2 | O pior dos três é 3 |
+
+Fontes: IBGE 2025, Nível 1; IBGE 2022, Níveis 2 e 3. O uso da coluna `qualityLevel` sem a redundância é próprio.
+
+- **Coordenada:** baixam o nível a imprecisa, a de incerteza acima de 1.110 m, a de sede municipal e a de centroide. Divergência de município, ponto discrepante e datum ausente só marcam.
+- **Nome:** aceito ambíguo (T7) e correspondência no nível de espécie (T8) continuam no nível 1.
+- **Período de coleta:** segue `year` e `month`. Se cruza a virada do mês, fica no nível 2; se cruza a do ano, no nível 3.
+- **Valor propagado** de uma duplicata conta. A identificação da coleta (P8) não conta, porque o nome publicado não muda.
+- **Redundância e cópias** não alteram o nível.
+- **Na base de rejeitados**, as quatro colunas existem, mas ficam vazias.
+
+### O que falta em cada registro
+
+A consolidação grava em `flags` o que falta, sobre os valores finais. A lista é fechada.
+
+| Dimensão | Marcas | Regra |
+| --- | --- | --- |
+| Nome | `sem_genero`, `sem_especie` | Quem recebe `sem_genero` não recebe `sem_especie` |
+| Local | `sem_coordenada`, `sem_uf`, `sem_municipio` | Independentes: um registro pode ter as três |
+| Data | `sem_data`, `sem_mes`, `sem_dia` | Só a mais ampla. Um período não recebe nenhuma, porque a marca "período" explica os campos vazios |
+
+- `sem_municipio` e `sem_dia` não baixam o nível.
+- Identificação incerta e espécie fora dos catálogos não recebem `sem_especie`: a espécie foi informada, e `identificationQualifier` ou a marca própria explica o nível 2.
+
+Exemplos:
+
+| Registro | Nome | Local | Data | Geral | Marcas do que falta |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Espécie do catálogo, coordenada precisa, `2004-03-02`, com UF e município | 1 | 1 | 1 | 1 | – |
+| A mesma, sem coordenada | 1 | 2 | 1 | 2 | `sem_coordenada` |
+| `Astyanax sp.`, com coordenada, UF e município, só o ano | 2 | 1 | 2 | 2 | `sem_especie`, `sem_mes` |
+| `Rhinella cf. granulosa`, com coordenada na sede municipal | 2 | 2 | 1 | 2 | – |
+| Só a família, sem local nem data | 3 | 3 | 3 | 3 | `sem_genero`, `sem_coordenada`, `sem_uf`, `sem_municipio`, `sem_data` |
+
+### Comparar com o Nível 1 do IBGE
+
+O IBGE conta só um registro de cada grupo redundante. Para um número comparável, é preciso `qualityLevel = 1` e, nos grupos redundantes (X6), só o registro principal (X7). O número não será idêntico: as regras de correção, a versão dos catálogos e as fontes de dados são outras.
+
 ## As bases geradas
 
 [Decisão](https://github.com/edalcin/BiodiversidadeDB/issues/147). O motivo de cada escolha e as alternativas recusadas estão em [Decisões sobre as bases geradas](./decisoes-bases.md).
@@ -851,7 +915,7 @@ Têm os mesmos nomes nas bases das rotinas e nas bases finais.
 
 `biodiversidade.clean.duckdb` e `biodiversidade.rejected.duckdb` abrem sozinhas, sem a RAW nem as bases das rotinas:
 
-- `occurrence` traz todas as colunas da RAW, com os valores finais, e os campos novos das rotinas e da consolidação, como `gatheringID`.
+- `occurrence` traz todas as colunas da RAW, com os valores finais, e os campos novos das rotinas e da consolidação, como `gatheringID` e os quatro [níveis de qualidade](#níveis-de-qualidade).
 - As listas das três rotinas e da consolidação são concatenadas. Um valor corrigido por duplicata retira o motivo correspondente. `rejectionReasons` é sempre vazia na base limpa e nunca vazia na de rejeitados.
 - `change` e `suggestion` trazem só os registros daquela base. Em um valor propagado, `change` guarda também o `occurrenceID` da fonte, o nível de confiança e o número de herbários de acordo (P10).
 - `standardization` descreve a rodada inteira e vai igual para as duas.
@@ -863,7 +927,7 @@ Têm os mesmos nomes nas bases das rotinas e nas bases finais.
 - Rotina: o total é igual ao da RAW, sem `occurrenceID` repetido ou faltando.
 - Consolidação: a base limpa e a de rejeitados, somadas, têm exatamente os registros da RAW, e nenhum está nas duas.
 
-Os níveis de qualidade e a organização da curadoria serão definidos nos seus próprios tickets e podem acrescentar colunas.
+A organização da curadoria será definida no seu próprio ticket e pode acrescentar colunas.
 
 ## Problemas por herbário no relatório final
 

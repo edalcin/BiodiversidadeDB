@@ -153,6 +153,10 @@ _Avoid_: "relatório da rodada", que descreve o processamento inteiro.
 Ocorrência em que falta informação, como coordenada ou data, sem que haja erro. Fica na Base limpa, com marcação do que falta.
 _Avoid_: "registro inválido".
 
+**Nível de qualidade**:
+Grau, de 1 a 3, de quanta informação útil um registro da Base limpa tem no nome, no local e na data. O nível geral é o pior dos três. Não mede se o registro está certo.
+_Avoid_: "Nível de confiança", que é da Coleta numerada; e "nota".
+
 **Registro rejeitado**:
 Ocorrência com um valor presente errado ou suspeito que não foi corrigido, ou Registro fora de escopo. Vai para a Base de rejeitados.
 _Avoid_: "registro excluído": nada é apagado.
