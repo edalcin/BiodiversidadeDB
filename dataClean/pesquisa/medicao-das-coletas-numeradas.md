@@ -156,10 +156,10 @@ O teste esconde o número de registros que o têm e verifica se as outras evidê
 
 | Final do ano | Século XIX | Século XX | Século XXI |
 | --- | ---: | ---: | ---: |
-| 00 a 26 | 0 | 202 | 13.718 |
-| 27 a 99 | 8 | 91.177 | 0 |
+| 00 a 14 | 0 | 97 | 13.718 |
+| 15 a 99 | 8 | 91.282 | 0 |
 
-O corte em 27 acerta mais de 99,7% dos casos conferidos. É evidência para a [regra D6](../processo.md#catálogo-de-regras-de-time).
+Nenhum final de 15 em diante é do século XXI. O corte em 15 acerta 99,9% dos casos conferidos. É evidência para a [regra D6](../processo.md#catálogo-de-regras-de-time).
 
 ## Datas dentro da mesma coleta
 

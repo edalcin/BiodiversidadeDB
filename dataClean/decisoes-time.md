@@ -118,7 +118,7 @@ As regras já fixadas para todo o processo estão em [O destino de cada registro
 
 **Consequências.** A lista começa vazia. Um conjunto só entra quando os próprios dados publicados sustentam o século, com revisão do responsável. O projeto não consulta as coleções. Regra D6.
 
-**Evidência posterior (2026-12-31).** As [coletas numeradas](./pesquisa/medicao-das-coletas-numeradas.md#inpa-coletor-trocado-e-século-da-data) mostram o século em 105.105 registros do INPA que têm duplicata em outro herbário. De 27 a 99, quase todos são do século XX; de 00 a 26, 98,5% são do século XXI. É a evidência disponível para decidir se o conjunto entra na lista.
+**Evidência posterior (2026-12-31).** As [coletas numeradas](./pesquisa/medicao-das-coletas-numeradas.md#inpa-coletor-trocado-e-século-da-data) mostram o século em 105.105 registros do INPA que têm duplicata em outro herbário. De 15 a 99, quase todos são do século XX; de 00 a 14, 99,3% são do século XXI. É a evidência disponível para decidir se o conjunto entra na lista.
 
 ## 8. Período de coleta
 

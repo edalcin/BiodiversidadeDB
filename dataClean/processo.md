@@ -612,6 +612,19 @@ As 8 amostras citadas no artigo estão na RAW. Os valores são os da RAW, que po
 | MO 3140900 | `2004-01-01` | `-21.8833` / `-41.9333` | `Alcantarea odorata` | 1º de janeiro no lugar da data |
 | CEPEC 101880 | `1992-04-02` | `-21.8667` / `-41.9333` | `Alcantarea odorata` | Ano errado |
 
+## Problemas por herbário no relatório final
+
+O relatório final do processamento registra os problemas de publicação encontrados em cada herbário ou coleção. É só um registro: o projeto não avisa nem consulta as coleções. O formato será definido em [Prototipar o relatório de rodada](https://github.com/edalcin/BiodiversidadeDB/issues/151).
+
+Casos já conhecidos:
+
+| Conjunto | Problema | Registros |
+| --- | --- | ---: |
+| `inpa_herbario` | O mesmo nome em `recordedBy` | 249.919 |
+| `inpa_herbario` | Ano com 2 dígitos | 238.732 |
+| `hub` e `ub_herbario` | O mesmo herbário publicado em dois conjuntos | 225.701 em `ub_herbario` |
+| `esa` | Identificação em 1905, anterior à coleta | 9.782 |
+
 ## Tamanho do problema
 
 Medido em 15.438.723 ocorrências. A lista completa está em [Problemas da base RAW por dimensão](./pesquisa/medicao-da-raw.md).
