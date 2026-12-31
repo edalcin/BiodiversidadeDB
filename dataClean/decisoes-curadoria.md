@@ -107,4 +107,4 @@ O segundo número inclui nomes que o GBIF reconhece e que, por isso, não serão
 
 **Motivo.** Repetir a consolidação [substitui a base inteira](./decisoes-bases.md#7-repetir-um-comando). O trabalho humano não pode ficar em um arquivo que o programa substitui. O DuckDB também não aceita várias pessoas gravando ao mesmo tempo no mesmo arquivo.
 
-**Consequências.** O identificador do caso precisa ser igual entre rodadas, e por isso deriva do motivo e do valor. Se um dos dois muda, o caso é outro. O formato das decisões e a forma de reaplicá-las ficam em ticket próprio: [Definir a volta das decisões da curadoria](https://github.com/edalcin/BiodiversidadeDB/issues/159).
+**Consequências.** O identificador do caso precisa ser igual entre rodadas, e por isso deriva do motivo e do valor. Se um dos dois muda, o caso é outro. O formato das decisões e a forma de reaplicá-las [ficaram fora desta especificação](https://github.com/edalcin/BiodiversidadeDB/issues/159), por decisão do responsável em 2026-12-31.

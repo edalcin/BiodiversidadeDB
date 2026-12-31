@@ -7,7 +7,7 @@ status: draft
 
 # Processo de limpeza e qualificação das ocorrências
 
-Este documento mostra só o que já foi decidido no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137). As rotinas ainda não foram implementadas. As regras de Taxonomy, Space, Time e da consolidação já estão definidas, inclusive as das coletas numeradas. O contrato das [bases geradas](#as-bases-geradas), os [níveis de qualidade](#níveis-de-qualidade), a [curadoria dos rejeitados](#curadoria-dos-rejeitados) e o [relatório de rodada](#o-relatório-de-rodada) também. Faltam a volta das decisões da curadoria e o relatório para os curadores. Os termos estão no [glossário](./CONTEXT.md).
+Este documento mostra só o que já foi decidido no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137). As rotinas ainda não foram implementadas. As regras de Taxonomy, Space, Time e da consolidação já estão definidas, inclusive as das coletas numeradas. O contrato das [bases geradas](#as-bases-geradas), os [níveis de qualidade](#níveis-de-qualidade), a [curadoria dos rejeitados](#curadoria-dos-rejeitados) e o [relatório de rodada](#o-relatório-de-rodada) também. Falta o relatório para os curadores. A especificação vai até a constatação e a organização dos problemas: a revisão por especialistas é um trabalho posterior, fora deste processo. Os termos estão no [glossário](./CONTEXT.md).
 
 A divisão em Taxonomy, Space e Time segue o pacote bdc (Ribeiro et al. 2022, p. 1422). O IBGE 2025 avalia os registros nas mesmas três dimensões (p. 12).
 
@@ -39,7 +39,7 @@ flowchart TD
 
     CON --> CLEAN[("Base limpa<br/>biodiversidade.clean.duckdb")]
     CON --> REJ[("Base de rejeitados<br/>biodiversidade.rejected.duckdb")]
-    REJ --> CUR["Curadoria por<br/>especialistas"]
+    REJ -.-> CUR["Curadoria por especialistas<br/>(fora deste processo)"]
 ```
 
 ## Uma rodada, passo a passo
@@ -133,7 +133,7 @@ flowchart TD
     C -->|Sim| D
     D -->|Não| L1[("Base limpa<br/>registro completo")]
     D -->|Sim| L2[("Base limpa<br/>registro incompleto,<br/>com o que falta marcado")]
-    R --> E["Curadoria por especialistas"]
+    R -.-> E["Curadoria por especialistas<br/>(fora deste processo)"]
 ```
 
 Exemplos:
@@ -931,7 +931,7 @@ A base de rejeitados tem mais duas tabelas, descritas em [Curadoria dos rejeitad
 
 ## Curadoria dos rejeitados
 
-[Decisão](https://github.com/edalcin/BiodiversidadeDB/issues/150). O especialista revisa **casos**, não registros. Um caso reúne os registros rejeitados pelo mesmo motivo e com o mesmo valor, de qualquer conjunto de dados. O motivo de cada escolha está em [Decisões sobre a curadoria dos rejeitados](./decisoes-curadoria.md).
+[Decisão](https://github.com/edalcin/BiodiversidadeDB/issues/150). A base de rejeitados sai organizada em **casos**, para uma revisão futura por especialistas, que não faz parte deste processo. Um caso reúne os registros rejeitados pelo mesmo motivo e com o mesmo valor, de qualquer conjunto de dados. O motivo de cada escolha está em [Decisões sobre a curadoria dos rejeitados](./decisoes-curadoria.md).
 
 ```mermaid
 flowchart TD
@@ -945,7 +945,7 @@ flowchart TD
     T -->|Data| T3["Filtra por conjunto<br/>de dados"]
     T -->|Cruzamento| T4["Filtra por reino<br/>ou UF"]
     T1 & T2 & T3 & T4 --> O["Ordena pelos registros<br/>recuperáveis"]
-    O --> E(["O especialista decide"])
+    O -.-> E(["Revisão por especialistas<br/>(fora deste processo)"])
     E --> D[("Decisões em arquivo<br/>separado, com o caseID")]
 ```
 
@@ -984,7 +984,7 @@ O resumo de cada caso traz:
 
 Exemplo, com números inventados: um caso tem 1.000 registros na mesma coordenada, e 900 deles também têm nome não reconhecido. Os recuperáveis são 100, e é esse número que define a posição na fila.
 
-A base só é lida. As decisões ficam fora dela, porque repetir a consolidação a substitui. O formato das decisões e a forma de reaplicá-las serão definidos em [Definir a volta das decisões da curadoria](https://github.com/edalcin/BiodiversidadeDB/issues/159).
+A base só é lida. As decisões ficam fora dela, porque repetir a consolidação a substitui. O registro das decisões e a forma de reaplicá-las [ficaram fora desta especificação](https://github.com/edalcin/BiodiversidadeDB/issues/159).
 
 ## O relatório de rodada
 
