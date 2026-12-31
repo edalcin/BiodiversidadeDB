@@ -165,6 +165,17 @@ _Avoid_: "registro excluído": nada é apagado.
 Ocorrência que não documenta a presença de um organismo atual no Brasil: fóssil, registro de ausência ou coleta feita em outro país. É rejeitada mesmo sem erro.
 _Avoid_: "registro inválido".
 
+**Curadoria dos rejeitados**:
+Revisão da Base de rejeitados por especialistas, um Caso de curadoria por vez.
+_Avoid_: confundir com o trabalho do curador do herbário, que corrige os dados na fonte.
+
+**Caso de curadoria**:
+Conjunto dos registros rejeitados pelo mesmo Motivo de rejeição e com o mesmo valor, de qualquer conjunto de dados. É a unidade que o especialista avalia.
+_Avoid_: "registro", porque um caso pode reunir milhares.
+
+**Registro recuperável**:
+Registro rejeitado que pertence a um só Caso de curadoria. Resolver o caso basta para levá-lo à Base limpa.
+
 **Base limpa**:
 A base final com todas as ocorrências que não foram rejeitadas, inclusive as incompletas.
 

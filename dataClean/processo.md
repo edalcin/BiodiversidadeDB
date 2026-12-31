@@ -1,13 +1,13 @@
 ---
 type: Reference
 title: "Processo de limpeza e qualificação das ocorrências"
-description: "Diagramas do fluxo das rotinas Taxonomy, Space e Time, da consolidação e dos seus testes, das coletas numeradas e do seu identificador, da propagação entre duplicatas, dos níveis de qualidade, das bases geradas e do destino de cada registro."
+description: "Diagramas do fluxo das rotinas Taxonomy, Space e Time, da consolidação e dos seus testes, das coletas numeradas e do seu identificador, da propagação entre duplicatas, dos níveis de qualidade, das bases geradas, da curadoria dos rejeitados e do destino de cada registro."
 status: draft
 ---
 
 # Processo de limpeza e qualificação das ocorrências
 
-Este documento mostra só o que já foi decidido no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137). As rotinas ainda não foram implementadas. As regras de Taxonomy, Space, Time e da consolidação já estão definidas, inclusive as das coletas numeradas. O contrato das [bases geradas](#as-bases-geradas) e os [níveis de qualidade](#níveis-de-qualidade) também. Faltam a organização da curadoria e os relatórios. Os termos estão no [glossário](./CONTEXT.md).
+Este documento mostra só o que já foi decidido no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137). As rotinas ainda não foram implementadas. As regras de Taxonomy, Space, Time e da consolidação já estão definidas, inclusive as das coletas numeradas. O contrato das [bases geradas](#as-bases-geradas), os [níveis de qualidade](#níveis-de-qualidade) e a [curadoria dos rejeitados](#curadoria-dos-rejeitados) também. Faltam a volta das decisões da curadoria e os relatórios. Os termos estão no [glossário](./CONTEXT.md).
 
 A divisão em Taxonomy, Space e Time segue o pacote bdc (Ribeiro et al. 2022, p. 1422). O IBGE 2025 avalia os registros nas mesmas três dimensões (p. 12).
 
@@ -927,7 +927,64 @@ Têm os mesmos nomes nas bases das rotinas e nas bases finais.
 - Rotina: o total é igual ao da RAW, sem `occurrenceID` repetido ou faltando.
 - Consolidação: a base limpa e a de rejeitados, somadas, têm exatamente os registros da RAW, e nenhum está nas duas.
 
-A organização da curadoria será definida no seu próprio ticket e pode acrescentar colunas.
+A base de rejeitados tem mais duas tabelas, descritas em [Curadoria dos rejeitados](#curadoria-dos-rejeitados).
+
+## Curadoria dos rejeitados
+
+[Decisão](https://github.com/edalcin/BiodiversidadeDB/issues/150). O especialista revisa **casos**, não registros. Um caso reúne os registros rejeitados pelo mesmo motivo e com o mesmo valor, de qualquer conjunto de dados. O motivo de cada escolha está em [Decisões sobre a curadoria dos rejeitados](./decisoes-curadoria.md).
+
+```mermaid
+flowchart TD
+    A(["Registro na base<br/>de rejeitados"]) --> F{"Está fora<br/>de escopo?"}
+    F -->|Sim| N["Fica na base com o motivo,<br/>sem caso"]
+    F -->|Não| C["Entra em um caso<br/>para cada motivo"]
+    C --> G["Caso: mesmo motivo<br/>e mesmo valor"]
+    G --> T{"Tipo de problema"}
+    T -->|Nome| T1["Filtra por reino<br/>e família"]
+    T -->|Local| T2["Filtra por UF"]
+    T -->|Data| T3["Filtra por conjunto<br/>de dados"]
+    T -->|Cruzamento| T4["Filtra por reino<br/>ou UF"]
+    T1 & T2 & T3 & T4 --> O["Ordena pelos registros<br/>recuperáveis"]
+    O --> E(["O especialista decide"])
+    E --> D[("Decisões em arquivo<br/>separado, com o caseID")]
+```
+
+### O que define um caso
+
+São os campos que o teste avaliou.
+
+| Motivo | Regras | O que define o caso |
+| --- | --- | --- |
+| Nome não reconhecido, ou texto que não é nome | T10, T13 | O nome ou o texto |
+| Nome em conflito com gênero, epíteto ou reino | T11, T12 | A combinação dos campos |
+| Grupo incompatível com a coleção | T15 | O reino e o conjunto de dados |
+| Coordenada inválida, muito frequente, em instituição ou no mar | S9, S16, S17, X3 | A coordenada |
+| Ponto fora do Brasil ou da UF, ou em conflito com o país | S2, S3, S10, S11 | A coordenada e o país ou a UF declarada |
+| País ou UF com texto sem sentido | S3, S5 | O texto |
+| Data, qualquer motivo | D9, D12 a D16 | A ocorrência |
+
+### As tabelas de curadoria
+
+Existem só na base de rejeitados.
+
+| Tabela | Conteúdo |
+| --- | --- |
+| `review_case` | Uma linha por caso, com o resumo abaixo |
+| `review_case_occurrence` | Liga cada `caseID` a todas as suas ocorrências |
+
+O resumo de cada caso traz:
+
+- `caseID`, derivado do motivo e do valor, igual entre rodadas enquanto os dois não mudam;
+- tipo de problema, motivo, descrição e regra;
+- valor com problema, e o valor publicado, quando uma rotina o alterou;
+- sugestão e evidência, se todos os registros têm a mesma. Se há várias, só o número delas;
+- **registros recuperáveis**, em que o caso é o único problema, e o total de registros;
+- contagem por conjunto de dados, reino, família e UF, quando se aplicam. Um caso com vários grupos fica sem família;
+- até 5 `occurrenceID` de exemplo, de conjuntos diferentes quando possível.
+
+Exemplo, com números inventados: um caso tem 1.000 registros na mesma coordenada, e 900 deles também têm nome não reconhecido. Os recuperáveis são 100, e é esse número que define a posição na fila.
+
+A base só é lida. As decisões ficam fora dela, porque repetir a consolidação a substitui. O formato das decisões e a forma de reaplicá-las serão definidos em [Definir a volta das decisões da curadoria](https://github.com/edalcin/BiodiversidadeDB/issues/159).
 
 ## Problemas por herbário no relatório final
 
