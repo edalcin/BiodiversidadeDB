@@ -7,7 +7,7 @@ status: draft
 
 # Processo de limpeza e qualificação das ocorrências
 
-Este documento mostra só o que já foi decidido no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137). As rotinas ainda não foram implementadas. As regras de Taxonomy, Space e Time já estão definidas; as da consolidação entram quando forem decididas. Os termos estão no [glossário](./CONTEXT.md).
+Este documento mostra só o que já foi decidido no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137). As rotinas ainda não foram implementadas. As regras de Taxonomy, Space e Time e o reconhecimento das coletas numeradas já estão definidos; o restante da consolidação entra quando for decidido. Os termos estão no [glossário](./CONTEXT.md).
 
 A divisão em Taxonomy, Space e Time segue o pacote bdc (Ribeiro et al. 2022, p. 1422). O IBGE 2025 avalia os registros nas mesmas três dimensões (p. 12).
 
@@ -587,9 +587,53 @@ flowchart TD
 
 Falta decidir:
 
-- [Como reconhecer uma coleta numerada](https://github.com/edalcin/BiodiversidadeDB/issues/155), com base na [pesquisa de métodos](./pesquisa/duplicatas-de-herbario.md), e na [medição na RAW](./pesquisa/medicao-das-coletas-numeradas.md), já concluídas;
 - [O formato do identificador](https://github.com/edalcin/BiodiversidadeDB/issues/156);
 - [O que pode ser propagado, e em que condições](https://github.com/edalcin/BiodiversidadeDB/issues/157). Até lá, vale a regra atual: um campo vazio só é preenchido com dados do próprio registro.
+
+### Como uma coleta é reconhecida
+
+```mermaid
+flowchart TD
+    A(["Registro na consolidação"]) --> H{"É material<br/>de herbário?"}
+    H -->|Não| NA["Marca: não se aplica"]
+    H -->|Sim| CP["Liga as cópias da mesma exsicata,<br/>que contam como uma amostra"]
+    CP --> N{"Tem número<br/>de coleta?"}
+    N -->|Não| SN{"Coletor, data e espécie levam<br/>a uma só coleta?"}
+    N -->|Sim| C{"Tem coletor<br/>confiável?"}
+    C -->|Não| SC{"Número, data e família levam<br/>a uma só coleta?"}
+    C -->|Sim| K{"Coincide com outra amostra<br/>em uma das três chaves?"}
+    K -->|Não| U["Sem duplicata encontrada"]
+    K -->|Sim| D{"Quantas divergências entre<br/>inicial, família, UF e data?"}
+    D -->|Duas ou mais| X["Não liga: homônimo provável"]
+    D -->|"Nenhuma ou uma"| G(["Mesma coleta, com<br/>nível de confiança"])
+    SN -->|Sim| B(["Mesma coleta,<br/>confiança baixa"])
+    SC -->|Sim| B
+    SN -->|Não| Z["Fica sem ligação"]
+    SC -->|Não| Z
+```
+
+### Catálogo de regras das coletas numeradas
+
+O motivo de cada regra está em [Decisões sobre as coletas numeradas](./decisoes-coletas-numeradas.md). Nenhuma delas rejeita registros nem altera `recordedBy`, `recordNumber` ou `occurrenceID`.
+
+| Regra | Situação | Tratamento |
+| --- | --- | --- |
+| C1 | Alcance | Plantas, fungos, algas, cromistas e protistas, mais os registros sem reino, ou com outro reino, de conjuntos em que mais da metade é desses grupos. Os demais são marcados "não se aplica" |
+| C2 | Mesmo herbário, mesmo tombo ou código de barras e mesmo sobrenome, em conjuntos diferentes | São cópias da mesma exsicata: ficam ligadas e contam como uma amostra e uma evidência. Tombo vazio nunca indica cópia |
+| C3 | Coletor | Último sobrenome da primeira pessoa citada, sem acento e sem `Filho`, `Neto` ou `Júnior` |
+| C4 | Número | Sem pontuação, zeros à esquerda e letras iniciais; as letras finais ficam. Sem `recordNumber`, usa `fieldNumber` ou o número junto do primeiro coletor. `s.n.` conta como ausente |
+| C5 | Chaves, todas com sobrenome e número | Basta coincidir em uma: **(1)** data completa; **(2)** família e município; **(3)** espécie e ano |
+| C6 | Divergência de inicial, família, UF ou data | Uma só fica no grupo, com marca. Duas ou mais impedem a ligação. Campo vazio e data parcial compatível não divergem. Nomes antigos de família são equiparados antes |
+| C7 | Registros incompatíveis unidos por um terceiro | O grupo é dividido, e o terceiro fica sem coleta, com a marca "ambíguo" |
+| C8 | Sem número | Liga por coletor, data completa e espécie, só com uma coleta possível. Marca "ligado sem número". Não une duas coletas |
+| C9 | Com número, mas sem coletor, ou com coletor da lista de não confiáveis | Liga por número, data completa e família, só com uma coleta possível. Marca "ligado sem coletor". Não une duas coletas |
+| C10 | Nível de confiança | Cada registro guarda o nível, a chave que o ligou e o que diverge. Com mais de uma ligação, vale a melhor |
+
+| Nível | Quando |
+| --- | --- |
+| Alta | Chave 1, sem divergência |
+| Média | Chave 1, com uma divergência; ou chave 2 ou 3, sem divergência |
+| Baixa | Chave 2 ou 3, com uma divergência; ou ligado sem número ou sem coletor |
 
 ### O que a medição mostrou
 
@@ -612,6 +656,15 @@ As 8 amostras citadas no artigo estão na RAW. Os valores são os da RAW, que po
 | MBM297705 | `2004-3-2`, só no texto original e nos campos separados | ausente | `Alcantarea odorata` | Sem coordenada |
 | MO 3140900 | `2004-01-01` | `-21.8833` / `-41.9333` | `Alcantarea odorata` | 1º de janeiro no lugar da data |
 | CEPEC 101880 | `1992-04-02` | `-21.8667` / `-41.9333` | `Alcantarea odorata` | Ano errado |
+
+As regras devem reunir as 8. Resultado das regras aplicadas à mão sobre os valores da RAW já normalizados na medição:
+
+| Amostra | Ligada por | Confiança |
+| --- | --- | --- |
+| SP, NY, MBM e K000976360 | C5, chave 1 | Alta |
+| MO | C5, chave 3, só com o ano | Média |
+| CEPEC e K000976359 | C5, chave 2, com data divergente | Baixa |
+| RB | C8, sem número | Baixa |
 
 ## Problemas por herbário no relatório final
 

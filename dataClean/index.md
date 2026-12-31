@@ -13,6 +13,7 @@ Especificação, ainda em andamento, das rotinas que vão testar, corrigir e cla
 - [Decisões da rotina Taxonomy](./decisoes-taxonomy.md) - Evidência, alternativas recusadas, motivo e consequências de cada decisão.
 - [Decisões da rotina Space](./decisoes-space.md) - O mesmo, para as regras de local e coordenada.
 - [Decisões da rotina Time](./decisoes-time.md) - O mesmo, para as regras de data.
+- [Decisões sobre as coletas numeradas](./decisoes-coletas-numeradas.md) - O mesmo, para o reconhecimento das duplicatas de herbário.
 - [Glossário](./CONTEXT.md) - Base RAW, rotina de limpeza, coleta numerada, duplicata de herbário, registro incompleto, registro rejeitado e registro fora de escopo.
 - [ADR 0001: rastro das alterações em dois níveis](./adr/0001-rastro-em-dois-niveis.md) - Correções por ocorrência, padronizações em resumo.
 - [ADR 0002: GBIF só como diagnóstico dos nomes](./adr/0002-gbif-so-como-diagnostico.md) - Os catálogos nacionais definem o nome aceito.

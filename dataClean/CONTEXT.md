@@ -79,6 +79,20 @@ _Avoid_: "ocorrência", que no Darwin Core se refere ao organismo.
 Cada uma das amostras de uma mesma Coleta numerada, guardadas em um ou mais herbários, cada uma com o seu registro. É um espécime legítimo.
 _Avoid_: "registro duplicado", que é a mesma amostra publicada mais de uma vez.
 
+**Cópia da mesma exsicata**:
+Registro da mesma amostra física publicado em outro conjunto de dados. Conta como uma só amostra.
+_Avoid_: "duplicata", que é outra amostra da mesma coleta.
+
+**Homônimo**:
+Coletor diferente com o mesmo sobrenome. Pode ter usado o mesmo número em outra Coleta numerada.
+
+**Coletor não confiável**:
+Nome publicado como coletor que não identifica quem coletou, como o de uma instituição ou um nome repetido em todo o conjunto. Conta como ausente no reconhecimento das coletas.
+_Avoid_: "coletor errado".
+
+**Nível de confiança**:
+Grau de segurança, alto, médio ou baixo, de que um registro pertence à sua Coleta numerada.
+
 **Registro incompleto**:
 Ocorrência em que falta informação, como coordenada ou data, sem que haja erro. Fica na Base limpa, com marcação do que falta.
 _Avoid_: "registro inválido".
