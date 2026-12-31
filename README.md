@@ -19,6 +19,10 @@
 </p>
 
 <p align="center">
+  <a href="https://web.dalc.in/BiodiversidadeDB/"><strong>Ver o dashboard: dados, estatísticas e mapas</strong></a>
+</p>
+
+<p align="center">
   <a href="#o-que-você-pode-perguntar">Exemplos</a> ·
   <a href="#de-onde-vêm-os-dados">Fontes</a> ·
   <a href="#instalar-e-executar">Instalar</a> ·
@@ -32,7 +36,7 @@
   <img src="docs/imagens/carga-claro.png" alt="Terminal com uma carga em andamento: cinco fontes concluídas e a sexta em 65 por cento">
 </picture>
 
-Dados sobre espécies brasileiras estão espalhados por centenas de coleções, cada uma com o seu arquivo. O Biodiversidade.Online baixa esses arquivos, padroniza os registros em [Darwin Core](https://dwc.tdwg.org/) e grava tudo em um banco que você consulta com SQL. Não há servidor nem serviço hospedado.
+Dados sobre espécies brasileiras estão espalhados por centenas de coleções, cada uma com o seu arquivo. O Biodiversidade.Online baixa esses arquivos, padroniza os registros em [Darwin Core](https://dwc.tdwg.org/) e grava tudo em um banco que você consulta com SQL. O programa roda no seu computador, sem servidor.
 
 ## O que você pode perguntar
 
@@ -76,6 +80,16 @@ Cruze as coleções com os catálogos para resumir registros por família, estad
 
 Mais exemplos em [Banco de dados](docs/banco-de-dados.md#consultas).
 
+## Ver sem instalar
+
+| Página | O que mostra |
+|---|---|
+| [Dashboard da base limpa](https://web.dalc.in/BiodiversidadeDB/) | Mapas, qualidade dos registros, estados, décadas, espécies, coleções e o que a limpeza mudou |
+| [Resumo da base original](https://web.dalc.in/BiodiversidadeDB/resumo.html) | Táxons e ocorrências como as coleções publicaram |
+
+> [!NOTE]
+> A base limpa é uma **prévia**. A limpeza foi feita automaticamente e não foi verificada por um especialista. As regras ainda estão em revisão, e os números vão mudar.
+
 ## De onde vêm os dados
 
 | Origem | O que traz |
@@ -105,7 +119,7 @@ Grafias de país e estado ficam como cada coleção as publicou. A lista complet
 
 ## Em preparação: limpeza e retorno às coleções
 
-Estas etapas ainda estão em especificação e **não existem no programa**:
+Estas etapas ainda estão em especificação e **não existem no programa**. O [dashboard](https://web.dalc.in/BiodiversidadeDB/) mostra uma prévia da limpeza, feita com código de teste:
 
 - **Limpeza das ocorrências:** rotinas que testam e corrigem nomes, locais e datas, sem alterar a base original. Amostras da mesma coleta guardadas em herbários diferentes ajudam a completar e corrigir umas às outras.
 - **Relatório para os curadores:** um comando separado e opcional vai gerar, para cada coleção brasileira, um relatório com o que deveria ser corrigido ou acrescentado nos dados da sua coleção. O objetivo é que a correção seja feita na fonte e chegue a todos que usam esses dados.

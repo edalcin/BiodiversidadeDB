@@ -27,7 +27,6 @@ Ao mudar o comportamento do programa, atualize esses documentos no mesmo commit.
 │   ├── duckstore/             # Upsert idempotente, delete-not-seen, auditoria (ingest_runs)
 │   ├── verbose/                # slog wrapper + signal handling
 │   └── version/                 # versão via ldflags
-├── dataVis/                # Gerador dos dados das páginas de visualização, que ficam no servidor web (`WEB_DIR`)
 ├── dataClean/              # Especificação da limpeza pós-carga das ocorrências (sem código ainda)
 ├── docs/adr/               # Decisões de arquitetura
 ├── docs/arquitetura.md      # Diagramas C4 e fluxo da carga
@@ -53,9 +52,6 @@ go vet ./...
 
 # Dry run (sem gravação no DuckDB nem no ipt_sources.csv)
 go run . --dry-run
-
-# Atualizar os dados das páginas no servidor web (lê o banco, não grava nele; exige WEB_DIR)
-go run ./dataVis
 
 # Só atualizar ipt_sources.csv / só ingerir com o CSV atual
 go run . -update-sources
@@ -91,7 +87,7 @@ IPT_SOURCES_CSV=./ipt_sources.csv
 
 ## Arquitetura — Posição atual
 
-Este repositório é de propósito único: baixar, harmonizar e gravar dados de espécies e ocorrências num único arquivo DuckDB. As páginas de visualização e os futuros relatórios de rodada ficam no servidor web, em `WEB_DIR` (`S:\appsdata\web.dalc.in\BiodiversidadeDB`, <https://web.dalc.in/BiodiversidadeDB/resumo.html>), nunca neste repositório; o gerador em `dataVis/` só lê o banco. Não há mais suite multi-contexto (Curadoria/Enriquecimento/Apresentação foram removidos do escopo).
+Este repositório é de propósito único: baixar, harmonizar e gravar dados de espécies e ocorrências num único arquivo DuckDB. As páginas de visualização e os futuros relatórios de rodada ficam só no servidor web (`S:\appsdata\web.dalc.in\BiodiversidadeDB`, <https://web.dalc.in/BiodiversidadeDB/>), nunca neste repositório, nem os programas que geram os dados delas. Não há mais suite multi-contexto (Curadoria/Enriquecimento/Apresentação foram removidos do escopo).
 
 Ver `docs/arquitetura.md` para os diagramas C4. Ver `docs/adr/` para as decisões de arquitetura (DuckDB, script único, esquema fixo, tabelas de extensão).
 

@@ -33,6 +33,24 @@ Para retomar no Claude Code: `/wayfinder 137 resolver o ticket 160`. Cada sessã
 
 O projeto trata os dados como estão publicados, e as regras não dependem de resposta das coleções. Os problemas de publicação de cada herbário entram no [relatório de rodada](../dataClean/processo.md#o-relatório-de-rodada), definido em 2026-12-31: uma página no servidor web para os quatro comandos, com todas as rodadas guardadas para comparação. Nenhuma decisão do responsável está pendente fora dos tickets. As datas de 2 dígitos do `inpa_herbario` serão preenchidas pelo corte 00 a 14 = 20xx e 15 a 99 = 19xx ([decisão](../dataClean/decisoes-time.md#7-ano-de-2-dígitos)).
 
+### Prévia da base limpa
+
+Em 2026-12-31, as regras já decididas foram aplicadas à carga de 2026-12-29, com código descartável, fora do repositório. O resultado está no [dashboard](https://web.dalc.in/BiodiversidadeDB/).
+
+| | Registros |
+|---|---:|
+| Base limpa | 13.885.506 |
+| Rejeitados | 1.553.217 |
+| **Base RAW** | **15.438.723** |
+
+Nenhum registro se perdeu nem ficou nas duas bases, e a RAW não foi alterada. Limites: sem a lista do GBIF, 1.025.057 registros ficaram com o nome não conferido; as listas de equivalências são provisórias, e a separação entre nome e autoria é aproximada.
+
+A rever nas regras:
+
+- **S16, coordenada muito frequente:** aparece em 775.900 rejeições, metade do total, e é o único motivo em 768.865. Destas, 722.854 estão em área urbana. A regra pode estar rejeitando registros bons.
+- **Caso de teste Forzza 2843:** a amostra de K saiu com confiança média, e não baixa. Por isso, as datas de CEPEC e MO diferem da [tabela do caso](../dataClean/processo.md#caso-de-teste-forzza-2843). Falta decidir se muda a regra ou o exemplo.
+- **S9, coordenada inválida:** 12 registros com latitude acima de 90° passaram, por falha da prévia. A implementação precisa testar esse caso.
+
 ### Depois deste processo: curadoria por especialistas
 
 A especificação vai até a constatação e a organização dos problemas. As ações de curadoria não fazem parte dela (decisão de 2026-12-31). A base de rejeitados já sai organizada em [casos](../dataClean/processo.md#curadoria-dos-rejeitados), pronta para esse trabalho.
@@ -41,11 +59,14 @@ Falta definir, em outro esforço, como os especialistas registram as decisões e
 
 ## Páginas de visualização
 
-As páginas de visualização ficam no servidor web, em <https://web.dalc.in/BiodiversidadeDB/resumo.html>, e não no repositório. A primeira, `resumo.html`, resume táxons e ocorrências. O gerador dos dados está em [`dataVis/`](../dataVis/README.md): depois de cada carga, rodar `go run ./dataVis`, com `WEB_DIR` definido no `.env`.
+As páginas ficam só no servidor web, em <https://web.dalc.in/BiodiversidadeDB/>. O repositório não guarda páginas nem geradores (decisão de 2026-12-31; a pasta `dataVis/` foi removida e segue no histórico do git).
 
-Pedido para depois da base limpa: um dashboard com dados, estatísticas e mapas de `biodiversidade.clean.duckdb`, publicado na mesma pasta do servidor.
+- `index.html`: dashboard da base limpa, com dados, estatísticas e mapas. Mostra uma **prévia**, gerada em 2026-12-31 com código descartável, fora do repositório. Os números mudam na versão final.
+- `resumo.html`: resumo da base original, com a carga de 2026-12-29.
 
-Achado ao montar a página: 2.467.481 registros têm `year`, mas não `eventDate`. A maior parte traz datas sem zero à esquerda, como `1977-5-11`, que a carga não converte. A página usa `year` nesses casos. Foi decidido que a rotina Time preenche `eventDate` e que a carga não muda ([decisão](../dataClean/decisoes-time.md#1-onde-tratar-as-datas-que-a-ingestão-não-converte)). Desses registros, 2.304.761 têm ano, mês e dia válidos.
+Falta definir como atualizar os dados das duas páginas depois de cada carga: hoje nenhum programa versionado faz isso.
+
+Achado ao montar o resumo: 2.467.481 registros têm `year`, mas não `eventDate`. A maior parte traz datas sem zero à esquerda, como `1977-5-11`, que a carga não converte. A página usa `year` nesses casos. Foi decidido que a rotina Time preenche `eventDate` e que a carga não muda ([decisão](../dataClean/decisoes-time.md#1-onde-tratar-as-datas-que-a-ingestão-não-converte)). Desses registros, 2.304.761 têm ano, mês e dia válidos.
 
 ## Primeira carga completa
 
