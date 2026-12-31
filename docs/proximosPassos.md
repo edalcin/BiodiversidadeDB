@@ -30,7 +30,9 @@ O projeto trata os dados como estão publicados, e as regras não dependem de re
 
 ## Páginas de visualização
 
-A pasta [`dataVis/`](../dataVis/README.md) recebe páginas estáticas com painéis e análises do banco. A primeira, `resumo.html`, resume táxons e ocorrências. Depois de cada carga, rodar `go run ./dataVis`.
+As páginas de visualização ficam no servidor web, em <https://web.dalc.in/BiodiversidadeDB/resumo.html>, e não no repositório. A primeira, `resumo.html`, resume táxons e ocorrências. O gerador dos dados está em [`dataVis/`](../dataVis/README.md): depois de cada carga, rodar `go run ./dataVis`, com `WEB_DIR` definido no `.env`.
+
+Pedido para depois da base limpa: um dashboard com dados, estatísticas e mapas de `biodiversidade.clean.duckdb`, publicado na mesma pasta do servidor.
 
 Achado ao montar a página: 2.467.481 registros têm `year`, mas não `eventDate`. A maior parte traz datas sem zero à esquerda, como `1977-5-11`, que a carga não converte. A página usa `year` nesses casos. Foi decidido que a rotina Time preenche `eventDate` e que a carga não muda ([decisão](../dataClean/decisoes-time.md#1-onde-tratar-as-datas-que-a-ingestão-não-converte)). Desses registros, 2.304.761 têm ano, mês e dia válidos.
 

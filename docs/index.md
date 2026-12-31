@@ -17,7 +17,7 @@ description: Estado do projeto, arquitetura, banco de dados e regras de harmoniz
 Fora desta pasta:
 
 - [Limpeza e qualificação das ocorrências](../dataClean/index.md) - Especificação das rotinas pós-carga e medição dos problemas da base.
-- [Páginas de visualização](../dataVis/README.md) - Painéis e estatísticas sobre o banco, e como atualizá-los.
+- [Páginas de visualização](../dataVis/README.md) - Painéis e estatísticas sobre o banco, publicados no servidor web, e como atualizá-los.
 - [Apresentação do projeto](../README.md) - O que é, como instalar, usar e consultar.
 - [Glossário](../CONTEXT.md) - Termos do domínio e os sinônimos a evitar.
 - [Valores distintos nas ocorrências](../reports/occurrence_unique_values.md) - Levantamento de 2026-09-17, feito com um banco anterior.

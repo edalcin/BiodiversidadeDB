@@ -1,5 +1,6 @@
 // Command dataVis reads the DuckDB file (read-only) and writes the aggregated
-// data used by the pages in this directory. Run from the repository root:
+// data used by the pages published on the web server (WEB_DIR). Run from the
+// repository root:
 //
 //	go run ./dataVis
 package main
@@ -22,7 +23,7 @@ import (
 
 func main() {
 	cfgPath := flag.String("config", ".env", "caminho para o arquivo .env")
-	out := flag.String("out", filepath.Join("dataVis", "dados"), "diretório dos arquivos gerados")
+	out := flag.String("out", "", "diretório dos arquivos gerados (padrão: WEB_DIR/dados)")
 	flag.Parse()
 
 	if err := run(*cfgPath, *out); err != nil {
@@ -35,6 +36,18 @@ func run(cfgPath, out string) error {
 	cfg, err := config.Load(cfgPath, false)
 	if err != nil {
 		return err
+	}
+	if out == "" {
+		// config.Load has already read the .env file.
+		webDir := os.Getenv("WEB_DIR")
+		if webDir == "" {
+			return fmt.Errorf("defina WEB_DIR no .env ou use -out")
+		}
+		// A missing directory means an unmounted share: do not create it.
+		if info, err := os.Stat(webDir); err != nil || !info.IsDir() {
+			return fmt.Errorf("WEB_DIR %q não é um diretório acessível", webDir)
+		}
+		out = filepath.Join(webDir, "dados")
 	}
 	db, err := sql.Open("duckdb", cfg.DBPath+"?access_mode=READ_ONLY")
 	if err != nil {
@@ -65,7 +78,7 @@ func run(cfgPath, out string) error {
 }
 
 // writeJS stores data as a script, not as JSON: browsers block fetch() on
-// file://, and the pages must open without a server.
+// file://, and the pages must also open straight from the disk.
 func writeJS(path, variable string, data any) error {
 	body, err := json.Marshal(data)
 	if err != nil {
