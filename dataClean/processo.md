@@ -1,13 +1,13 @@
 ---
 type: Reference
 title: "Processo de limpeza e qualificação das ocorrências"
-description: "Diagramas do fluxo das rotinas Taxonomy, Space e Time, da consolidação, das coletas numeradas, da propagação entre duplicatas e do destino de cada registro."
+description: "Diagramas do fluxo das rotinas Taxonomy, Space e Time, da consolidação, das coletas numeradas e do seu identificador, da propagação entre duplicatas e do destino de cada registro."
 status: draft
 ---
 
 # Processo de limpeza e qualificação das ocorrências
 
-Este documento mostra só o que já foi decidido no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137). As rotinas ainda não foram implementadas. As regras de Taxonomy, Space e Time, o reconhecimento das coletas numeradas e a propagação entre duplicatas já estão definidos; o restante da consolidação entra quando for decidido. Os termos estão no [glossário](./CONTEXT.md).
+Este documento mostra só o que já foi decidido no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137). As rotinas ainda não foram implementadas. As regras de Taxonomy, Space e Time, o reconhecimento das coletas numeradas, o seu identificador e a propagação entre duplicatas já estão definidos; o restante da consolidação entra quando for decidido. Os termos estão no [glossário](./CONTEXT.md).
 
 A divisão em Taxonomy, Space e Time segue o pacote bdc (Ribeiro et al. 2022, p. 1422). O IBGE 2025 avalia os registros nas mesmas três dimensões (p. 12).
 
@@ -570,7 +570,7 @@ Uma coleta costuma gerar várias amostras, enviadas a herbários diferentes. Cad
 
 Já está decidido:
 
-- Um **identificador próprio** representa a [coleta numerada](./CONTEXT.md): coletor principal, número e data. Fica em campo separado, e o `occurrenceID` original não muda. Ele não afirma que as amostras vieram do mesmo indivíduo.
+- Um **identificador próprio** representa a [coleta numerada](./CONTEXT.md): coletor principal, número e data. Fica em campo separado, o `gatheringID`, e o `occurrenceID` original não muda. Ele não afirma que as amostras vieram do mesmo indivíduo.
 - O reconhecimento e a propagação de atributos acontecem **na consolidação**, com os valores já tratados pelas três rotinas e antes de separar a base limpa da base de rejeitados. O valor propagado passa de novo pelos testes.
 
 ```mermaid
@@ -584,8 +584,6 @@ flowchart TD
     X --> L[("Base limpa")]
     X --> N[("Base de rejeitados")]
 ```
-
-Falta decidir [o formato do identificador](https://github.com/edalcin/BiodiversidadeDB/issues/156).
 
 ### Como uma coleta é reconhecida
 
@@ -631,6 +629,44 @@ O motivo de cada regra está em [Decisões sobre as coletas numeradas](./decisoe
 | Alta | Chave 1, sem divergência |
 | Média | Chave 1, com uma divergência; ou chave 2 ou 3, sem divergência |
 | Baixa | Chave 2 ou 3, com uma divergência; ou ligado sem número ou sem coletor |
+
+### O identificador da coleta
+
+[Decisão](https://github.com/edalcin/BiodiversidadeDB/issues/156). O campo `gatheringID` traz sobrenome, número e data, como `forzza:2843:2004-03-02`. É igual em todas as amostras da coleta e diferente entre coletas. O motivo de cada regra está em [Decisões sobre o identificador da coleta numerada](./decisoes-identificador.md).
+
+```mermaid
+flowchart TD
+    A(["Registro, depois do<br/>reconhecimento das coletas"]) --> B{"Tem coletor confiável e número,<br/>ou foi ligado a uma coleta?"}
+    B -->|"Não, é ambíguo ou<br/>não se aplica"| V["gatheringID vazio"]
+    B -->|Sim| D{"Qual data mais<br/>herbários publicam?"}
+    D -->|Uma só| D1["Usa essa data"]
+    D -->|Empate| D2["Usa só a parte comum:<br/>ano e mês, ano ou nada"]
+    D -->|Nenhuma| D3["Fica sem data"]
+    D1 --> M["Monta sobrenome:número:data"]
+    D2 --> M
+    D3 --> M
+    M --> R{"Outra coleta tem<br/>o mesmo texto?"}
+    R -->|Não| G(["Grava o gatheringID em<br/>todas as amostras da coleta"])
+    R -->|Sim| H["Todas as que se repetem<br/>ganham um código curto"]
+    H --> G
+```
+
+| Regra | Situação | Tratamento |
+| --- | --- | --- |
+| I1 | Formato | `sobrenome:número:data`, em minúsculas e sem acento. Sobrenome pela C3, número pela C4 e data ISO, completa ou parcial. Sem data, o trecho some: `forzza:2843` |
+| I2 | Quem recebe | Todo registro com coletor confiável e número, mesmo sem duplicata, e os ligados pela C8 ou C9. Fica vazio nos ambíguos (C7), nos não ligados sem número ou sem coletor e nos que "não se aplica" |
+| I3 | Data | A data completa publicada por mais herbários, entre amostras de confiança alta ou média e com data aprovada nos testes. Cópias da mesma exsicata contam uma vez. No empate, só a parte comum. Sem data completa, vale a parcial, com o mesmo critério. Sem duplicata, vale a do próprio registro |
+| I4 | Coletas diferentes com o mesmo texto | Todas ganham no final `:` e os 8 primeiros caracteres do SHA-256 do menor `occurrenceID` do grupo. Se ainda houver repetição, a consolidação para com erro |
+| I5 | Quando é calculado | Depois do reconhecimento e antes da propagação. Um valor propagado não altera o identificador |
+| I6 | Validade | Vale só na versão da base. Cada rodada recalcula tudo, sem histórico. Para comparar duas bases, usa-se o `occurrenceID` |
+
+O identificador não indica que há duplicata: isso fica em marca própria. Os registros rejeitados também o levam.
+
+| Exemplo | `gatheringID` |
+| --- | --- |
+| Forzza 2843, com data de consenso | `forzza:2843:2004-03-02` |
+| Empate entre datas do mesmo mês | `forzza:2843:2004-03` |
+| Dois homônimos prováveis, com códigos ilustrativos | `silva:72:2001-11-02:a3f9c21b` e `silva:72:2001-11-02:7be04d58` |
 
 ### O que as duplicatas completam e corrigem
 
@@ -707,6 +743,8 @@ As regras devem reunir as 8. Resultado das regras aplicadas à mão sobre os val
 | MO | C5, chave 3, só com o ano | Média |
 | CEPEC e K000976359 | C5, chave 2, com data divergente | Baixa |
 | RB | C8, sem número | Baixa |
+
+As 8 recebem o `gatheringID` `forzza:2843:2004-03-02` (I3): entre as amostras de confiança alta ou média, essa é a única data completa.
 
 Resultado da propagação, também aplicada à mão:
 

@@ -75,6 +75,14 @@ Intervalo entre duas datas em que a coleta aconteceu. Não é divergência entre
 Ato de coleta identificado pelo coletor principal, pelo número que ele atribuiu e pela data, como `Forzza 2843`. Pode reunir várias Duplicatas de herbário.
 _Avoid_: "ocorrência", que no Darwin Core se refere ao organismo.
 
+**Identificador da coleta**:
+Texto, no campo `gatheringID`, com o sobrenome do coletor principal, o número e a data de consenso, comum a todas as amostras de uma Coleta numerada. Vale só na versão da base em que foi gerado.
+_Avoid_: `eventID`, que identifica um evento que pode reunir vários números; e "identificador do indivíduo".
+
+**Data de consenso**:
+Data que mais herbários publicam para a mesma Coleta numerada. No empate, só a parte que as datas têm em comum.
+_Avoid_: "data correta", porque mede concordância, não verdade.
+
 **Duplicata de herbário**:
 Cada uma das amostras de uma mesma Coleta numerada, guardadas em um ou mais herbários, cada uma com o seu registro. É um espécime legítimo.
 _Avoid_: "registro duplicado", que é a mesma amostra publicada mais de uma vez.
