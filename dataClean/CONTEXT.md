@@ -93,6 +93,26 @@ _Avoid_: "coletor errado".
 **Nível de confiança**:
 Grau de segurança, alto, médio ou baixo, de que um registro pertence à sua Coleta numerada.
 
+**Propagação**:
+Uso do valor de uma Duplicata de herbário para completar ou corrigir outra amostra da mesma Coleta numerada.
+_Avoid_: "Preenchimento", que usa só dados do próprio registro.
+
+**Fonte**:
+Amostra que fornece o valor em uma Propagação. Tem Nível de confiança alto ou médio, e o valor passou nos testes.
+_Avoid_: usar para o conjunto de dados de origem.
+
+**Data isolada**:
+Data válida que contraria a data em que dois ou mais herbários concordam para a mesma Coleta numerada.
+_Avoid_: "data errada", porque ela passa nos testes.
+
+**Identificação da coleta**:
+Espécie em que as Fontes de uma Coleta numerada concordam, atribuída em campo próprio a uma amostra sem espécie.
+_Avoid_: "nome corrigido", porque o nome publicado não muda.
+
+**Relatório para o curador**:
+Relatório opcional, um por herbário, com o que deveria ser corrigido ou acrescentado nos dados da coleção.
+_Avoid_: "relatório da rodada", que descreve o processamento inteiro.
+
 **Registro incompleto**:
 Ocorrência em que falta informação, como coordenada ou data, sem que haja erro. Fica na Base limpa, com marcação do que falta.
 _Avoid_: "registro inválido".

@@ -103,6 +103,15 @@ Entram só coleções formadas principalmente por espécimes preservados (`PRESE
 
 Grafias de país e estado ficam como cada coleção as publicou. A lista completa está em [Harmonizações](docs/harmonizacoes-darwin-core.md).
 
+## Em preparação: limpeza e retorno às coleções
+
+Estas etapas ainda estão em especificação e **não existem no programa**:
+
+- **Limpeza das ocorrências:** rotinas que testam e corrigem nomes, locais e datas, sem alterar a base original. Amostras da mesma coleta guardadas em herbários diferentes ajudam a completar e corrigir umas às outras.
+- **Relatório para os curadores:** um comando separado e opcional vai gerar, para cada herbário, um relatório com o que deveria ser corrigido ou acrescentado nos dados da sua coleção. O objetivo é que a correção seja feita na fonte e chegue a todos que usam esses dados.
+
+Acompanhe na [especificação da limpeza](dataClean/index.md) e no [ticket do relatório para os curadores](https://github.com/edalcin/BiodiversidadeDB/issues/158).
+
 ## Instalar e executar
 
 **Requisitos:** [Go](https://go.dev/dl/) 1.25 ou mais novo e um compilador C, exigido pelo driver do DuckDB. No Windows:

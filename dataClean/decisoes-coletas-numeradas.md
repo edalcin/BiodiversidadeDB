@@ -145,7 +145,7 @@ Este documento explica **por que** as regras são assim. As regras em si, com o 
 
 **Motivo.** Com anos diferentes, a inicial diverge cerca de cinco vezes mais. Mas em mais de 90% desses grupos ela não diverge, o que sugere erro de data. Separar sempre tiraria CEPEC de Forzza 2843.
 
-**Consequências.** Nessa chave, 3.761 grupos têm data e inicial divergentes e seriam divididos. Corrigir a data cabe ao ticket [Definir a propagação de atributos entre duplicatas](https://github.com/edalcin/BiodiversidadeDB/issues/157). Regra C6.
+**Consequências.** Nessa chave, 3.761 grupos têm data e inicial divergentes e seriam divididos. A correção da data está nas [decisões sobre a propagação](./decisoes-propagacao.md#6-corrigir-um-valor-já-preenchido). Regra C6.
 
 ## 10. Nível de confiança
 
@@ -157,7 +157,7 @@ Este documento explica **por que** as regras são assim. As regras em si, com o 
 
 **Motivo.** A nota do plantR trata campo ausente como divergente. Um nível único deixaria uma amostra ruim rebaixar todas as boas.
 
-**Consequências.** O ticket da propagação decide que nível é preciso para dar e para receber valores. Regra C10.
+**Consequências.** O nível decide quem dá e quem recebe valores ([decisão](./decisoes-propagacao.md#1-quem-dá-e-quem-recebe)). Regra C10.
 
 ## Deduções das regras acima
 

@@ -1,13 +1,13 @@
 ---
 type: Reference
 title: "Processo de limpeza e qualificação das ocorrências"
-description: "Diagramas do fluxo das rotinas Taxonomy, Space e Time, da consolidação, das coletas numeradas e do destino de cada registro."
+description: "Diagramas do fluxo das rotinas Taxonomy, Space e Time, da consolidação, das coletas numeradas, da propagação entre duplicatas e do destino de cada registro."
 status: draft
 ---
 
 # Processo de limpeza e qualificação das ocorrências
 
-Este documento mostra só o que já foi decidido no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137). As rotinas ainda não foram implementadas. As regras de Taxonomy, Space e Time e o reconhecimento das coletas numeradas já estão definidos; o restante da consolidação entra quando for decidido. Os termos estão no [glossário](./CONTEXT.md).
+Este documento mostra só o que já foi decidido no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137). As rotinas ainda não foram implementadas. As regras de Taxonomy, Space e Time, o reconhecimento das coletas numeradas e a propagação entre duplicatas já estão definidos; o restante da consolidação entra quando for decidido. Os termos estão no [glossário](./CONTEXT.md).
 
 A divisão em Taxonomy, Space e Time segue o pacote bdc (Ribeiro et al. 2022, p. 1422). O IBGE 2025 avalia os registros nas mesmas três dimensões (p. 12).
 
@@ -585,10 +585,7 @@ flowchart TD
     X --> N[("Base de rejeitados")]
 ```
 
-Falta decidir:
-
-- [O formato do identificador](https://github.com/edalcin/BiodiversidadeDB/issues/156);
-- [O que pode ser propagado, e em que condições](https://github.com/edalcin/BiodiversidadeDB/issues/157). Até lá, vale a regra atual: um campo vazio só é preenchido com dados do próprio registro.
+Falta decidir [o formato do identificador](https://github.com/edalcin/BiodiversidadeDB/issues/156).
 
 ### Como uma coleta é reconhecida
 
@@ -635,6 +632,51 @@ O motivo de cada regra está em [Decisões sobre as coletas numeradas](./decisoe
 | Média | Chave 1, com uma divergência; ou chave 2 ou 3, sem divergência |
 | Baixa | Chave 2 ou 3, com uma divergência; ou ligado sem número ou sem coletor |
 
+### O que as duplicatas completam e corrigem
+
+[Decisão](https://github.com/edalcin/BiodiversidadeDB/issues/157). Amplia a [política de correção](#quando-a-rotina-altera-um-valor): dentro de uma coleta numerada, outra amostra também serve de evidência. O motivo de cada regra está em [Decisões sobre a propagação entre duplicatas](./decisoes-propagacao.md).
+
+```mermaid
+flowchart TD
+    A(["Um campo de uma amostra<br/>ligada a uma coleta"]) --> F["Reúne as fontes: amostras de<br/>confiança alta ou média, com valor<br/>que passou nos testes"]
+    F --> V{"O campo<br/>está vazio?"}
+
+    V -->|Sim| T{"Que campo é?"}
+    T -->|"Data, UF, município<br/>ou altitude"| U{"Alguma fonte<br/>discorda?"}
+    T -->|Coordenada| C{"Várias fontes a até 2 km,<br/>ou uma só, com o mesmo<br/>município publicado?"}
+    T -->|"Localidade<br/>ou hábitat"| X["Copia o texto da fonte<br/>de maior confiança"]
+    U -->|Não| P["Propaga o valor"]
+    U -->|Sim| S["Fica vazio e guarda<br/>as sugestões"]
+    C -->|Sim| P
+    C -->|Não| S
+    X --> P
+
+    V -->|Não| E{"Foi reprovado nos testes,<br/>ou é uma data isolada?"}
+    E -->|Não| M["Mantém o valor e marca<br/>a divergência, se houver"]
+    E -->|Sim| D{"Dois herbários de acordo<br/>e nenhuma fonte contra?"}
+    D -->|Sim| P
+    D -->|Não| O["Mantém o original, marca<br/>e guarda a sugestão"]
+
+    P --> N{"O valor novo passa<br/>nos testes?"}
+    N -->|Sim| G[("Grava com rastro<br/>e marca no registro")]
+    N -->|Não| O2["Volta ao original e<br/>guarda a sugestão"]
+```
+
+| Regra | Situação | Tratamento |
+| --- | --- | --- |
+| P1 | Quem dá e quem recebe | Confiança alta e média dão e recebem. Baixa só recebe, com marca. Só serve de fonte o valor que passou nos testes e não foi propagado. Cópias da mesma exsicata contam como uma fonte |
+| P2 | Atributos | Data, UF, município, localidade, hábitat, altitude e coordenada, esta em bloco com a incerteza e o datum da mesma fonte |
+| P3 | Data, UF, município ou altitude vazios | Preenche se nenhuma fonte discorda, mesmo com uma só. Data parcial é completada por data compatível. Com discordância, guarda as sugestões |
+| P4 | Coordenada vazia | Preenche com várias fontes a até 2 km entre si, usando a mais precisa, ou com fonte única, se as duas amostras publicam o mesmo município. Senão, guarda a sugestão |
+| P5 | Localidade ou hábitat vazios | Copia um texto inteiro da fonte de maior confiança; no empate, o mais longo |
+| P6 | Valor reprovado nos testes | Corrige com pelo menos dois herbários de acordo e nenhuma fonte contrária. Coordenadas concordam a até 2 km |
+| P7 | Valor que passa nos testes, mas diverge das duplicatas | A data isolada é corrigida, com a mesma exigência da P6. Os demais são mantidos e marcados |
+| P8 | Amostra sem espécie | Se as fontes concordam em uma espécie e a família não diverge, ela entra em campo próprio, como identificação da coleta. O nome publicado não muda. Identificação incerta conta como sem espécie |
+| P9 | Espécies diferentes na mesma coleta | Nada muda. Marca "identificações divergentes" |
+| P10 | Onde fica | No próprio campo. O rastro guarda valor original, valor novo, regra, `occurrenceID` da fonte, nível de confiança e número de herbários de acordo. O registro traz uma marca com os campos que vieram de duplicatas |
+
+**Registros que seriam rejeitados:** se todos os valores que causariam a rejeição forem corrigidos, o registro vai para a base limpa, mesmo com confiança baixa. O que está fora de escopo nunca é recuperado.
+
 ### O que a medição mostrou
 
 - Cerca de 1,27 milhão de coletas têm amostras em dois ou mais herbários, com 3,84 milhões de registros.
@@ -666,9 +708,21 @@ As regras devem reunir as 8. Resultado das regras aplicadas à mão sobre os val
 | CEPEC e K000976359 | C5, chave 2, com data divergente | Baixa |
 | RB | C8, sem número | Baixa |
 
+Resultado da propagação, também aplicada à mão:
+
+| Amostra | O que acontece | Regras |
+| --- | --- | --- |
+| CEPEC | A data vai de `1992-04-02` para `2004-03-02` | P7 |
+| K000976359 | A data vai de `2004-02-03` para `2004-03-02` | P7 |
+| MO | A data `2004` é completada para `2004-03-02` | P3 |
+| MBM | Continua sem coordenada: as fontes K000976360 e MO ficam a cerca de 2,3 km uma da outra. Os valores viram sugestão | P4 |
+| As 8 | Os nomes não mudam, e a coleta é marcada "identificações divergentes" | P9 |
+
 ## Problemas por herbário no relatório final
 
-O relatório final do processamento registra os problemas de publicação encontrados em cada herbário ou coleção. É só um registro: o projeto não avisa nem consulta as coleções. O formato será definido em [Prototipar o relatório de rodada](https://github.com/edalcin/BiodiversidadeDB/issues/151).
+O relatório final do processamento registra os problemas de publicação encontrados em cada herbário ou coleção. O formato será definido em [Prototipar o relatório de rodada](https://github.com/edalcin/BiodiversidadeDB/issues/151).
+
+Além dele, um comando separado e opcional vai gerar um relatório para os curadores de cada herbário, com o que deveria ser corrigido ou acrescentado, para que os dados sejam corrigidos na fonte. Conteúdo, formato e entrega serão definidos em [Definir o relatório para os curadores de cada herbário](https://github.com/edalcin/BiodiversidadeDB/issues/158). As regras não dependem dessa resposta: a evidência continua vindo dos próprios dados ou das referências.
 
 Casos já conhecidos:
 
@@ -678,6 +732,7 @@ Casos já conhecidos:
 | `inpa_herbario` | Ano com 2 dígitos | 238.732 |
 | `hub` e `ub_herbario` | O mesmo herbário publicado em dois conjuntos | 225.701 em `ub_herbario` |
 | `esa` | Identificação em 1905, anterior à coleta | 9.782 |
+| Herbário CEPEC | Data isolada contra a de dois ou mais herbários da mesma coleta | 8.079 |
 
 ## Tamanho do problema
 

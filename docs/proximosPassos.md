@@ -13,21 +13,22 @@ Atualizado em 2026-12-31.
 
 ## Limpeza e qualificação das ocorrências
 
-Em fase de especificação, na pasta [`dataClean/`](../dataClean/index.md). As decisões estão no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137), com um ticket por decisão. Doze dos 20 tickets estão fechados: as quatro pesquisas, a [medição da base](../dataClean/pesquisa/medicao-da-raw.md), a [medição das coletas numeradas](../dataClean/pesquisa/medicao-das-coletas-numeradas.md), a [política de correção automática](../dataClean/processo.md#quando-a-rotina-altera-um-valor), a [distribuição dos testes](../dataClean/processo.md#onde-fica-cada-teste), as [regras da rotina Taxonomy](../dataClean/processo.md#regras-da-rotina-taxonomy), as [regras da rotina Space](../dataClean/processo.md#regras-da-rotina-space), as [regras da rotina Time](../dataClean/processo.md#regras-da-rotina-time) e o [reconhecimento das coletas numeradas](../dataClean/decisoes-coletas-numeradas.md).
+Em fase de especificação, na pasta [`dataClean/`](../dataClean/index.md). As decisões estão no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137), com um ticket por decisão. Treze dos 21 tickets estão fechados: as quatro pesquisas, a [medição da base](../dataClean/pesquisa/medicao-da-raw.md), a [medição das coletas numeradas](../dataClean/pesquisa/medicao-das-coletas-numeradas.md), a [política de correção automática](../dataClean/processo.md#quando-a-rotina-altera-um-valor), a [distribuição dos testes](../dataClean/processo.md#onde-fica-cada-teste), as [regras da rotina Taxonomy](../dataClean/processo.md#regras-da-rotina-taxonomy), as [regras da rotina Space](../dataClean/processo.md#regras-da-rotina-space), as [regras da rotina Time](../dataClean/processo.md#regras-da-rotina-time), o [reconhecimento das coletas numeradas](../dataClean/decisoes-coletas-numeradas.md) e a [propagação entre duplicatas](../dataClean/decisoes-propagacao.md).
 
 Tickets livres para a próxima sessão, na ordem sugerida:
 
-1. [Definir a propagação de atributos entre duplicatas](https://github.com/edalcin/BiodiversidadeDB/issues/157)
-2. [Definir o identificador da coleta numerada](https://github.com/edalcin/BiodiversidadeDB/issues/156)
-3. [Definir os testes que cruzam dimensões na consolidação](https://github.com/edalcin/BiodiversidadeDB/issues/149)
-4. [Definir o contrato das bases geradas pelas rotinas](https://github.com/edalcin/BiodiversidadeDB/issues/147)
-5. [Definir os níveis de qualidade da base limpa](https://github.com/edalcin/BiodiversidadeDB/issues/148)
+1. [Definir o identificador da coleta numerada](https://github.com/edalcin/BiodiversidadeDB/issues/156)
+2. [Definir os testes que cruzam dimensões na consolidação](https://github.com/edalcin/BiodiversidadeDB/issues/149)
+3. [Definir o contrato das bases geradas pelas rotinas](https://github.com/edalcin/BiodiversidadeDB/issues/147)
+4. [Definir os níveis de qualidade da base limpa](https://github.com/edalcin/BiodiversidadeDB/issues/148)
 
-Para retomar no Claude Code: `/wayfinder 137 resolver o ticket 157`. Cada sessão resolve um ticket.
+Para retomar no Claude Code: `/wayfinder 137 resolver o ticket 156`. Cada sessão resolve um ticket.
 
-**Acréscimo de 2026-12-30:** reconhecer as [duplicatas de herbário](../dataClean/processo.md#coletas-numeradas-e-duplicatas-de-herbário) da mesma coleta, dar a elas um identificador comum, sem alterar o `occurrenceID`, e propagar atributos entre elas. A [pesquisa de métodos](../dataClean/pesquisa/duplicatas-de-herbario.md) e a [medição na RAW](../dataClean/pesquisa/medicao-das-coletas-numeradas.md) estão prontas: 1,27 milhão de coletas têm amostras em dois ou mais herbários. As [regras de reconhecimento](../dataClean/decisoes-coletas-numeradas.md) foram decididas em 2026-12-31. Faltam o identificador e a propagação. O projeto [coletoresFlora](https://github.com/edalcin/coletoresFlora) será retomado pelo responsável para tentar melhorar a identificação do coletor; por enquanto, nada é integrado.
+**Acréscimo de 2026-12-30:** reconhecer as [duplicatas de herbário](../dataClean/processo.md#coletas-numeradas-e-duplicatas-de-herbário) da mesma coleta, dar a elas um identificador comum, sem alterar o `occurrenceID`, e propagar atributos entre elas. A [pesquisa de métodos](../dataClean/pesquisa/duplicatas-de-herbario.md) e a [medição na RAW](../dataClean/pesquisa/medicao-das-coletas-numeradas.md) estão prontas: 1,27 milhão de coletas têm amostras em dois ou mais herbários. As [regras de reconhecimento](../dataClean/decisoes-coletas-numeradas.md) e as de [propagação](../dataClean/decisoes-propagacao.md) foram decididas em 2026-12-31. Falta o identificador. O projeto [coletoresFlora](https://github.com/edalcin/coletoresFlora) será retomado pelo responsável para tentar melhorar a identificação do coletor; por enquanto, nada é integrado.
 
-O projeto trata os dados como estão publicados e não contata as coleções. Os problemas de publicação de cada herbário entram no relatório final do processamento ([ticket](https://github.com/edalcin/BiodiversidadeDB/issues/151)). Nenhuma decisão do responsável está pendente fora dos tickets. As datas de 2 dígitos do `inpa_herbario` serão preenchidas pelo corte 00 a 14 = 20xx e 15 a 99 = 19xx ([decisão](../dataClean/decisoes-time.md#7-ano-de-2-dígitos)).
+**Acréscimo de 2026-12-31:** um comando separado e opcional vai gerar um relatório para os curadores de cada herbário, com o que deveria ser corrigido na fonte ([ticket](https://github.com/edalcin/BiodiversidadeDB/issues/158), depois do contrato das bases e do relatório de rodada).
+
+O projeto trata os dados como estão publicados, e as regras não dependem de resposta das coleções. Os problemas de publicação de cada herbário entram no relatório final do processamento ([ticket](https://github.com/edalcin/BiodiversidadeDB/issues/151)). Nenhuma decisão do responsável está pendente fora dos tickets. As datas de 2 dígitos do `inpa_herbario` serão preenchidas pelo corte 00 a 14 = 20xx e 15 a 99 = 19xx ([decisão](../dataClean/decisoes-time.md#7-ano-de-2-dígitos)).
 
 ## Páginas de visualização
 
