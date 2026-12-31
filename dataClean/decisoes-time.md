@@ -114,11 +114,11 @@ As regras já fixadas para todo o processo estão em [O destino de cada registro
 | **Adotada:** lista revisada por conjunto | 0,95 |
 | Supor o século | 0,00 |
 
-**Motivo.** Supor o século é estimar. A confirmação de uma só coleção resolve 96% dos casos.
+**Motivo.** Supor o século é estimar. Um só conjunto, o `inpa_herbario`, concentra 96% dos casos.
 
-**Consequências.** A lista começa vazia e depende de contato com o INPA. Regra D6.
+**Consequências.** A lista começa vazia. Um conjunto só entra quando os próprios dados publicados sustentam o século, com revisão do responsável. O projeto não consulta as coleções. Regra D6.
 
-**Evidência posterior (2026-12-31).** As [coletas numeradas](./pesquisa/medicao-das-coletas-numeradas.md#inpa-coletor-trocado-e-século-da-data) mostram o século em 105.105 registros do INPA que têm duplicata em outro herbário. De 27 a 99, quase todos são do século XX; de 00 a 26, 98,5% são do século XXI. A decisão não muda: a confirmação do INPA continua necessária.
+**Evidência posterior (2026-12-31).** As [coletas numeradas](./pesquisa/medicao-das-coletas-numeradas.md#inpa-coletor-trocado-e-século-da-data) mostram o século em 105.105 registros do INPA que têm duplicata em outro herbário. De 27 a 99, quase todos são do século XX; de 00 a 26, 98,5% são do século XXI. É a evidência disponível para decidir se o conjunto entra na lista.
 
 ## 8. Período de coleta
 
@@ -146,7 +146,7 @@ As regras já fixadas para todo o processo estão em [O destino de cada registro
 
 **Motivo.** A incoerência prova que há um erro, e ele pode estar na data de coleta.
 
-**Consequências.** Cerca de 9,8 mil registros da `esa` são rejeitados por um defeito em campo secundário. O relatório por conjunto deve mostrar isso à coleção. As 3.921 identificações de 1905 que a conta da planilha explica são corrigidas. Regra D15.
+**Consequências.** Cerca de 9,8 mil registros da `esa` são rejeitados por um defeito em campo secundário. O relatório por conjunto deve mostrar isso. As 3.921 identificações de 1905 que a conta da planilha explica são corrigidas. Regra D15.
 
 ## 10. Dia 1 que não dá para conferir
 

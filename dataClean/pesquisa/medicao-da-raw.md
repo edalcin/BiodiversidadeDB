@@ -25,7 +25,7 @@ Medição da issue [#141](https://github.com/edalcin/BiodiversidadeDB/issues/141
 4. **Muita coordenada "errada" tem uma única correção possível.** 60.288 registros voltam à UF declarada com uma, e só uma, troca de sinal ou de eixo.
 5. **Os testes de suspeita atingem muito mais registros que os de erro.** Coordenada frequente em local improvável: 759.143. Sede municipal: 364.541. Fora do intervalo válido: 26.846.
 6. **A referência de nomes cobre bem a base.** Entre os registros com nome de espécie, 90,5% têm destino claro em `taxon`: 9.716.151 são aceitos e 1.064.061 são sinônimos com um só aceito. Dos 1.084.797 não encontrados, 312.244 são de fora do Brasil ou não têm país reconhecido como Brasil.
-7. **Vários problemas vêm de poucos conjuntos.** Corrigir na fonte pode valer mais que criar regra. Exemplos: `mzusp_ornitologia_01` tem 71% das coordenadas 0,0, e `inpa_herbario` tem 96% das datas com ano de dois dígitos.
+7. **Vários problemas vêm de poucos conjuntos.** Exemplos: `mzusp_ornitologia_01` tem 71% das coordenadas 0,0, e `inpa_herbario` tem 96% das datas com ano de dois dígitos.
 
 ## Triagem
 

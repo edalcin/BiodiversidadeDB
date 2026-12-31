@@ -159,7 +159,7 @@ O teste esconde o número de registros que o têm e verifica se as outras evidê
 | 00 a 26 | 0 | 202 | 13.718 |
 | 27 a 99 | 8 | 91.177 | 0 |
 
-O corte em 27 acerta mais de 99,7% dos casos conferidos. É evidência para a [regra D6](../processo.md#catálogo-de-regras-de-time), que aguarda confirmação do INPA.
+O corte em 27 acerta mais de 99,7% dos casos conferidos. É evidência para a [regra D6](../processo.md#catálogo-de-regras-de-time).
 
 ## Datas dentro da mesma coleta
 

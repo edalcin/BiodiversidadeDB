@@ -25,11 +25,7 @@ Para retomar no Claude Code: `/wayfinder 137 resolver o ticket 155`. Cada sessã
 
 **Acréscimo de 2026-12-30:** reconhecer as [duplicatas de herbário](../dataClean/processo.md#coletas-numeradas-e-duplicatas-de-herbário) da mesma coleta, dar a elas um identificador comum, sem alterar o `occurrenceID`, e propagar atributos entre elas. A [pesquisa de métodos](../dataClean/pesquisa/duplicatas-de-herbario.md) e a [medição na RAW](../dataClean/pesquisa/medicao-das-coletas-numeradas.md) estão prontas: 1,27 milhão de coletas têm amostras em dois ou mais herbários. A decisão sobre o reconhecimento, primeira da lista, libera as seguintes e, com elas, [Definir os testes que cruzam dimensões na consolidação](https://github.com/edalcin/BiodiversidadeDB/issues/149).
 
-Dependem do responsável:
-
-- Confirmar com o INPA o século dos anos de 2 dígitos do `inpa_herbario`, até 238.732 datas ([regra D6](../dataClean/processo.md#catálogo-de-regras-de-time)). As duplicatas em outros herbários já indicam o século em 105.105 delas.
-- Avisar o INPA de que `recordedBy` traz o mesmo nome, `Mike Hopkins`, em todos os registros do `inpa_herbario`, e a UnB de que o herbário UB está publicado em dois conjuntos, `hub` e `ub_herbario` ([medição](../dataClean/pesquisa/medicao-das-coletas-numeradas.md)).
-- Avisar a coleção `esa` do defeito em `dateIdentified`, que levaria cerca de 9,8 mil registros à rejeição ([decisão](../dataClean/decisoes-time.md#9-identificação-anterior-à-coleta)).
+O projeto trata os dados como estão publicados e não contata as coleções. Falta o responsável decidir se o `inpa_herbario` entra na lista de séculos da [regra D6](../dataClean/processo.md#catálogo-de-regras-de-time), até 238.732 datas. A evidência são as [duplicatas em outros herbários](../dataClean/pesquisa/medicao-das-coletas-numeradas.md#inpa-coletor-trocado-e-século-da-data), que mostram o século em 105.105 delas.
 
 ## Páginas de visualização
 
