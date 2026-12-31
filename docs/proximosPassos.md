@@ -9,22 +9,21 @@ generated: { by: claude-code/fable-5-2, at: 2026-11-14T00:00:00Z }
 
 # Próximos passos
 
-Atualizado em 2026-12-30.
+Atualizado em 2026-12-31.
 
 ## Limpeza e qualificação das ocorrências
 
-Em fase de especificação, na pasta [`dataClean/`](../dataClean/index.md). As decisões estão no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137), com um ticket por decisão. Nove dos 20 tickets estão fechados: as três pesquisas, a [medição da base](../dataClean/pesquisa/medicao-da-raw.md), a [política de correção automática](../dataClean/processo.md#quando-a-rotina-altera-um-valor), a [distribuição dos testes](../dataClean/processo.md#onde-fica-cada-teste), as [regras da rotina Taxonomy](../dataClean/processo.md#regras-da-rotina-taxonomy), as [regras da rotina Space](../dataClean/processo.md#regras-da-rotina-space) e as [regras da rotina Time](../dataClean/processo.md#regras-da-rotina-time).
+Em fase de especificação, na pasta [`dataClean/`](../dataClean/index.md). As decisões estão no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137), com um ticket por decisão. Dez dos 20 tickets estão fechados: as quatro pesquisas, a [medição da base](../dataClean/pesquisa/medicao-da-raw.md), a [política de correção automática](../dataClean/processo.md#quando-a-rotina-altera-um-valor), a [distribuição dos testes](../dataClean/processo.md#onde-fica-cada-teste), as [regras da rotina Taxonomy](../dataClean/processo.md#regras-da-rotina-taxonomy), as [regras da rotina Space](../dataClean/processo.md#regras-da-rotina-space) e as [regras da rotina Time](../dataClean/processo.md#regras-da-rotina-time).
 
 Tickets livres para a próxima sessão, na ordem sugerida:
 
-1. [Levantar métodos de reconhecimento de duplicatas de herbário](https://github.com/edalcin/BiodiversidadeDB/issues/153)
-2. [Medir as coletas numeradas na base RAW](https://github.com/edalcin/BiodiversidadeDB/issues/154)
-3. [Definir o contrato das bases geradas pelas rotinas](https://github.com/edalcin/BiodiversidadeDB/issues/147)
-4. [Definir os níveis de qualidade da base limpa](https://github.com/edalcin/BiodiversidadeDB/issues/148)
+1. [Medir as coletas numeradas na base RAW](https://github.com/edalcin/BiodiversidadeDB/issues/154)
+2. [Definir o contrato das bases geradas pelas rotinas](https://github.com/edalcin/BiodiversidadeDB/issues/147)
+3. [Definir os níveis de qualidade da base limpa](https://github.com/edalcin/BiodiversidadeDB/issues/148)
 
-Para retomar no Claude Code: `/wayfinder 137 resolver o ticket 153`. Cada sessão resolve um ticket.
+Para retomar no Claude Code: `/wayfinder 137 resolver o ticket 154`. Cada sessão resolve um ticket.
 
-**Acréscimo de 2026-12-30:** reconhecer as [duplicatas de herbário](../dataClean/processo.md#coletas-numeradas-e-duplicatas-de-herbário) da mesma coleta, dar a elas um identificador comum, sem alterar o `occurrenceID`, e propagar atributos entre elas. A pesquisa e a medição, primeiras da lista, liberam três decisões e, com elas, [Definir os testes que cruzam dimensões na consolidação](https://github.com/edalcin/BiodiversidadeDB/issues/149).
+**Acréscimo de 2026-12-30:** reconhecer as [duplicatas de herbário](../dataClean/processo.md#coletas-numeradas-e-duplicatas-de-herbário) da mesma coleta, dar a elas um identificador comum, sem alterar o `occurrenceID`, e propagar atributos entre elas. A [pesquisa de métodos](../dataClean/pesquisa/duplicatas-de-herbario.md) está pronta. A medição, primeira da lista, libera três decisões e, com elas, [Definir os testes que cruzam dimensões na consolidação](https://github.com/edalcin/BiodiversidadeDB/issues/149).
 
 Dependem do responsável:
 

@@ -586,7 +586,7 @@ flowchart TD
 
 Falta decidir:
 
-- [Como reconhecer uma coleta numerada](https://github.com/edalcin/BiodiversidadeDB/issues/155), depois da [pesquisa de métodos](https://github.com/edalcin/BiodiversidadeDB/issues/153) e da [medição na RAW](https://github.com/edalcin/BiodiversidadeDB/issues/154);
+- [Como reconhecer uma coleta numerada](https://github.com/edalcin/BiodiversidadeDB/issues/155), com base na [pesquisa de métodos](./pesquisa/duplicatas-de-herbario.md), já concluída, e depois da [medição na RAW](https://github.com/edalcin/BiodiversidadeDB/issues/154);
 - [O formato do identificador](https://github.com/edalcin/BiodiversidadeDB/issues/156);
 - [O que pode ser propagado, e em que condições](https://github.com/edalcin/BiodiversidadeDB/issues/157). Até lá, vale a regra atual: um campo vazio só é preenchido com dados do próprio registro.
 
