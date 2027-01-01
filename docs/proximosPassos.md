@@ -9,7 +9,7 @@ generated: { by: claude-code/fable-5-2, at: 2026-11-14T00:00:00Z }
 
 # Próximos passos
 
-Atualizado em 2026-12-31.
+Atualizado em 2027-01-01.
 
 ## Limpeza e qualificação das ocorrências
 
@@ -56,6 +56,19 @@ A rever nas regras:
 A especificação vai até a constatação e a organização dos problemas. As ações de curadoria não fazem parte dela (decisão de 2026-12-31). A base de rejeitados já sai organizada em [casos](../dataClean/processo.md#curadoria-dos-rejeitados), pronta para esse trabalho.
 
 Falta definir, em outro esforço, como os especialistas registram as decisões e como elas voltam para a base. O que já foi conversado e o que ficou em aberto estão no [ticket fechado](https://github.com/edalcin/BiodiversidadeDB/issues/159).
+
+## Verificação de evidências das bases taxonômicas
+
+Última etapa de qualidade, em fase de decisão desde 2027-01-01: conferir se cada atributo que a Flora e Funga e o Catálogo da Fauna declaram para uma espécie tem ao menos uma ocorrência que o comprove, com relatório de inconsistências por espécie. As decisões ficam no [mapa da verificação](https://github.com/edalcin/BiodiversidadeDB/issues/168), com 11 tickets.
+
+Tickets livres:
+
+1. [Corrigir a leitura de forma de vida, hábitat e vegetação da Flora](https://github.com/edalcin/BiodiversidadeDB/issues/169): a carga quebra o JSON dessas colunas nas vírgulas.
+2. [Definir como a ocorrência é ligada à espécie](https://github.com/edalcin/BiodiversidadeDB/issues/171)
+
+A pesquisa [Levantar o que cada atributo declarado significa e como outros projetos o conferem](https://github.com/edalcin/BiodiversidadeDB/issues/170) foi iniciada na abertura do mapa.
+
+Para retomar no Claude Code: `/wayfinder 168`.
 
 ## Páginas de visualização
 
