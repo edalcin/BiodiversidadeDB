@@ -204,6 +204,14 @@ _Avoid_: "Relatório de rodada", que descreve o processamento inteiro.
 Um campo de um registro que a coleção deveria corrigir, acrescentar ou conferir. "Conferir" é uma dúvida em que a coleção pode ter razão.
 _Avoid_: "erro", porque só parte dos itens é erro; e "Caso de curadoria", que reúne registros rejeitados de vários conjuntos.
 
+**Relatório para o catálogo**:
+Relatório opcional, um para a Flora e Funga e outro para o Catálogo da Fauna, que compara os nomes com o Catalogue of Life. Destina-se às equipes que mantêm os Catálogos nacionais.
+_Avoid_: "Relatório para o curador", que é de uma coleção.
+
+**Divergência com o Catalogue of Life**:
+Diferença entre um Catálogo nacional e o Catalogue of Life na presença, na grafia ou na situação de um nome. Não indica qual dos dois está certo.
+_Avoid_: "erro do catálogo".
+
 **Registro incompleto**:
 Ocorrência em que falta informação, como coordenada ou data, sem que haja erro. Fica na Base limpa, com marcação do que falta.
 _Avoid_: "registro inválido".

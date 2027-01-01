@@ -173,7 +173,7 @@ Não foram perguntas separadas. Foram apresentadas no resumo final e aprovadas p
 ## O que ainda falta
 
 - **Recontar** os rejeitados da T10 com todas as regras, na implementação.
-- **Relatórios** da comparação com o COL: ticket [Definir os relatórios de comparação dos nomes com o Catalogue of Life](https://github.com/edalcin/BiodiversidadeDB/issues/181).
+- **Relatórios** da comparação com o COL: definidos em [Decisões sobre o relatório para o catálogo](./decisoes-relatorio-catalogo.md).
 
 ## Fontes
 

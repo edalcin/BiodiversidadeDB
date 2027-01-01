@@ -1262,6 +1262,67 @@ O arquivo abre direto no Excel em português: UTF-8 com BOM, ponto e vírgula e 
 
 Se há relatório anterior do conjunto, o novo conta, entre os itens dele, quantos tiveram o valor publicado alterado pela coleção, quantos continuam iguais e quantos são de registros que saíram da fonte. São só contagens: não há acompanhamento por item. As regras não dependem da resposta das coleções: a evidência vem sempre dos próprios dados ou das referências.
 
+## O relatório para o catálogo
+
+[Decisão](https://github.com/edalcin/BiodiversidadeDB/issues/181). Um comando separado e opcional compara os nomes com o Catalogue of Life (COL) e gera um relatório para a equipe da Flora e Funga do Brasil e outro para a do Catálogo Taxonômico da Fauna do Brasil. Nada é alterado nas bases nem nas tabelas `taxon*`. O motivo de cada escolha está em [Decisões sobre o relatório para o catálogo](./decisoes-relatorio-catalogo.md).
+
+```mermaid
+flowchart TD
+    A(["O operador pede Flora,<br/>Fauna ou os dois"]) --> Q{"O pedido é<br/>explícito?"}
+    Q -->|Não| X["Não gera nada"]
+    Q -->|Sim| S{"A base da Taxonomy veio<br/>desta RAW e usou esta<br/>edição do COL?"}
+    S -->|Não| Y["Recusa e informa o motivo"]
+    S -->|Sim| O["Nomes das ocorrências<br/>do Brasil que faltam no<br/>catálogo e existem no COL"]
+    S -->|Sim| T["Nomes do catálogo<br/>que divergem do COL"]
+    O & T --> V{"É variante de grafia,<br/>ou grafia parecida do<br/>mesmo táxon no COL?"}
+    V -->|Sim| G2["Grafia diferente"]
+    V -->|"Não, e vem das<br/>ocorrências"| G1["Falta no catálogo"]
+    V -->|"Não, vem do catálogo<br/>e está no COL"| G3["Situação diferente"]
+    V -->|"Não, vem do catálogo<br/>e não está no COL"| G4["Ausente do COL"]
+    G1 & G2 & G3 & G4 --> W[("Servidor web:<br/>página HTML e CSV,<br/>com a data")]
+    ANT[("Relatório anterior<br/>do catálogo")] -->|"o que mudou"| W
+    W -.-> E(["O responsável envia<br/>o link à equipe"])
+```
+
+### Os quatro grupos do catálogo
+
+Cada nome aparece em um só grupo. Entram espécies e níveis abaixo, sem identificações incertas nem fórmulas de híbrido.
+
+| Grupo | O que entra | Exemplo |
+| --- | --- | --- |
+| **Falta no catálogo** | Nome usado em coletas do Brasil, ausente do catálogo e [reconhecido pelo COL](#quando-o-col-reconhece-um-nome). Separa o aceito no COL, o sinônimo cujo nome aceito está no catálogo e o sinônimo cujo nome aceito também falta | `Bufo marinus` |
+| **Grafia diferente** | Duas grafias que só diferem em uma [variante dos códigos](#terminações-e-variantes-de-grafia), ou grafias parecidas que o COL diz serem o mesmo táxon | `Ilex theizans` e `theezans` |
+| **Situação diferente** | Nome aceito em um e não aceito no outro, ou sinônimo de nomes aceitos diferentes | Sinônimo no catálogo e aceito no COL |
+| **Ausente do COL** | Nome do catálogo sem correspondência no COL. Pode ser lacuna do próprio COL | `Scinax divae` |
+
+Sinônimo de grafia distinta, como `Bufo marinus` e `Rhinella marina`, não é caso de grafia. Um nome só parecido com outro também não conta como grafia diferente, porque pode ser outra espécie. Ele fica no seu grupo, com o outro nome na coluna "parecido com".
+
+Um nome do catálogo fica no relatório desse catálogo. Um nome que falta é dividido pelo reino no COL: animais no da Fauna; plantas, algas e fungos no da Flora e Funga. Grupos que nenhum dos dois cobre, como bactérias, aparecem só como total.
+
+### A página e os CSV do catálogo
+
+A página mostra, nesta ordem: aviso, versões comparadas, totais por grupo, o que mudou e a lista de cada grupo, com busca e filtro por número de registros. Em Falta no catálogo, os nomes com mais coleções e registros vêm primeiro, e nenhum é omitido por ter poucos.
+
+> **Aviso:** este relatório foi gerado automaticamente e não foi verificado por um especialista. Divergir do Catalogue of Life não é erro do catálogo nacional.
+
+Cada grupo tem um CSV, no formato do [relatório para o curador](#o-csv), com uma linha por nome:
+
+| Coluna | Conteúdo |
+| --- | --- |
+| Nome, autoria e identificador | Como estão no catálogo ou, se o nome falta nele, no COL |
+| Situação e nome aceito no catálogo | Vazios quando o nome falta nele |
+| Situação, nome aceito e identificador no COL | Vazios quando o nome está ausente do COL |
+| Parecido com | Nome de grafia próxima, se houver |
+| Registros, coleções, UFs e período | Evidência nas ocorrências do Brasil |
+| Exemplos | Até três `occurrenceID` |
+| Verificação | Informa que o item não foi verificado por um especialista |
+
+A página cita a edição e o DOI do COL, que pede crédito (CC BY 4.0), e a versão do catálogo nacional.
+
+### O que mudou desde o relatório anterior
+
+Se há relatório anterior do mesmo catálogo, o novo conta quantos nomes entraram e saíram de cada grupo e separa a origem: o catálogo nacional, a edição do COL, as ocorrências ou uma regra alterada. Não há acompanhamento por nome.
+
 ## Como as regras são validadas
 
 [Decisão](https://github.com/edalcin/BiodiversidadeDB/issues/166). São três defesas, e cada uma pega um tipo de falha. O motivo de cada escolha está em [Decisões sobre a validação das regras](./decisoes-validacao.md).

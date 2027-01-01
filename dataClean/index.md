@@ -9,7 +9,7 @@ status: draft
 
 Especificação, ainda em andamento, das rotinas que vão testar, corrigir e classificar as ocorrências depois da carga. Nada foi implementado no programa. Uma prévia da base limpa, feita com código descartável, aparece no [dashboard](https://web.dalc.in/BiodiversidadeDB/); o que ela revelou está em [Próximos passos](../docs/proximosPassos.md#prévia-da-base-limpa). As decisões ficam nos tickets do [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137).
 
-- [Processo](./processo.md) - Diagramas do fluxo, onde fica cada teste, o destino de cada registro, as regras das rotinas Taxonomy, Space e Time, as coletas numeradas, o seu identificador, a propagação entre duplicatas, os testes da consolidação, os níveis de qualidade, as bases geradas, a curadoria dos rejeitados, o relatório de rodada, o relatório para o curador e a validação das regras.
+- [Processo](./processo.md) - Diagramas do fluxo, onde fica cada teste, o destino de cada registro, as regras das rotinas Taxonomy, Space e Time, as coletas numeradas, o seu identificador, a propagação entre duplicatas, os testes da consolidação, os níveis de qualidade, as bases geradas, a curadoria dos rejeitados, o relatório de rodada, o relatório para o curador, o relatório para o catálogo e a validação das regras.
 - [Decisões da rotina Taxonomy](./decisoes-taxonomy.md) - Evidência, alternativas recusadas, motivo e consequências de cada decisão.
 - [Decisões sobre o nome reconhecido](./decisoes-nome-reconhecido.md) - O mesmo, para o que conta como nome reconhecido pelo Catalogue of Life e as variantes de grafia aceitas.
 - [Decisões sobre a separação entre nome e autoria](./decisoes-nome-autoria.md) - O mesmo, para a leitura do nome, a fórmula de híbrido e o destino da autoria.
@@ -24,6 +24,7 @@ Especificação, ainda em andamento, das rotinas que vão testar, corrigir e cla
 - [Decisões sobre a curadoria dos rejeitados](./decisoes-curadoria.md) - O mesmo, para os casos que os especialistas revisam.
 - [Decisões sobre o relatório de rodada](./decisoes-relatorio.md) - O mesmo, para o formato, o local, o histórico e os números do relatório de cada comando.
 - [Decisões sobre o relatório para o curador](./decisoes-relatorio-curador.md) - O mesmo, para o relatório opcional de cada coleção.
+- [Decisões sobre o relatório para o catálogo](./decisoes-relatorio-catalogo.md) - O mesmo, para o relatório opcional que compara a Flora e Funga e o Catálogo da Fauna com o Catalogue of Life.
 - [Decisões sobre as listas de equivalências](./decisoes-listas.md) - O mesmo, para como as grafias são reunidas, revisadas e usadas.
 - [Decisões sobre os dados de referência](./decisoes-dados-de-referencia.md) - O mesmo, para onde ficam a lista de nomes e os dados geográficos, e como a versão é fixada e registrada.
 - [Decisões sobre a validação das regras](./decisoes-validacao.md) - O mesmo, para os casos de teste, a amostra conferida pelo responsável e a parada da rodada.
