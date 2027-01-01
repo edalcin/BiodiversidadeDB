@@ -223,6 +223,31 @@ flowchart TD
 - **O comando só acrescenta linhas pendentes.** Ele nunca muda uma linha já revisada. As rotinas só leem as listas e usam só as aprovadas.
 - **Grafia não reconhecida** não rejeita por si: valem as regras do campo. O relatório de rodada conta as pendentes.
 
+### Os dados de referência
+
+[Decisão](./decisoes-dados-de-referencia.md). A lista de nomes do Catalogue of Life e os cinco [dados geográficos de Space](#dados-de-referência-de-space) são de terceiros e não entram no repositório. O que fica versionado é o **manifesto**: fonte, versão, URL, SHA-256, licença e crédito de cada um.
+
+```mermaid
+flowchart TD
+    M[("Manifesto<br/>no repositório")] --> CMD["Comando dos dados<br/>de referência"]
+    CMD --> LOC{"A pasta local já tem<br/>o arquivo certo?"}
+    LOC -->|Sim| PREP["Prepara para o DuckDB"]
+    LOC -->|Não| FON{"A fonte entrega o arquivo<br/>com o SHA-256 do manifesto?"}
+    FON -->|Sim| GUARDA["Guarda o original na pasta local<br/>e na cópia privada do servidor"]
+    FON -->|Não| SRV{"A cópia do servidor<br/>tem o arquivo certo?"}
+    SRV -->|Sim| TRAZ["Copia para a pasta local"]
+    SRV -->|Não| ERRO["Para com erro.<br/>A pasta fica como estava"]
+    GUARDA --> PREP
+    TRAZ --> PREP
+    PREP --> ROT["As rotinas conferem o SHA-256<br/>e leem a pasta local, sem rede"]
+```
+
+- **Versão fixada:** só muda quando o responsável edita o manifesto. No GRSciColl, que não tem versão, vale a data da consulta.
+- **Quando rodar o comando:** na primeira vez e a cada troca de versão. Se falta um arquivo ou o SHA-256 difere, a rotina para no início e diz qual comando rodar.
+- **Nada é apagado:** as versões anteriores continuam na pasta local. A cópia no servidor é opcional e nunca fica pública.
+- **Só o necessário:** da BC250, a camada das sedes; do GRSciColl, chave, sigla, nome e coordenada, sem contatos pessoais.
+- **Registro:** a tabela [`reference_data`](#as-tabelas) das bases geradas e o [relatório de rodada](#o-que-a-página-mostra) trazem a versão, a licença e o crédito de cada dado usado.
+
 ## Regras da rotina Taxonomy
 
 [Decisão](https://github.com/edalcin/BiodiversidadeDB/issues/144). Os catálogos nacionais, isto é, a Flora e Funga do Brasil e o Catálogo Taxonômico da Fauna do Brasil, definem o nome aceito. Eles já estão nas tabelas `taxon` da base RAW. O Catalogue of Life (COL XR), lista de nomes que o GBIF usa, é consultado só para os nomes que eles não têm: ajuda a decidir o destino do registro, mas nunca altera um valor ([ADR 0002](./adr/0002-gbif-so-como-diagnostico.md)). O que conta como nome reconhecido está [adiante](#quando-o-col-reconhece-um-nome). O motivo de cada regra e as alternativas recusadas estão em [Decisões da rotina Taxonomy](./decisoes-taxonomy.md).
@@ -543,7 +568,7 @@ Detalhes:
 | Área urbana | Áreas Urbanizadas do IBGE 2022 |
 | Instituições de pesquisa | GRSciColl, 225 brasileiras com coordenada |
 
-Versões e cuidados de uso estão em [Dados geográficos de referência](./pesquisa/dados-geograficos-de-referencia.md). Licenças e créditos estão em [Licenças dos dados geográficos](./pesquisa/licencas-dos-dados-geograficos.md).
+Como são baixados e versionados está em [Os dados de referência](#os-dados-de-referência). Versões e cuidados de uso estão em [Dados geográficos de referência](./pesquisa/dados-geograficos-de-referencia.md). Licenças e créditos estão em [Licenças dos dados geográficos](./pesquisa/licencas-dos-dados-geograficos.md).
 
 ### Exemplos resolvidos de Space
 
@@ -1025,7 +1050,8 @@ Têm os mesmos nomes nas bases das rotinas e nas bases finais.
 | `suggestion` | Valores encontrados e não aplicados: `occurrenceID`, campo, valor original, valor sugerido, regra e evidência |
 | `standardization` | Resumo das padronizações: uma linha por troca de valor, com a regra e a contagem por conjunto de dados |
 | `flag` | Dicionário das marcas e dos motivos: nome, regra, efeito, descrição e fonte |
-| `cleaning_run` | Comando, versão do programa, SHA-256 da RAW, total de ocorrências e data da última carga, versões dos dados de referência, hash de cada lista usada, início e fim |
+| `cleaning_run` | Comando, versão do programa, SHA-256 da RAW, total de ocorrências e data da última carga, hash de cada lista usada, início e fim |
+| `reference_data` | Uma linha por [dado de referência](#os-dados-de-referência) usado, ligada à de `cleaning_run`: versão, URL, SHA-256, licença, crédito e o que foi modificado |
 
 - **Nomes:** tabelas e colunas em inglês, como no resto do projeto. Marcas e motivos em português, como `ponto_fora_da_uf`.
 - **Valor original:** fica só em `change`. O de uma padronização, por registro, exige juntar com a RAW ([ADR 0001](./adr/0001-rastro-em-dois-niveis.md)).
@@ -1040,7 +1066,7 @@ Têm os mesmos nomes nas bases das rotinas e nas bases finais.
 - As listas das três rotinas e da consolidação são concatenadas. Um valor corrigido por duplicata retira o motivo correspondente. `rejectionReasons` é sempre vazia na base limpa e nunca vazia na de rejeitados.
 - `change` e `suggestion` trazem só os registros daquela base. Em um valor propagado, `change` guarda também o `occurrenceID` da fonte, o nível de confiança e o número de herbários de acordo (P10).
 - `standardization` descreve a rodada inteira e vai igual para as duas.
-- `cleaning_run` traz a linha da consolidação e as das três rotinas.
+- `cleaning_run` traz a linha da consolidação e as das três rotinas. `reference_data` traz os dados usados por todas elas.
 - `dataset` e as tabelas `taxon*` são copiadas da RAW sem mudança.
 
 ### Conferências antes de substituir
@@ -1135,6 +1161,7 @@ Nesta ordem:
 | O que mais mudou | As 5 regras com maior variação percentual | Todos |
 | Regras | Tabela que pode ser ordenada, com as regras do comando. Na consolidação, traz as de todas as dimensões, com filtro. Cada linha abre a fonte citada e os 5 conjuntos com mais casos | Todos |
 | Conjuntos de dados | Lista com busca e ordenação, e a ficha do conjunto escolhido | Todos |
+| Dados de referência | Versão, licença e crédito de cada dado usado, com destaque para o que mudou desde a rodada comparada | Os que usam algum |
 | Fontes | Referências completas das regras | Todos |
 
 A página abre na rodada mais recente do comando e a compara com a anterior. Na primeira rodada não há comparação. A página informa se a RAW, a versão do programa ou as duas mudaram: com a mesma RAW, a variação vem das regras ou dos dados de referência.

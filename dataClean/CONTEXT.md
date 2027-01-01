@@ -42,6 +42,14 @@ _Avoid_: "Harmonização", que acontece na ingestão.
 Relação de grafias e do valor oficial de cada uma, revisada pelo responsável. Só as linhas aprovadas são usadas na Padronização.
 _Avoid_: "dicionário", "de-para".
 
+**Dado de referência**:
+Lista de nomes ou dado geográfico de terceiros com que as Rotinas de limpeza comparam as ocorrências. Não inclui os Catálogos nacionais, que já estão na Base RAW, nem as Listas de equivalências, que são do projeto.
+_Avoid_: "referência" isolado, que também pode ser a fonte citada por uma regra.
+
+**Manifesto**:
+Relação dos Dados de referência, com a versão que as rotinas devem usar, a origem, a licença e o crédito de cada um.
+_Avoid_: "lista", que é a Lista de equivalências.
+
 **Sugestão**:
 Valor alternativo que a rotina encontrou, mas não aplicou por falta de confirmação.
 

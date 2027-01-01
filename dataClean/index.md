@@ -25,6 +25,7 @@ Especificação, ainda em andamento, das rotinas que vão testar, corrigir e cla
 - [Decisões sobre o relatório de rodada](./decisoes-relatorio.md) - O mesmo, para o formato, o local, o histórico e os números do relatório de cada comando.
 - [Decisões sobre o relatório para o curador](./decisoes-relatorio-curador.md) - O mesmo, para o relatório opcional de cada coleção.
 - [Decisões sobre as listas de equivalências](./decisoes-listas.md) - O mesmo, para como as grafias são reunidas, revisadas e usadas.
+- [Decisões sobre os dados de referência](./decisoes-dados-de-referencia.md) - O mesmo, para onde ficam a lista de nomes e os dados geográficos, e como a versão é fixada e registrada.
 - [Glossário](./CONTEXT.md) - Base RAW, rotina de limpeza, coleta numerada, duplicata de herbário, registro incompleto, registro rejeitado e registro fora de escopo.
 - [ADR 0001: rastro das alterações em dois níveis](./adr/0001-rastro-em-dois-niveis.md) - Correções por ocorrência, padronizações em resumo.
 - [ADR 0002: GBIF só como diagnóstico dos nomes](./adr/0002-gbif-so-como-diagnostico.md) - Os catálogos nacionais definem o nome aceito.

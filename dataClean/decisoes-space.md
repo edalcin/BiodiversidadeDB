@@ -245,7 +245,7 @@ Não foram perguntas separadas. Foram apresentadas no resumo final e aprovadas p
 
 - **Medir** quantos registros cada regra altera e rejeita.
 - **Montar as listas** de grafias de país, UF e município e de pontos típicos do centro do Brasil, para revisão. Como são feitas: [Decisões sobre as listas](./decisoes-listas.md).
-- **Guardar os dados de referência:** local, versão e licenças ainda não confirmadas (BC250, Sistema Costeiro-Marinho, Áreas Urbanizadas e GRSciColl).
+- **Confirmar as licenças** da BC250, do Sistema Costeiro-Marinho, das Áreas Urbanizadas e do GRSciColl. Onde os dados ficam já foi decidido: [Decisões sobre os dados de referência](./decisoes-dados-de-referencia.md).
 
 ## Fontes
 
