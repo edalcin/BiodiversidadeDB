@@ -223,7 +223,7 @@ Não foram perguntas separadas. Foram apresentadas no resumo final e aprovadas p
 ## O que ainda falta
 
 - **Medir** quantos registros cada regra altera e rejeita.
-- **Escolher a lista do GBIF:** arquivo, versão, licença e onde guardar.
+- **Escolher a lista do GBIF** e o que conta como nome reconhecido: ticket [Definir o que conta como nome reconhecido pelo GBIF](https://github.com/edalcin/BiodiversidadeDB/issues/180), com os fatos em [Lista de nomes do GBIF e gnparser](./pesquisa/lista-gbif-e-gnparser.md).
 - **Montar as listas de equivalências** de reino, família, nível e textos de ausência, para revisão.
 - **Separar nome e autoria:** decidir se o `gnparser` entra como dependência.
 - **Criar campos:** a tabela `occurrence` não tem `acceptedNameUsage`, `acceptedNameUsageID` nem `identificationQualifier`. Isso cabe ao ticket [Definir o contrato das bases geradas pelas rotinas](https://github.com/edalcin/BiodiversidadeDB/issues/147).

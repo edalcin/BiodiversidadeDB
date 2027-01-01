@@ -32,6 +32,7 @@ Especificação, ainda em andamento, das rotinas que vão testar, corrigir e cla
 - [Testes do bdc e do CoordinateCleaner](./pesquisa/testes-bdc-coordinatecleaner.md) - Regra, limiar e efeito de cada teste.
 - [Critérios do IBGE e estrutura de Veiga 2017](./pesquisa/criterios-ibge-e-veiga.md) - O que o IBGE exige em 2022 e 2025.
 - [Dados geográficos de referência](./pesquisa/dados-geograficos-de-referencia.md) - Limites, sedes municipais e a extensão `spatial`.
+- [Lista de nomes do GBIF e gnparser](./pesquisa/lista-gbif-e-gnparser.md) - Arquivos, versões e licença da lista do GBIF, quantos registros ela reconhece e o acerto do gnparser.
 - [Métodos de reconhecimento de duplicatas de herbário](./pesquisa/duplicatas-de-herbario.md) - Como plantR, GBIF, BeeBDC, ParseGBIF e Nicolson 2018 agrupam as duplicatas e propagam dados.
 - [Coletas numeradas na base RAW](./pesquisa/medicao-das-coletas-numeradas.md) - Quantas coletas têm duplicatas, a segurança de cada chave, homônimos, exsicatas repetidas e o que pode ser propagado.
 
