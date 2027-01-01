@@ -38,7 +38,7 @@ Nos 608.174 textos distintos da RAW, as duas concordam em 95,1%. A expressão re
 
 **Motivo.** A decisão divergiu do `judge`. A expressão regular foi escrita olhando esta base, o que a favorece na medição. Uma leitura independente mostra erros que passariam despercebidos, sobretudo em cargas futuras, e não cria dependência.
 
-**Consequências.** O gnparser roda como executável avulso, fora do `go.mod`, e pode estar em qualquer versão. Uma divergência não altera dado: aponta o que rever na regra. Quantas conferir cabe ao ticket [Definir como validar as regras](https://github.com/edalcin/BiodiversidadeDB/issues/166).
+**Consequências.** O gnparser roda como executável avulso, fora do `go.mod`, e pode estar em qualquer versão. Uma divergência não altera dado: aponta o que rever na regra. Quantas conferir está em [Decisões sobre a validação das regras](./decisoes-validacao.md#deduções-das-regras-acima).
 
 ## 2. Fórmula de híbrido
 

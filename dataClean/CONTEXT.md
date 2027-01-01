@@ -165,7 +165,7 @@ Amostra que fornece o valor em uma Propagação. Tem Nível de confiança alto o
 _Avoid_: usar para o conjunto de dados de origem.
 
 **Data isolada**:
-Data válida que contraria a data em que dois ou mais herbários concordam para a mesma Coleta numerada.
+Data válida, publicada por um só herbário, que contraria a data em que dois ou mais concordam para a mesma Coleta numerada. Não serve de Fonte.
 _Avoid_: "data errada", porque ela passa nos testes.
 
 **Identificação da coleta**:
@@ -175,6 +175,18 @@ _Avoid_: "nome corrigido", porque o nome publicado não muda.
 **Rodada**:
 Uma execução completa de uma Rotina de limpeza ou da Consolidação. Os seus números ficam guardados para comparação.
 _Avoid_: "carga", que é a ingestão da Base RAW.
+
+**Caso de teste**:
+Registro com o resultado esperado de uma regra, conferido automaticamente a cada mudança no código.
+_Avoid_: "caso" isolado, que também pode ser o Caso de curadoria.
+
+**Amostra conferida**:
+Registros reais atingidos por uma regra, que o responsável avalia como certos ou errados para aprovar a regra.
+_Avoid_: "amostra" isolado, que também é a amostra de herbário; e "validação por especialista".
+
+**Faixa esperada**:
+Variação aceitável do número de registros que uma regra altera ou reprova em uma Rodada. Fora dela, a Rodada para antes de substituir a base.
+_Avoid_: "limiar", que é o valor usado dentro de uma regra.
 
 **Relatório de rodada**:
 Relatório público que cada Rodada gera automaticamente, com o que cada regra fez e os problemas de cada conjunto de dados. Não é verificado por especialista.

@@ -36,9 +36,9 @@ Os 100% são da chave 2, que já exige o mesmo município. Os registros ligados 
 | Baixa não dá nem recebe | 0,03 |
 | Todos dão e recebem | 0,06 |
 
-**Motivo.** Uma fonte errada contamina a coleta inteira; um receptor errado afeta só um registro. Em Forzza 2843, duas das três amostras de confiança baixa são as que têm data errada.
+**Motivo.** Uma fonte errada contamina a coleta inteira; um receptor errado afeta só um registro. Em Forzza 2843, a amostra com o ano errado, a de CEPEC, tem confiança baixa.
 
-**Consequências.** Todo valor recebido por um registro de confiança baixa leva essa marca. Regra P1.
+**Consequências.** Todo valor recebido por um registro de confiança baixa leva essa marca. A confiança média não garante a data: em 2027-01-01, a prévia levou a decidir que [data isolada não é fonte](./decisoes-validacao.md#9-forzza-2843-a-data-isolada-como-fonte). Regra P1.
 
 ## 2. Quais atributos
 

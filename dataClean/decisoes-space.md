@@ -176,6 +176,7 @@ As regras já fixadas para todo o processo estão em [O destino de cada registro
 - Prevalece sobre a decisão 10: a mesma sede municipal é marcada com poucos registros e rejeitada com muitos.
 - Inventários, parques urbanos, jardins botânicos e campi podem ter coletas reais rejeitadas, inclusive de ciência cidadã.
 - É a regra de Space que atinge mais registros entre as que rejeitam por suspeita. O volume pesa no ticket [Definir a base de rejeitados para curadoria](https://github.com/edalcin/BiodiversidadeDB/issues/150).
+- Em 2027-01-01, depois da prévia, a S16 foi mantida, mas é a primeira a ter a [amostra conferida](./decisoes-validacao.md#8-s16-coordenada-muito-frequente), com uma alternativa já definida.
 
 Regras S16 e S17.
 

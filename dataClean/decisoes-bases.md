@@ -107,7 +107,7 @@ A medição de Taxonomy incluiu campos que a rotina não trata, como `phylum` e 
 | Guarda todas as versões | 0,01 |
 | Atualiza a mesma base | 0,00 |
 
-**Motivo.** Uma base pela metade nunca tem o nome da pronta. Se o comando falha, a anterior continua intacta.
+**Motivo.** Uma base pela metade nunca tem o nome da pronta. Se o comando falha, ou para por [número fora do esperado](./decisoes-validacao.md#6-número-fora-do-esperado-durante-a-rodada), a anterior continua intacta.
 
 **Consequências.** Só a última versão fica guardada. Para manter uma rodada, é preciso copiar o arquivo. A comparação entre rodadas usa os números guardados pelo [relatório de rodada](./decisoes-relatorio.md#4-rodadas-guardadas).
 

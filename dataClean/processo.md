@@ -1,13 +1,13 @@
 ---
 type: Reference
 title: "Processo de limpeza e qualificação das ocorrências"
-description: "Diagramas do fluxo das rotinas Taxonomy, Space e Time, da consolidação e dos seus testes, das coletas numeradas e do seu identificador, da propagação entre duplicatas, dos níveis de qualidade, das bases geradas, da curadoria dos rejeitados, do relatório de rodada, do relatório para o curador e do destino de cada registro."
+description: "Diagramas do fluxo das rotinas Taxonomy, Space e Time, da consolidação e dos seus testes, das coletas numeradas e do seu identificador, da propagação entre duplicatas, dos níveis de qualidade, das bases geradas, da curadoria dos rejeitados, do relatório de rodada, do relatório para o curador, da validação das regras e do destino de cada registro."
 status: draft
 ---
 
 # Processo de limpeza e qualificação das ocorrências
 
-Este documento mostra só o que já foi decidido no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137). As rotinas ainda não foram implementadas. As regras de Taxonomy, Space, Time e da consolidação já estão definidas, inclusive as das coletas numeradas. O contrato das [bases geradas](#as-bases-geradas), os [níveis de qualidade](#níveis-de-qualidade), a [curadoria dos rejeitados](#curadoria-dos-rejeitados) e o [relatório de rodada](#o-relatório-de-rodada) também. O [relatório para o curador](#o-relatório-para-o-curador) também está definido. A especificação vai até a constatação e a organização dos problemas: a revisão por especialistas é um trabalho posterior, fora deste processo. Os termos estão no [glossário](./CONTEXT.md).
+Este documento mostra só o que já foi decidido no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137). As rotinas ainda não foram implementadas. As regras de Taxonomy, Space, Time e da consolidação já estão definidas, inclusive as das coletas numeradas. O contrato das [bases geradas](#as-bases-geradas), os [níveis de qualidade](#níveis-de-qualidade), a [curadoria dos rejeitados](#curadoria-dos-rejeitados) e o [relatório de rodada](#o-relatório-de-rodada) também. O [relatório para o curador](#o-relatório-para-o-curador) também está definido, assim como a [validação das regras](#como-as-regras-são-validadas). A especificação vai até a constatação e a organização dos problemas: a revisão por especialistas é um trabalho posterior, fora deste processo. Os termos estão no [glossário](./CONTEXT.md).
 
 A divisão em Taxonomy, Space e Time segue o pacote bdc (Ribeiro et al. 2022, p. 1422). O IBGE 2025 avalia os registros nas mesmas três dimensões (p. 12).
 
@@ -821,7 +821,7 @@ O identificador não indica que há duplicata: isso fica em marca própria. Os r
 
 ```mermaid
 flowchart TD
-    A(["Um campo de uma amostra<br/>ligada a uma coleta"]) --> F["Reúne as fontes: amostras de<br/>confiança alta ou média, com valor<br/>que passou nos testes"]
+    A(["Um campo de uma amostra<br/>ligada a uma coleta"]) --> F["Reúne as fontes: amostras de<br/>confiança alta ou média, com valor<br/>que passou nos testes e<br/>não é data isolada"]
     F --> V{"O campo<br/>está vazio?"}
 
     V -->|Sim| T{"Que campo é?"}
@@ -847,7 +847,7 @@ flowchart TD
 
 | Regra | Situação | Tratamento |
 | --- | --- | --- |
-| P1 | Quem dá e quem recebe | Confiança alta e média dão e recebem. Baixa só recebe, com marca. Só serve de fonte o valor que passou nos testes e não foi propagado. Cópias da mesma exsicata contam como uma fonte |
+| P1 | Quem dá e quem recebe | Confiança alta e média dão e recebem. Baixa só recebe, com marca. Só serve de fonte o valor que passou nos testes e não foi propagado. Data isolada, a de um só herbário contra dois ou mais que concordam, não é fonte nem conta como fonte contrária. Cópias da mesma exsicata contam como uma fonte |
 | P2 | Atributos | Data, UF, município, localidade, hábitat, altitude e coordenada, esta em bloco com a incerteza e o datum da mesma fonte |
 | P3 | Data, UF, município ou altitude vazios | Preenche se nenhuma fonte discorda, mesmo com uma só. Data parcial é completada por data compatível. Com discordância, guarda as sugestões |
 | P4 | Coordenada vazia | Preenche com várias fontes a até 2 km entre si, usando a mais precisa, ou com fonte única, se as duas amostras publicam o mesmo município. Senão, guarda a sugestão |
@@ -888,10 +888,11 @@ As regras devem reunir as 8. Resultado das regras aplicadas à mão sobre os val
 | --- | --- | --- |
 | SP, NY, MBM e K000976360 | C5, chave 1 | Alta |
 | MO | C5, chave 3, só com o ano | Média |
-| CEPEC e K000976359 | C5, chave 2, com data divergente | Baixa |
+| K000976359 | C5, chave 2, com MO: a data parcial `2004` não diverge | Média |
+| CEPEC | C5, chave 2, com data divergente | Baixa |
 | RB | C8, sem número | Baixa |
 
-As 8 recebem o `gatheringID` `forzza:2843:2004-03-02` (I3): entre as amostras de confiança alta ou média, essa é a única data completa.
+As 8 recebem o `gatheringID` `forzza:2843:2004-03-02` (I3): entre as amostras de confiança alta ou média, essa é a data completa que mais herbários publicam.
 
 Resultado da propagação, também aplicada à mão:
 
@@ -1073,6 +1074,7 @@ Têm os mesmos nomes nas bases das rotinas e nas bases finais.
 
 - Rotina: o total é igual ao da RAW, sem `occurrenceID` repetido ou faltando.
 - Consolidação: a base limpa e a de rejeitados, somadas, têm exatamente os registros da RAW, e nenhum está nas duas.
+- Os quatro comandos: cada regra está na [faixa esperada](#quando-a-rodada-para), ou o responsável aceitou os números.
 
 A base de rejeitados tem mais duas tabelas, descritas em [Curadoria dos rejeitados](#curadoria-dos-rejeitados).
 
@@ -1141,8 +1143,8 @@ A base só é lida. As decisões ficam fora dela, porque repetir a consolidaçã
 flowchart TD
     A(["O operador dispara<br/>um comando"]) --> S{"A pasta do servidor<br/>web está acessível?"}
     S -->|Não| X["Recusa antes de começar"]
-    S -->|Sim| R["Executa e substitui a base"]
-    R -->|falhou| F["Não gera relatório"]
+    S -->|Sim| R["Executa, confere a faixa<br/>esperada e substitui a base"]
+    R -->|falhou ou parou| F["Não gera relatório"]
     R -->|concluiu| N[("Números da rodada<br/>um arquivo por execução,<br/>nunca substituído")]
     N --> P["Página única<br/>com seletor de comando"]
     ANT[("Números das<br/>rodadas anteriores")] --> P
@@ -1159,7 +1161,7 @@ Nesta ordem:
 | Totais | Base limpa, rejeitados por erro, fora de escopo e registros recuperáveis, com a variação | Consolidação |
 | Destino e níveis | Gráficos do destino dos registros e dos [níveis de qualidade](#níveis-de-qualidade) geral, de nome, de local e de data | Consolidação |
 | O que mais mudou | As 5 regras com maior variação percentual | Todos |
-| Regras | Tabela que pode ser ordenada, com as regras do comando. Na consolidação, traz as de todas as dimensões, com filtro. Cada linha abre a fonte citada e os 5 conjuntos com mais casos | Todos |
+| Regras | Tabela que pode ser ordenada, com as regras do comando. Na consolidação, traz as de todas as dimensões, com filtro. Cada linha abre a fonte citada, os 5 conjuntos com mais casos e a situação da [amostra conferida](#amostra-conferida) | Todos |
 | Conjuntos de dados | Lista com busca e ordenação, e a ficha do conjunto escolhido | Todos |
 | Dados de referência | Versão, licença e crédito de cada dado usado, com destaque para o que mudou desde a rodada comparada | Os que usam algum |
 | Fontes | Referências completas das regras | Todos |
@@ -1259,6 +1261,75 @@ O arquivo abre direto no Excel em português: UTF-8 com BOM, ponto e vírgula e 
 ### O que mudou na fonte
 
 Se há relatório anterior do conjunto, o novo conta, entre os itens dele, quantos tiveram o valor publicado alterado pela coleção, quantos continuam iguais e quantos são de registros que saíram da fonte. São só contagens: não há acompanhamento por item. As regras não dependem da resposta das coleções: a evidência vem sempre dos próprios dados ou das referências.
+
+## Como as regras são validadas
+
+[Decisão](https://github.com/edalcin/BiodiversidadeDB/issues/166). São três defesas, e cada uma pega um tipo de falha. O motivo de cada escolha está em [Decisões sobre a validação das regras](./decisoes-validacao.md).
+
+| Defesa | Quando | O que pega |
+| --- | --- | --- |
+| Casos de teste | A cada mudança no código | Regra escrita errado |
+| Amostra conferida | Antes de validar a base limpa, e quando a regra muda ou dispara a parada | Regra que faz o que foi escrito, mas erra em registros reais |
+| Parada da rodada | Em toda rodada | Número muito diferente do esperado |
+
+```mermaid
+flowchart TD
+    R(["Regra escrita<br/>ou alterada"]) --> T{"Passa nos<br/>casos de teste?"}
+    T -->|Não| COD["Corrige o código"] --> T
+    T -->|Sim| ROD["Rodada grava a base nova<br/>com nome provisório"]
+    ROD --> F{"Todas as regras na<br/>faixa esperada?"}
+    F -->|Não| PARA["Para: a base anterior<br/>fica intacta e nada<br/>é publicado"]
+    PARA --> AC{"O responsável<br/>aceita os números?"}
+    AC -->|Não| REV["Revê a regra"]
+    AC -->|Sim| SUB["Substitui a base e<br/>publica o relatório"]
+    F -->|Sim| SUB
+    SUB --> AM{"A regra precisa<br/>de amostra?"}
+    AM -->|Não| OK(["Nada mais a conferir"])
+    AM -->|Sim| CONF["O responsável confere<br/>10 maiores casos<br/>e 30 sorteados"]
+    CONF --> L{"1 erro nos 10 maiores<br/>ou 3 nos 30?"}
+    L -->|Não| APR(["Regra aprovada"])
+    L -->|Sim| REV
+    REV --> R
+```
+
+### Casos de teste
+
+- Cada uma das 84 regras tem no mínimo um caso que ela atinge e um parecido que não pode atingir. Se há limiar, há também um de cada lado dele.
+- Os registros são reais, copiados só com os campos que a regra usa e com o `occurrenceID` de origem. Registros construídos, identificados como tais, entram só em limites e combinações sem exemplo real.
+- A latitude acima de 90°, que passou na prévia, e [Forzza 2843](#caso-de-teste-forzza-2843) são casos obrigatórios.
+
+### Amostra conferida
+
+| Grupo | Regras |
+| --- | --- |
+| Podem rejeitar (23) | T10 a T13, T15, T16; S2, S3, S5, S9 a S11, S16, S17; D9, D12 a D16; X1 a X3 |
+| Deduzem um valor sem rejeitar (12) | T9; S6, S8; D5 a D7; P3 a P8 |
+
+- **Sorteio:** um registro de cada um dos 10 casos com mais registros e de 30 outros casos distintos, sorteados. Aqui, caso é o conjunto de registros com o mesmo problema e o mesmo valor. Regra com menos de 40 casos é conferida por inteiro. A mesma base dá sempre a mesma amostra.
+- **Resposta:** "certo", "errado" ou "não dá para saber". Errado é rejeitar um registro bom ou gravar um valor falso. "Não dá para saber" não conta como erro, mas o total aparece no resultado.
+- **Reprovação:** 1 erro entre os 10 maiores casos, ou 3 ou mais entre os 30 sorteados. Todo erro vira caso de teste.
+- **Ordem:** a S16 é a primeira. Se for reprovada, passa a só marcar em área urbana e a rejeitar apenas a até 1 km de sede ou centroide.
+- **Nome e autoria:** o `gnparser` lê todos os nomes distintos, e a mesma amostra é tirada das divergências.
+- **Registro:** casos e respostas ficam em CSV, em `dataClean/validacao/`.
+
+A base limpa só é considerada validada quando todas essas regras estão aprovadas. Até lá, o [relatório de rodada](#o-relatório-de-rodada) mostra quais estão pendentes ou reprovadas.
+
+### Quando a rodada para
+
+Uma regra está fora da faixa quando os registros que ela altera ou reprova variam mais de 25%, para mais ou para menos, **e** mais de 1.000 registros.
+
+| Rodada | Compara com | Para quando |
+| --- | --- | --- |
+| Primeira | O tamanho do problema medido na RAW | Passa da medição além da faixa. Ficar abaixo é esperado, porque outras regras corrigem antes |
+| Seguintes | A última rodada aceita, em proporção ao total da RAW | Sai da faixa, para mais ou para menos |
+
+- Regra sem tamanho medido também para a primeira rodada, para o responsável aceitar o número.
+- Rodada dentro da faixa conta como aceita.
+- Uma regra só ganha faixa própria quando as rodadas mostrarem que ela dispara à toa.
+
+### O que é medido
+
+Cada rodada registra, por regra, os registros atingidos, alterados, marcados e reprovados, e, por comando, o tempo e o tamanho das bases. Tempo e tamanho não param a rodada.
 
 ## Tamanho do problema
 
