@@ -19,8 +19,9 @@ Tickets livres para a próxima sessão, na ordem sugerida:
 
 1. [Definir como validar as regras](https://github.com/edalcin/BiodiversidadeDB/issues/166)
 2. [Definir os relatórios de comparação dos nomes com o Catalogue of Life](https://github.com/edalcin/BiodiversidadeDB/issues/181), pedidos pelo responsável em 2027-01-01
+3. [Definir comandos, parâmetros e configuração](https://github.com/edalcin/BiodiversidadeDB/issues/167), melhor depois dos outros dois, que podem acrescentar comandos
 
-Dependem dos outros: [Definir comandos, parâmetros e configuração](https://github.com/edalcin/BiodiversidadeDB/issues/167) e, por último, [Redigir a especificação e submetê-la à aprovação](https://github.com/edalcin/BiodiversidadeDB/issues/152). A medição do efeito das regras e do desempenho fica para a implementação.
+Por último, depende dos outros: [Redigir a especificação e submetê-la à aprovação](https://github.com/edalcin/BiodiversidadeDB/issues/152). A medição do efeito das regras e do desempenho fica para a implementação.
 
 Para retomar no Claude Code: `/wayfinder 137`. Cada sessão resolve um ticket.
 
