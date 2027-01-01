@@ -174,7 +174,7 @@ Não foram perguntas separadas. Foram apresentadas no resumo final e aprovadas p
 ## O que ainda falta
 
 - **Medir** as regras juntas, com os valores já tratados pelas rotinas: grupos divididos, ambíguos e registros por nível de confiança.
-- **Montar as listas:** coletores não confiáveis por conjunto, textos que declaram ausência de coletor ou de número e nomes antigos de família.
+- **Montar as listas:** coletores não confiáveis por conjunto, textos que declaram ausência de coletor ou de número e nomes antigos de família. Como são feitas: [Decisões sobre as listas](./decisoes-listas.md).
 
 ## Fontes
 

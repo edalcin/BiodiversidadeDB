@@ -244,7 +244,7 @@ Não foram perguntas separadas. Foram apresentadas no resumo final e aprovadas p
 ## O que ainda falta
 
 - **Medir** quantos registros cada regra altera e rejeita.
-- **Montar as listas** de grafias de país, UF e município e de pontos típicos do centro do Brasil, para revisão.
+- **Montar as listas** de grafias de país, UF e município e de pontos típicos do centro do Brasil, para revisão. Como são feitas: [Decisões sobre as listas](./decisoes-listas.md).
 - **Guardar os dados de referência:** local, versão e licenças ainda não confirmadas (BC250, Sistema Costeiro-Marinho, Áreas Urbanizadas e GRSciColl).
 
 ## Fontes

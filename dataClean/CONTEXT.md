@@ -38,6 +38,10 @@ _Avoid_: "imputação", que admite estimativa.
 Troca em que o mesmo valor original sempre vira o mesmo valor novo, em qualquer registro, como `Animallia` para `Animalia`.
 _Avoid_: "Harmonização", que acontece na ingestão.
 
+**Lista de equivalências**:
+Relação de grafias e do valor oficial de cada uma, revisada pelo responsável. Só as linhas aprovadas são usadas na Padronização.
+_Avoid_: "dicionário", "de-para".
+
 **Sugestão**:
 Valor alternativo que a rotina encontrou, mas não aplicou por falta de confirmação.
 

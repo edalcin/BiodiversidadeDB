@@ -193,7 +193,7 @@ Não foram perguntas separadas. Foram apresentadas no resumo final e aprovadas p
 ## O que ainda falta
 
 - **Medir** quantos registros cada regra altera e rejeita.
-- **Montar as listas:** textos de ausência e séculos por conjunto, que já tem o `inpa_herbario`.
+- **Montar as listas:** textos de ausência e séculos por conjunto, que já tem o `inpa_herbario`. Como são feitas: [Decisões sobre as listas](./decisoes-listas.md).
 - **Estimar o tamanho do rastro.** D3, D4, D10, D11 e D16 alteram milhões de registros. O ticket [Definir o contrato das bases](https://github.com/edalcin/BiodiversidadeDB/issues/147) precisa considerar esse volume.
 
 ## Fontes

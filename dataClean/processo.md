@@ -148,7 +148,7 @@ Exemplos:
 
 ## Quando a rotina altera um valor
 
-Vale para as três rotinas ([decisão](https://github.com/edalcin/BiodiversidadeDB/issues/142)). A evidência que confirma uma correção pode ser outro campo do registro, uma tabela de referência ou uma lista de equivalências revisada pelo responsável. Essas listas ficam em arquivos versionados em `dataClean/`. Em Time, as outras datas do mesmo conjunto também servem de evidência, mas só para a [ordem de dia e mês](#quando-o-conjunto-prova-a-ordem).
+Vale para as três rotinas ([decisão](https://github.com/edalcin/BiodiversidadeDB/issues/142)). A evidência que confirma uma correção pode ser outro campo do registro, uma tabela de referência ou uma lista de equivalências revisada pelo responsável. Essas listas ficam em arquivos versionados em `dataClean/` e estão descritas em [As listas de equivalências](#as-listas-de-equivalências). Em Time, as outras datas do mesmo conjunto também servem de evidência, mas só para a [ordem de dia e mês](#quando-o-conjunto-prova-a-ordem).
 
 Há ainda o **rebaixamento**, próprio de Time: a parte duvidosa da data sai, e o que é confiável fica, como `1845-01-01`, que vira `1845`. Ele não rejeita o registro e também deixa rastro.
 
@@ -160,7 +160,7 @@ flowchart TD
     P -->|Não| INC["Marca o que falta"]
     P -->|Sim| PRE["Preenchimento"]
 
-    V -->|Não| L{"O valor está em uma lista<br/>de equivalências revisada?"}
+    V -->|Não| L{"Só difere em maiúscula, acento<br/>ou espaço, ou está em uma lista<br/>de equivalências revisada?"}
     L -->|Sim| PAD["Padronização"]
     L -->|Não| E{"O valor está errado<br/>ou suspeito?"}
     PAD --> E
@@ -188,6 +188,40 @@ flowchart TD
 **Sinônimo não é erro.** `scientificName` não muda. O nome aceito entra em `acceptedNameUsage` e `acceptedNameUsageID`.
 
 O motivo de haver dois níveis de registro está na [ADR 0001](./adr/0001-rastro-em-dois-niveis.md).
+
+### As listas de equivalências
+
+[Decisão](./decisoes-listas.md). Uma grafia que difere do nome oficial só em maiúscula, acento ou espaço é ajustada por regra, se esse nome for único. As outras dependem de listas revisadas pelo responsável, em `dataClean/listas/`, um CSV por lista.
+
+```mermaid
+flowchart TD
+    C(["Nova carga da RAW"]) --> CMD["Comando das listas:<br/>procura grafias não reconhecidas"]
+    CMD --> MEC{"Só muda maiúscula,<br/>acento ou espaço?"}
+    MEC -->|Sim| REG["Ajustada por regra.<br/>Não entra na lista"]
+    MEC -->|Não| JA{"Já está na lista?"}
+    JA -->|Sim| NADA["Nada muda na lista"]
+    JA -->|Não| MIN{"Atinge o mínimo<br/>de registros?"}
+    MIN -->|Não| FORA["Fica fora da lista"]
+    MIN -->|Sim| PEND["Entra como pendente,<br/>com sugestão, se houver uma só"]
+    PEND --> REV["O responsável revisa<br/>em planilha"]
+    REV --> APR["Aprovada"]
+    REV --> REC["Recusada"]
+    APR --> USA["As rotinas padronizam"]
+    REC --> NR["As rotinas tratam como<br/>valor não reconhecido"]
+    FORA --> NR
+    PEND -.->|"Ainda sem revisão"| NR
+```
+
+| Lista | Quem preenche | Mínimo de registros |
+| --- | --- | ---: |
+| País e UF | Comando | 20 |
+| Município, por UF, reino, família e nível | Comando | 100 |
+| Textos de ausência, por campo; pontos típicos do centro do Brasil; coletores não confiáveis, por conjunto | Comando, com a evidência | a definir na implementação |
+| Século, por conjunto; nomes antigos de família; gêneros de plantas marinhas isentos | O responsável, com a fonte | não se aplica |
+
+- **Colunas comuns:** grafia, valor oficial, número de registros, origem da sugestão e situação (`pendente`, `aprovada` ou `recusada`). Cada lista acrescenta as suas, como a UF em município.
+- **O comando só acrescenta linhas pendentes.** Ele nunca muda uma linha já revisada. As rotinas só leem as listas e usam só as aprovadas.
+- **Grafia não reconhecida** não rejeita por si: valem as regras do campo. O relatório de rodada conta as pendentes.
 
 ## Regras da rotina Taxonomy
 
@@ -910,7 +944,7 @@ Têm os mesmos nomes nas bases das rotinas e nas bases finais.
 | `suggestion` | Valores encontrados e não aplicados: `occurrenceID`, campo, valor original, valor sugerido, regra e evidência |
 | `standardization` | Resumo das padronizações: uma linha por troca de valor, com a regra e a contagem por conjunto de dados |
 | `flag` | Dicionário das marcas e dos motivos: nome, regra, efeito, descrição e fonte |
-| `cleaning_run` | Comando, versão do programa, SHA-256 da RAW, total de ocorrências e data da última carga, versões dos dados de referência, início e fim |
+| `cleaning_run` | Comando, versão do programa, SHA-256 da RAW, total de ocorrências e data da última carga, versões dos dados de referência, hash de cada lista usada, início e fim |
 
 - **Nomes:** tabelas e colunas em inglês, como no resto do projeto. Marcas e motivos em português, como `ponto_fora_da_uf`.
 - **Valor original:** fica só em `change`. O de uma padronização, por registro, exige juntar com a RAW ([ADR 0001](./adr/0001-rastro-em-dois-niveis.md)).
