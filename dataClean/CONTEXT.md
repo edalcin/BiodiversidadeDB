@@ -75,6 +75,10 @@ Nome publicado só com o epíteto, da espécie ou da subespécie, e o gênero em
 **Identificação incerta**:
 Identificação que o taxonomista qualificou com `cf.`, `aff.`, `gr.` ou `?`. Vale só até gênero e não é erro.
 
+**Fórmula de híbrido**:
+Identificação que cita as duas espécies cruzadas, como `Rhinella crucifer x ornata`. Não é nome de espécie nem erro.
+_Avoid_: "híbrido" isolado, que também pode ter nome próprio, como `Citrus ×limon`.
+
 **Ponto confiável**:
 Coordenada precisa o bastante, e longe o bastante do limite, para determinar a UF ou o município.
 _Avoid_: "ponto válido", que só diz que a coordenada passou nos testes.

@@ -226,7 +226,7 @@ Não foram perguntas separadas. Foram apresentadas no resumo final e aprovadas p
 
 - **Medir** quantos registros cada regra altera e rejeita.
 - **Montar as listas de equivalências** de reino, família, nível e textos de ausência, para revisão. Como são feitas: [Decisões sobre as listas](./decisoes-listas.md).
-- **Separar nome e autoria:** decidir se o `gnparser` entra como dependência.
+- **Separar nome e autoria:** decidido depois, em [Decisões sobre a separação entre nome e autoria](./decisoes-nome-autoria.md), com as regras T16 e T17.
 - **Criar campos:** a tabela `occurrence` não tem `acceptedNameUsage`, `acceptedNameUsageID` nem `identificationQualifier`. Isso cabe ao ticket [Definir o contrato das bases geradas pelas rotinas](https://github.com/edalcin/BiodiversidadeDB/issues/147).
 
 ## Fontes

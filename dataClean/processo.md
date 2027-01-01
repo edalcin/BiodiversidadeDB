@@ -239,6 +239,9 @@ flowchart TD
     V -->|Não| Q
     PRE --> Q{"Há termo de incerteza?<br/>cf., aff., gr. ou ?"}
     Q -->|Sim| GEN["Vale só até gênero.<br/>O termo vai para<br/>identificationQualifier"]
+    Q -->|"Não, mas é fórmula<br/>de híbrido"| HIB{"As duas espécies<br/>são reconhecidas?"}
+    HIB -->|Sim| HG["Base limpa: vale até gênero<br/>ou família, com marca"]
+    HIB -->|Não| REJ
     Q -->|Não| N
     GEN --> N{"O nome está nos<br/>catálogos nacionais?"}
 
@@ -307,6 +310,8 @@ As contagens são da [medição da RAW](./pesquisa/medicao-da-raw.md), se sobrep
 | T13 | Texto que não é nome nem declara ausência, como `Lixo ou Problemáticos` e `-48`, sem correção possível | Rejeita | Sim | até 109.307 em `kingdom` | Própria |
 | T14 | `taxonRank` vazio, inválido ou contraditório | O nome decide. Se não permite deduzir, fica vazio e marcado | Não | 7.225.035 vazios, 66.540 contraditórios | Própria |
 | T15 | Planta ou fungo em conjunto com pelo menos 95% de animais, ou o inverso | Rejeita | Sim | 206 | Própria |
+| T16 | Fórmula de híbrido, como `Rhinella crucifer x ornata` | O nome não muda e não recebe nome aceito. Vale até o gênero comum ou, se os gêneros diferem, até a família. Marca "fórmula de híbrido" | Só se uma das espécies não é reconhecida | cerca de 600 | Própria; ICN, Art. H.2.1; ICZN, Art. 1.3.3 |
+| T17 | Autoria só dentro de `scientificName` | [Preenche](#como-nome-e-autoria-são-separados) `scientificNameAuthorship`. Campo já preenchido não muda e, se divergir do nome, só recebe marca | Não | 2.920.955 | Própria |
 
 Detalhes:
 
@@ -314,10 +319,39 @@ Detalhes:
 - **Subfamília, tribo e afins:** aceitos com marca, mesmo fora das duas listas, se a terminação é a do nível (`-inae`, `-ini`, `-ina` e `-oidea` em animais; `-oideae`, `-eae` e `-inae` em plantas, algas e fungos) e a família do registro é reconhecida. Um nome que aparece na classificação superior dos catálogos conta como presente neles.
 - **Grupo que os catálogos não cobrem**, como bactérias: segue a T10, com a marcação "grupo sem referência nacional". Os reinos em que o COL divide as bactérias, como `Bacillati`, equivalem a `Bacteria`.
 - **`ssp.`** indica subespécie, não incerteza. O bdc trata como incerteza.
-- **Híbrido** é legítimo, e o sinal `×` permanece no nome.
+- **Híbrido** é legítimo, e o sinal `×` permanece no nome. A fórmula, que cita as duas espécies cruzadas, segue a T16.
 - **Só o epíteto**, em minúscula: nunca é comparado sozinho com uma lista. Se for igual a `specificEpithet`, ou se este estiver vazio, forma a espécie com `genus`. Se for diferente, é o epíteto da subespécie e forma o nome com os três: `Glyphorynchus` + `spirurus` + `paraensis`. Vale se ao menos a espécie for reconhecida; senão, rejeita. Em plantas, algas e fungos, o nome abaixo de espécie só é montado com o termo de `taxonRank`, como `var.`. Se a palavra for igual a `genus`, é tratada como o gênero.
 - **`(Incertae sedis)` no meio do nome**, como em `Atheta (Incertae sedis) iheringi`: sai só do nome usado na busca.
 - **Epíteto igual ao gênero:** `Ameiva ameiva` é legítimo. `Miconia` + `Miconia` cai na T11.
+
+### Como nome e autoria são separados
+
+[Decisão](https://github.com/edalcin/BiodiversidadeDB/issues/162). A separação usa regras próprias em SQL. O motivo de cada escolha está em [Decisões sobre a separação entre nome e autoria](./decisoes-nome-autoria.md).
+
+```mermaid
+flowchart TD
+    A(["scientificName já limpo"]) --> H{"É fórmula de híbrido?<br/>Duas espécies com × ou x"}
+    H -->|Sim| P{"As duas espécies<br/>são reconhecidas?"}
+    P -->|Sim| G["Vale até o gênero comum,<br/>ou até a família, com marca"]
+    P -->|Não| R["Rejeita"]
+    H -->|Não| F{"Termina com o texto de<br/>scientificNameAuthorship?"}
+    F -->|Sim| T["Retira esse trecho"]
+    F -->|Não| E["A expressão regular<br/>separa nome e autoria"]
+    T --> N["Nome sem autoria,<br/>usado na busca"]
+    E --> N
+    E --> V{"Achou autoria do último<br/>nome, sem cf. nem aff.?"}
+    V -->|Não| X["Campo de autoria<br/>não muda"]
+    V -->|Sim| C{"scientificNameAuthorship<br/>está vazio?"}
+    C -->|Sim| PR["Preenche, com rastro"]
+    C -->|Não| M["Não muda. Se divergir,<br/>só marca"]
+```
+
+- **`scientificName` não perde a autoria.** O nome sem ela fica em campo separado.
+- **Não são autoria:** termos como `ssp`, `s.l.`, `sp. nov.` e `var.`, mesmo colados ao epíteto, como em `var.polycarpa`.
+- **Nome abaixo de espécie:** vale só a autoria do último nome. Em `Vriesea carinata Wawra var. carinata`, `Wawra` é autor da espécie, e o campo não é preenchido.
+- **Híbrido com nome próprio**, como `Citrus ×limon`, não é fórmula. O `×` sai só do nome usado na busca.
+- **Nome que a regra não consegue ler:** segue a T10 ou a T13.
+- **Conferência:** na validação das regras, o `gnparser` lê os mesmos nomes, como programa avulso, para listar as divergências. Ele não faz parte do programa nem altera dados.
 
 ### Quando a grafia é corrigida
 
@@ -374,6 +408,8 @@ O destino supõe que o registro passa em todos os outros testes.
 | `Pipridae Chiroxiphia caudata` | `scientificName` vira `Chiroxiphia caudata` | T2 | Base limpa |
 | Nome vazio, `genus` = `Aedes`, `specificEpithet` = `aegypti` | `scientificName` é preenchido com `Aedes aegypti` | T4 | Base limpa |
 | `Lathyrus cf. linearifolius` | Vale só até `Lathyrus`; `cf.` é copiado para `identificationQualifier` | T5, T14 | Base limpa, identificação incerta |
+| `Rhinella crucifer x ornata` | Vale só até `Rhinella` | T14, T16 | Base limpa, fórmula de híbrido |
+| `Myrcia splendens (Sw.) DC.`, com a autoria vazia | `scientificNameAuthorship` é preenchido com `(Sw.) DC.` | T6, T17 | Base limpa |
 | `Melipona seminigra abunensis` | O nome aceito é o da espécie | T8 | Base limpa, correspondência no nível de espécie |
 | `Uranoscodon superciliosum` | Vira `Uranoscodon superciliosus`, porque só muda a terminação | T9 | Base limpa, com rastro da correção |
 | `paraensis`, com `genus` = `Glyphorynchus` e `specificEpithet` = `spirurus` | `scientificName` vira `Glyphorynchus spirurus paraensis` | T2 | Base limpa |
@@ -907,7 +943,7 @@ flowchart TD
 
 | Coluna | Nível 1 | Nível 2 | Nível 3 |
 | --- | --- | --- | --- |
-| `taxonLevel` | Espécie ou abaixo, presente nos catálogos nacionais | Pelo menos gênero. Inclui identificação incerta e espécie fora dos catálogos nacionais | O resto |
+| `taxonLevel` | Espécie ou abaixo, presente nos catálogos nacionais | Pelo menos gênero. Inclui identificação incerta, fórmula de híbrido de um só gênero e espécie fora dos catálogos nacionais | O resto |
 | `spaceLevel` | Coordenada sem as marcas da S13 e da S14 | Pelo menos UF | O resto |
 | `timeLevel` | `year` e `month` preenchidos | Só `year` | O resto |
 | `qualityLevel` | Os três no nível 1 | O pior dos três é 2 | O pior dos três é 3 |
@@ -932,7 +968,7 @@ A consolidação grava em `flags` o que falta, sobre os valores finais. A lista 
 | Data | `sem_data`, `sem_mes`, `sem_dia` | Só a mais ampla. Um período não recebe nenhuma, porque a marca "período" explica os campos vazios |
 
 - `sem_municipio` e `sem_dia` não baixam o nível.
-- Identificação incerta e espécie fora dos catálogos não recebem `sem_especie`: a espécie foi informada, e `identificationQualifier` ou a marca própria explica o nível 2.
+- Identificação incerta, fórmula de híbrido e espécie fora dos catálogos não recebem `sem_especie`: a espécie foi informada, e `identificationQualifier` ou a marca própria explica o nível.
 
 Exemplos:
 
@@ -974,7 +1010,7 @@ A tabela `occurrence` tem uma linha para cada ocorrência da RAW, com `occurrenc
 
 | Rotina | Campos da RAW | Campos novos |
 | --- | --- | --- |
-| Taxonomy | `scientificName`, `kingdom`, `family`, `genus`, `specificEpithet`, `taxonRank` | Nome sem autoria, `acceptedNameUsage`, `acceptedNameUsageID`, `identificationQualifier` |
+| Taxonomy | `scientificName`, `scientificNameAuthorship`, `kingdom`, `family`, `genus`, `specificEpithet`, `taxonRank` | Nome sem autoria, `acceptedNameUsage`, `acceptedNameUsageID`, `identificationQualifier` |
 | Space | `country`, `countryCode`, `stateProvince`, `municipality`, `decimalLatitude`, `decimalLongitude`, `geodeticDatum`, `coordinateUncertaintyInMeters` | – |
 | Time | `eventDate` e `dateIdentified`, que viram texto, `year`, `month`, `day` | – |
 

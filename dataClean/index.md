@@ -12,6 +12,7 @@ Especificação, ainda em andamento, das rotinas que vão testar, corrigir e cla
 - [Processo](./processo.md) - Diagramas do fluxo, onde fica cada teste, o destino de cada registro, as regras das rotinas Taxonomy, Space e Time, as coletas numeradas, o seu identificador, a propagação entre duplicatas, os testes da consolidação, os níveis de qualidade, as bases geradas, a curadoria dos rejeitados, o relatório de rodada e o relatório para o curador.
 - [Decisões da rotina Taxonomy](./decisoes-taxonomy.md) - Evidência, alternativas recusadas, motivo e consequências de cada decisão.
 - [Decisões sobre o nome reconhecido](./decisoes-nome-reconhecido.md) - O mesmo, para o que conta como nome reconhecido pelo Catalogue of Life e as variantes de grafia aceitas.
+- [Decisões sobre a separação entre nome e autoria](./decisoes-nome-autoria.md) - O mesmo, para a leitura do nome, a fórmula de híbrido e o destino da autoria.
 - [Decisões da rotina Space](./decisoes-space.md) - O mesmo, para as regras de local e coordenada.
 - [Decisões da rotina Time](./decisoes-time.md) - O mesmo, para as regras de data.
 - [Decisões sobre as coletas numeradas](./decisoes-coletas-numeradas.md) - O mesmo, para o reconhecimento das duplicatas de herbário.
