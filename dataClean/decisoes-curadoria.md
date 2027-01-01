@@ -25,7 +25,7 @@ Este documento explica **por que** a base de rejeitados se organiza em casos. A 
 | Coordenada muito frequente em local improvável | 759.143 | 2.018 coordenadas | As 100 maiores somam 261.544 registros |
 | Nome de espécie fora dos catálogos nacionais | cerca de 1 milhão | cerca de 105 mil nomes | Os 1.000 mais comuns somam cerca de 514 mil |
 
-O segundo número inclui nomes que o GBIF reconhece e que, por isso, não serão rejeitados. Falta medir quantos são. Ele também difere do total de 1.084.797 da medição da RAW, porque a contagem usou um filtro mais simples.
+O segundo número inclui nomes que o GBIF reconhece e que, por isso, não serão rejeitados. O COL XR reconhece 840.507, com grafia igual ([medição](./pesquisa/lista-gbif-e-gnparser.md#o-que-o-col26-reconhece)). Ele também difere do total de 1.084.797 da medição da RAW, porque a contagem usou um filtro mais simples.
 
 | Opção | `judge` |
 | --- | ---: |

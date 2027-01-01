@@ -55,11 +55,22 @@ _Avoid_: "marca", que não rejeita.
 
 **Catálogos nacionais**:
 A Flora e Funga do Brasil e o Catálogo Taxonômico da Fauna do Brasil, única autoridade para o nome aceito.
-_Avoid_: "referência" isolado, que também pode ser a lista do GBIF.
+_Avoid_: "referência" isolado, que também pode ser o Catalogue of Life.
 
 **Nome fora do catálogo nacional**:
-Nome que os Catálogos nacionais não têm, mas o GBIF reconhece. Não é erro.
+Nome que os Catálogos nacionais não têm, mas é Nome reconhecido. Não é erro.
 _Avoid_: "nome inválido".
+
+**Nome reconhecido**:
+Nome que existe no Catalogue of Life, em qualquer situação, com a mesma grafia ou com uma Variante de grafia. Não diz que a identificação está certa.
+_Avoid_: "nome válido" e "nome aceito", que são julgamentos taxonômicos.
+
+**Variante de grafia**:
+Forma do mesmo nome que só difere na terminação de gênero gramatical ou em uma diferença prevista nos códigos de nomenclatura, como `hayi` e `hayii`.
+_Avoid_: "erro de grafia", que é qualquer outra diferença; e "sinônimo", que é outro nome.
+
+**Epíteto solto**:
+Nome publicado só com o epíteto, da espécie ou da subespécie, e o gênero em outro campo.
 
 **Identificação incerta**:
 Identificação que o taxonomista qualificou com `cf.`, `aff.`, `gr.` ou `?`. Vale só até gênero e não é erro.

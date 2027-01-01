@@ -8,6 +8,8 @@ status: stable
 
 # Decisões da rotina Taxonomy
 
+> Em 2027-01-01, a lista do GBIF foi definida como o Catalogue of Life (COL XR), e a T9 e a T10 foram detalhadas. Onde este documento diz "GBIF", vale o que está em [Decisões sobre o nome reconhecido](./decisoes-nome-reconhecido.md).
+
 Este documento explica **por que** as regras são assim. As regras em si, com os diagramas, estão em [Regras da rotina Taxonomy](./processo.md#regras-da-rotina-taxonomy). As decisões foram tomadas pelo responsável em 2026-12-30, no ticket [Definir as regras da rotina Taxonomy](https://github.com/edalcin/BiodiversidadeDB/issues/144).
 
 ## Como ler
@@ -66,7 +68,7 @@ As decisões partem de regras já fixadas para todo o processo:
 
 **Motivo.** A similaridade sozinha não é evidência independente. A família também não: espécies do mesmo gênero têm a mesma família, e o caso de `Microlicia` passaria. As confirmações aceitas estão em [Quando a grafia é corrigida](./processo.md#quando-a-grafia-é-corrigida).
 
-**Consequências.** Erros evidentes, como `Erytholamprus` por `Erythrolamprus`, são rejeitados se nenhum outro campo confirmar a grafia. A sugestão segue com o registro para o curador. Um nome que o GBIF reconhece nunca é corrigido por essa via. Regra T9.
+**Consequências.** Erros evidentes, como `Erytholamprus` por `Erythrolamprus`, são rejeitados se nenhum outro campo confirmar a grafia. A sugestão segue com o registro para o curador. Um nome que o GBIF reconhece nunca é corrigido por essa via; em 2027-01-01, [abriu-se exceção](./decisoes-nome-reconhecido.md#3-conflito-com-a-t9) para a terminação e as variantes de grafia. Regra T9.
 
 ## 4. Nome ambíguo
 
@@ -223,7 +225,6 @@ Não foram perguntas separadas. Foram apresentadas no resumo final e aprovadas p
 ## O que ainda falta
 
 - **Medir** quantos registros cada regra altera e rejeita.
-- **Escolher a lista do GBIF** e o que conta como nome reconhecido: ticket [Definir o que conta como nome reconhecido pelo GBIF](https://github.com/edalcin/BiodiversidadeDB/issues/180), com os fatos em [Lista de nomes do GBIF e gnparser](./pesquisa/lista-gbif-e-gnparser.md).
 - **Montar as listas de equivalências** de reino, família, nível e textos de ausência, para revisão. Como são feitas: [Decisões sobre as listas](./decisoes-listas.md).
 - **Separar nome e autoria:** decidir se o `gnparser` entra como dependência.
 - **Criar campos:** a tabela `occurrence` não tem `acceptedNameUsage`, `acceptedNameUsageID` nem `identificationQualifier`. Isso cabe ao ticket [Definir o contrato das bases geradas pelas rotinas](https://github.com/edalcin/BiodiversidadeDB/issues/147).

@@ -7,7 +7,7 @@ tags: [pesquisa, taxonomia, gbif, catalogue-of-life, gnparser, duckdb]
 
 # Lista de nomes do GBIF e gnparser
 
-Pesquisa do ticket [#160](https://github.com/edalcin/BiodiversidadeDB/issues/160), feita em 2027-01-01. Descreve o que existe e o que foi medido. **Não decide o que o projeto adota.**
+Pesquisa do ticket [#160](https://github.com/edalcin/BiodiversidadeDB/issues/160), feita em 2027-01-01. Descreve o que existe e o que foi medido. **Não decide o que o projeto adota.** O que foi adotado, com medições feitas depois, está em [Decisões sobre o nome reconhecido](../decisoes-nome-reconhecido.md).
 
 ## Resumo
 

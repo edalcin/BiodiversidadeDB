@@ -225,7 +225,7 @@ flowchart TD
 
 ## Regras da rotina Taxonomy
 
-[Decisão](https://github.com/edalcin/BiodiversidadeDB/issues/144). Os catálogos nacionais, isto é, a Flora e Funga do Brasil e o Catálogo Taxonômico da Fauna do Brasil, definem o nome aceito. Eles já estão nas tabelas `taxon` da base RAW. A lista de nomes do GBIF é consultada só para os nomes que eles não têm: ajuda a decidir o destino do registro, mas nunca altera um valor ([ADR 0002](./adr/0002-gbif-so-como-diagnostico.md)). O motivo de cada regra e as alternativas recusadas estão em [Decisões da rotina Taxonomy](./decisoes-taxonomy.md).
+[Decisão](https://github.com/edalcin/BiodiversidadeDB/issues/144). Os catálogos nacionais, isto é, a Flora e Funga do Brasil e o Catálogo Taxonômico da Fauna do Brasil, definem o nome aceito. Eles já estão nas tabelas `taxon` da base RAW. O Catalogue of Life (COL XR), lista de nomes que o GBIF usa, é consultado só para os nomes que eles não têm: ajuda a decidir o destino do registro, mas nunca altera um valor ([ADR 0002](./adr/0002-gbif-so-como-diagnostico.md)). O que conta como nome reconhecido está [adiante](#quando-o-col-reconhece-um-nome). O motivo de cada regra e as alternativas recusadas estão em [Decisões da rotina Taxonomy](./decisoes-taxonomy.md).
 
 ### O caminho do nome
 
@@ -247,13 +247,20 @@ flowchart TD
     DES -->|Sim| ACE
     DES -->|Não| AMB["Base limpa: marca<br/>nome ambíguo"]
     N -->|"Só a espécie do<br/>nome infraespecífico"| ESP["Usa a espécie aceita<br/>e marca o nível"]
-    N -->|Não| G{"O GBIF reconhece<br/>o nome?"}
-
-    G -->|Sim| FORA["Base limpa: marca fora<br/>do catálogo nacional"]
-    G -->|Não| C{"Há uma só grafia parecida,<br/>com confirmação forte?"}
-    C -->|Sim| COR["Correção da grafia"]
+    N -->|Não| C{"Há uma só grafia parecida<br/>nos catálogos nacionais?"}
+    C -->|Não| G
+    C -->|"Sim, e só muda a terminação<br/>ou uma variante de grafia"| TX{"O COL tem as duas grafias<br/>como táxons diferentes?"}
+    TX -->|Não| COR["Correção da grafia"]
+    TX -->|Sim| G
+    C -->|"Sim, com outra diferença"| IG{"O COL tem a<br/>grafia original?"}
+    IG -->|Sim| G
+    IG -->|Não| CF{"Outro campo confirma<br/>a grafia nacional?"}
+    CF -->|Sim| COR
+    CF -->|Não| G
     COR --> ACE
-    C -->|Não| REJ["Rejeita e guarda<br/>a sugestão, se houver"]
+    G{"O COL reconhece<br/>o nome?"}
+    G -->|Sim| FORA["Base limpa: marca fora<br/>do catálogo nacional"]
+    G -->|Não| REJ["Rejeita e guarda<br/>a sugestão, se houver"]
 ```
 
 "Base limpa" e "Rejeita" indicam o efeito desta parte. O registro ainda passa pelos testes abaixo, e um só motivo basta para rejeitá-lo.
@@ -285,7 +292,7 @@ As contagens são da [medição da RAW](./pesquisa/medicao-da-raw.md), se sobrep
 
 | Regra | Situação | Tratamento | Rejeita? | Registros | Fonte |
 | --- | --- | --- | --- | ---: | --- |
-| T1 | Texto que declara ausência em nome, família ou reino, como `Indeterminada` e `Nada consta` | Vira vazio, por lista revisada pelo responsável | Não | não medido | Própria |
+| T1 | Texto que declara ausência em nome, família ou reino, como `Indeterminada`, `Nada consta` e `Incertae sedis` sozinho | Vira vazio, por lista revisada pelo responsável | Não | não medido | Própria |
 | T2 | Família antes do nome, inicial minúscula, espaços sobrando ou codificação corrompida | Padronização em `scientificName`, com a autoria mantida. O nome sem autoria, usado na busca, fica em campo separado | Não | 947 a 103.023 por defeito | bdc, `bdc_clean_names` |
 | T3 | Grafia de `kingdom`, `family` e `taxonRank`, como `Animallia`, `POACEAE` e `specie` | Padronização por lista revisada | Não | 308.231 em `kingdom` | Própria |
 | T4 | `scientificName` vazio, com `genus` e `specificEpithet` | Preenchimento | Não | 185.827 | Própria. O bdc só marca |
@@ -294,7 +301,7 @@ As contagens são da [medição da RAW](./pesquisa/medicao-da-raw.md), se sobrep
 | T7 | Mais de um aceito, ou nenhum | Desambigua por reino, família e autoria. Se não chegar a um só, deixa o aceito vazio e marca | Não | 53.276 | bdc, `bdc_query_names_taxadb`, sem a desambiguação |
 | T8 | Nome infraespecífico, e só a espécie está no catálogo | Usa a espécie aceita e marca "correspondência no nível de espécie" | Não | 82.421 | Própria |
 | T9 | Grafia parecida com a de um nome do catálogo | Corrige só com [confirmação forte](#quando-a-grafia-é-corrigida). Senão, guarda a sugestão | Não | 139.078 com candidata única | bdc, `bdc_query_names_taxadb`, com exigência maior |
-| T10 | Nome fora dos catálogos nacionais e não corrigido | Se o GBIF reconhece, marca "fora do catálogo nacional". Se não, rejeita | Só se o GBIF não reconhece | 1.084.797 | IBGE 2025, critério 6.2 |
+| T10 | Nome fora dos catálogos nacionais e não corrigido | Se o [COL reconhece](#quando-o-col-reconhece-um-nome), marca "fora do catálogo nacional". Se não, rejeita | Só se o COL não reconhece | 1.084.797 | IBGE 2025, critério 6.2 |
 | T11 | `genus` ou `specificEpithet` diverge do nome | Sinonímia não é problema. Campos que não formam nome reconhecido são corrigidos pelo nome. Se formam outra espécie, rejeita | Só no conflito real | 417.731 em `genus`, 91.383 no epíteto | Própria |
 | T12 | Família ou reino difere da referência | Preenche o vazio e corrige o inválido. Família válida é mantida e marcada "classificação diferente" | Só reino válido em conflito | 507.004 em `family`, 88 em `kingdom` | Própria |
 | T13 | Texto que não é nome nem declara ausência, como `Lixo ou Problemáticos` e `-48`, sem correção possível | Rejeita | Sim | até 109.307 em `kingdom` | Própria |
@@ -303,24 +310,60 @@ As contagens são da [medição da RAW](./pesquisa/medicao-da-raw.md), se sobrep
 
 Detalhes:
 
-- **Gênero ou família sem espécie:** a T10 também vale. `Astyanax sp.` é incompleto, não errado. Um gênero que nem os catálogos nem o GBIF reconhecem rejeita o registro.
-- **Grupo que os catálogos não cobrem**, como bactérias: segue a T10, com a marcação "grupo sem referência nacional".
+- **Gênero ou família sem espécie:** a T10 também vale. `Astyanax sp.` é incompleto, não errado. Um gênero que nem os catálogos nem o COL reconhecem rejeita o registro.
+- **Subfamília, tribo e afins:** aceitos com marca, mesmo fora das duas listas, se a terminação é a do nível (`-inae`, `-ini`, `-ina` e `-oidea` em animais; `-oideae`, `-eae` e `-inae` em plantas, algas e fungos) e a família do registro é reconhecida. Um nome que aparece na classificação superior dos catálogos conta como presente neles.
+- **Grupo que os catálogos não cobrem**, como bactérias: segue a T10, com a marcação "grupo sem referência nacional". Os reinos em que o COL divide as bactérias, como `Bacillati`, equivalem a `Bacteria`.
 - **`ssp.`** indica subespécie, não incerteza. O bdc trata como incerteza.
 - **Híbrido** é legítimo, e o sinal `×` permanece no nome.
-- **Só o epíteto**, como `carbo`: corrigido apenas se `genus` completar um nome reconhecido.
+- **Só o epíteto**, em minúscula: nunca é comparado sozinho com uma lista. Se for igual a `specificEpithet`, ou se este estiver vazio, forma a espécie com `genus`. Se for diferente, é o epíteto da subespécie e forma o nome com os três: `Glyphorynchus` + `spirurus` + `paraensis`. Vale se ao menos a espécie for reconhecida; senão, rejeita. Em plantas, algas e fungos, o nome abaixo de espécie só é montado com o termo de `taxonRank`, como `var.`. Se a palavra for igual a `genus`, é tratada como o gênero.
+- **`(Incertae sedis)` no meio do nome**, como em `Atheta (Incertae sedis) iheringi`: sai só do nome usado na busca.
 - **Epíteto igual ao gênero:** `Ameiva ameiva` é legítimo. `Miconia` + `Miconia` cai na T11.
 
 ### Quando a grafia é corrigida
 
-São três condições, todas obrigatórias:
+Sempre é preciso haver uma única candidata nos catálogos nacionais, com similaridade de pelo menos 0,9. O resto depende da diferença:
 
-1. O GBIF não reconhece o nome original.
-2. Há uma única candidata nos catálogos nacionais, com similaridade de pelo menos 0,9.
-3. Há uma destas confirmações:
-   - só muda a terminação de gênero gramatical do epíteto, como `Uranoscodon superciliosum` para `superciliosus`;
-   - outro campo do registro, como `genus` ou `specificEpithet`, traz a parte corrigida com a grafia da candidata.
+| Diferença para a candidata | Corrige quando | O que o COL impede |
+| --- | --- | --- |
+| Só a [terminação de gênero ou uma variante de grafia](#terminações-e-variantes-de-grafia), como `Uranoscodon superciliosum` para `superciliosus` | Sempre | A correção, se ele tiver as duas grafias como táxons diferentes |
+| Qualquer outra | Outro campo do registro, como `genus` ou `specificEpithet`, traz a parte corrigida com a grafia da candidata | A correção, se ele tiver a grafia original |
+
+O COL pode impedir uma correção, mas nunca a justifica. Quando ele diz que as duas grafias são o mesmo táxon, fora do primeiro caso, a grafia nacional fica só como sugestão.
 
 A família não serve de confirmação, porque espécies do mesmo gênero têm a mesma família: `Microlicia parviflora` e `parvifolia` passariam.
+
+### Quando o COL reconhece um nome
+
+[Decisão](https://github.com/edalcin/BiodiversidadeDB/issues/180). O motivo de cada item está em [Decisões sobre o nome reconhecido](./decisoes-nome-reconhecido.md).
+
+- **Lista:** Catalogue of Life eXtended Release, na edição anual, com a versão registrada em cada rodada. Códigos que não são nomes, como `BOLD:AEK8033`, são descartados ao carregar.
+- **Grafia:** igual, sem contar maiúsculas, acentos, autoria, subgênero, `×` e termo de nível. Também conta a que só difere na terminação de gênero ou em uma variante da tabela abaixo. Nesse caso, o registro leva uma marca própria, e a grafia do COL fica como sugestão.
+- **Situação do nome:** qualquer uma conta, até `ambiguous synonym` e `misapplied`. Ela fica registrada.
+- **Reino:** animal contra planta ou fungo impede o reconhecimento. Outra diferença, como um líquen em `Plantae`, só recebe a marca "classificação diferente". Se o nome existe em mais de um reino, vale o do registro. Sem reino no registro, conta como reconhecido.
+- **Infraespécie** de que o COL só tem a espécie: conta, com a marca "correspondência no nível de espécie".
+
+Reconhecido quer dizer que o nome existe. Não diz que a identificação está certa nem preenche o nome aceito.
+
+#### Terminações e variantes de grafia
+
+A lista é fechada. Animais seguem o Código Internacional de Nomenclatura Zoológica (ICZN); plantas, algas e fungos, o Código de Madri (ICN).
+
+| Diferença no epíteto | Exemplo | Animais | Plantas, algas e fungos |
+| --- | --- | --- | --- |
+| Terminação, só dentro do grupo: `-us/-a/-um`, `-er/-(e)ra/-(e)rum`, `-is/-e` | `superciliosum`, `superciliosus` | ICZN 31.2 e 34.2 | ICN 23.5 e 32.2 |
+| Terminação grega: `-os/-us`, `-on/-um` | `macrocarpon`, `macrocarpum` | não vale | ICN 53.2, Ex. 14 |
+| `-i/-ii`, `-ae/-iae`, `-orum/-iorum`, `-arum/-iarum` | `hayi`, `hayii` | ICZN 58.14 | ICN 60.8 |
+| `i` antes de `-ensis` ou `-anus` | `heringeranum`, `heringerianum` | ICZN 58.15 | ICN 60.8, só `-anus` |
+| `ae`, `oe` e `e` | `caespitosa`, `cespitosa` | ICZN 58.1 | ICN 61.2 |
+| `i`, `y`, `ei` e `j`; `u` e `v` | `maior`, `major` | ICZN 58.2 a 58.4 e 58.13 | ICN 60.5, 60.6 e 61.2 |
+| `c`, `k` e `ch`; `ct` e `t` | `pachychrus`, `pachycrus` | ICZN 58.5, 58.8 e 58.10 | ICN 61.2 |
+| `th` e `t`; `ph` e `f`; `rh` e `r` | `thibetanus`, `tibetanus` | ICZN 58.6, 58.9 e 58.11 | ICN 53.2, Ex. 14, e 61.2 |
+| Consoante simples ou dupla | `belottii`, `bellottii` | ICZN 58.7 | ICN 61.2 |
+| `-ae-` no lugar da vogal de ligação `-i-` | `cannaefolia`, `cannifolia` | não vale | ICN 60.11 |
+| Hífen | `luteo-rubra`, `luteorubra` | não vale | ICN 60.12 |
+| `u` no lugar de `ue`, vindo de `ü` | `mulleri`, `muelleri` | não vale | ICN 60.7 |
+
+Os códigos exigem ainda a mesma origem e significado (ICZN 58) ou o mesmo tipo (ICN 61.2), o que um programa não confere. Por isso a correção pede candidata única, respeita os táxons diferentes do COL e deixa rastro. `Euphorbia peplis` e `peplus`, espécies distintas, não entram: `-is` e `-us` são de grupos diferentes.
 
 ### Exemplos resolvidos
 
@@ -332,9 +375,11 @@ O destino supõe que o registro passa em todos os outros testes.
 | Nome vazio, `genus` = `Aedes`, `specificEpithet` = `aegypti` | `scientificName` é preenchido com `Aedes aegypti` | T4 | Base limpa |
 | `Lathyrus cf. linearifolius` | Vale só até `Lathyrus`; `cf.` é copiado para `identificationQualifier` | T5, T14 | Base limpa, identificação incerta |
 | `Melipona seminigra abunensis` | O nome aceito é o da espécie | T8 | Base limpa, correspondência no nível de espécie |
-| `Uranoscodon superciliosum`, se o GBIF não o reconhece | Vira `Uranoscodon superciliosus`, porque só muda a terminação | T9 | Base limpa, com rastro da correção |
-| `Bufo marinus`, se o GBIF o reconhece | Nada muda | T10 | Base limpa, fora do catálogo nacional |
-| `Erytholamprus`, sem outro campo que confirme, se o GBIF não o reconhece | Guarda a sugestão `Erythrolamprus` | T9, T10 | Base de rejeitados |
+| `Uranoscodon superciliosum` | Vira `Uranoscodon superciliosus`, porque só muda a terminação | T9 | Base limpa, com rastro da correção |
+| `paraensis`, com `genus` = `Glyphorynchus` e `specificEpithet` = `spirurus` | `scientificName` vira `Glyphorynchus spirurus paraensis` | T2 | Base limpa |
+| `Microlicia parviflora`, parecido com `parvifolia` | Nada muda, porque o COL tem a grafia original | T9, T10 | Base limpa, fora do catálogo nacional |
+| `Bufo marinus`, se o COL o reconhece | Nada muda | T10 | Base limpa, fora do catálogo nacional |
+| `Erytholamprus`, sem outro campo que confirme, se o COL não o reconhece | Guarda a sugestão `Erythrolamprus` | T9, T10 | Base de rejeitados |
 | `Ocotea pulchella`, com `genus` = `Mespilodaphne` | Nada muda, porque a sinonímia explica | T11 | Base limpa |
 | `Artibeus jamaicensis`, com `specificEpithet` = `planirostris` | Não se sabe qual espécie vale | T11 | Base de rejeitados |
 | `Gonatodes humeralis`, com `family` = `Gekkonidae` | A família é mantida | T12 | Base limpa, classificação diferente |
