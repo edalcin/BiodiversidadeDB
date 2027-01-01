@@ -15,6 +15,9 @@ vendor/
 # Download cache
 cache/
 
+# Dados de referência da limpeza (REF_DIR, nunca versionados)
+dados-de-referencia/
+
 # Logs & OS artifacts
 *.log
 .DS_Store

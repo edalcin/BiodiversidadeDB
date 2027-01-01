@@ -9,7 +9,7 @@ status: draft
 
 Especificação, ainda em andamento, das rotinas que vão testar, corrigir e classificar as ocorrências depois da carga. Nada foi implementado no programa. Uma prévia da base limpa, feita com código descartável, aparece no [dashboard](https://web.dalc.in/BiodiversidadeDB/); o que ela revelou está em [Próximos passos](../docs/proximosPassos.md#prévia-da-base-limpa). As decisões ficam nos tickets do [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137).
 
-- [Processo](./processo.md) - Diagramas do fluxo, onde fica cada teste, o destino de cada registro, as regras das rotinas Taxonomy, Space e Time, as coletas numeradas, o seu identificador, a propagação entre duplicatas, os testes da consolidação, os níveis de qualidade, as bases geradas, a curadoria dos rejeitados, o relatório de rodada, o relatório para o curador, o relatório para o catálogo e a validação das regras.
+- [Processo](./processo.md) - Diagramas do fluxo, onde fica cada teste, o destino de cada registro, as regras das rotinas Taxonomy, Space e Time, as coletas numeradas, o seu identificador, a propagação entre duplicatas, os testes da consolidação, os níveis de qualidade, as bases geradas, a curadoria dos rejeitados, o relatório de rodada, o relatório para o curador, o relatório para o catálogo, a validação das regras e os comandos.
 - [Decisões da rotina Taxonomy](./decisoes-taxonomy.md) - Evidência, alternativas recusadas, motivo e consequências de cada decisão.
 - [Decisões sobre o nome reconhecido](./decisoes-nome-reconhecido.md) - O mesmo, para o que conta como nome reconhecido pelo Catalogue of Life e as variantes de grafia aceitas.
 - [Decisões sobre a separação entre nome e autoria](./decisoes-nome-autoria.md) - O mesmo, para a leitura do nome, a fórmula de híbrido e o destino da autoria.
@@ -28,6 +28,7 @@ Especificação, ainda em andamento, das rotinas que vão testar, corrigir e cla
 - [Decisões sobre as listas de equivalências](./decisoes-listas.md) - O mesmo, para como as grafias são reunidas, revisadas e usadas.
 - [Decisões sobre os dados de referência](./decisoes-dados-de-referencia.md) - O mesmo, para onde ficam a lista de nomes e os dados geográficos, e como a versão é fixada e registrada.
 - [Decisões sobre a validação das regras](./decisoes-validacao.md) - O mesmo, para os casos de teste, a amostra conferida pelo responsável e a parada da rodada.
+- [Decisões sobre comandos e configuração](./decisoes-comandos.md) - O mesmo, para o programa, os subcomandos, os caminhos, a simulação e os códigos de saída.
 - [Glossário](./CONTEXT.md) - Base RAW, rotina de limpeza, coleta numerada, duplicata de herbário, registro incompleto, registro rejeitado e registro fora de escopo.
 - [ADR 0001: rastro das alterações em dois níveis](./adr/0001-rastro-em-dois-niveis.md) - Correções por ocorrência, padronizações em resumo.
 - [ADR 0002: GBIF só como diagnóstico dos nomes](./adr/0002-gbif-so-como-diagnostico.md) - Os catálogos nacionais definem o nome aceito.

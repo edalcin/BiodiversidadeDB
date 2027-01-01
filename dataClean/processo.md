@@ -1,13 +1,13 @@
 ---
 type: Reference
 title: "Processo de limpeza e qualificação das ocorrências"
-description: "Diagramas do fluxo das rotinas Taxonomy, Space e Time, da consolidação e dos seus testes, das coletas numeradas e do seu identificador, da propagação entre duplicatas, dos níveis de qualidade, das bases geradas, da curadoria dos rejeitados, do relatório de rodada, do relatório para o curador, da validação das regras e do destino de cada registro."
+description: "Diagramas do fluxo das rotinas Taxonomy, Space e Time, da consolidação e dos seus testes, das coletas numeradas e do seu identificador, da propagação entre duplicatas, dos níveis de qualidade, das bases geradas, da curadoria dos rejeitados, do relatório de rodada, do relatório para o curador, da validação das regras, dos comandos e do destino de cada registro."
 status: draft
 ---
 
 # Processo de limpeza e qualificação das ocorrências
 
-Este documento mostra só o que já foi decidido no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137). As rotinas ainda não foram implementadas. As regras de Taxonomy, Space, Time e da consolidação já estão definidas, inclusive as das coletas numeradas. O contrato das [bases geradas](#as-bases-geradas), os [níveis de qualidade](#níveis-de-qualidade), a [curadoria dos rejeitados](#curadoria-dos-rejeitados) e o [relatório de rodada](#o-relatório-de-rodada) também. O [relatório para o curador](#o-relatório-para-o-curador) também está definido, assim como a [validação das regras](#como-as-regras-são-validadas). A especificação vai até a constatação e a organização dos problemas: a revisão por especialistas é um trabalho posterior, fora deste processo. Os termos estão no [glossário](./CONTEXT.md).
+Este documento mostra só o que já foi decidido no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137). As rotinas ainda não foram implementadas. As regras de Taxonomy, Space, Time e da consolidação já estão definidas, inclusive as das coletas numeradas. O contrato das [bases geradas](#as-bases-geradas), os [níveis de qualidade](#níveis-de-qualidade), a [curadoria dos rejeitados](#curadoria-dos-rejeitados) e o [relatório de rodada](#o-relatório-de-rodada) também. O [relatório para o curador](#o-relatório-para-o-curador) também está definido, assim como a [validação das regras](#como-as-regras-são-validadas) e os [comandos e a configuração](#comandos-e-configuração). A especificação vai até a constatação e a organização dos problemas: a revisão por especialistas é um trabalho posterior, fora deste processo. Os termos estão no [glossário](./CONTEXT.md).
 
 A divisão em Taxonomy, Space e Time segue o pacote bdc (Ribeiro et al. 2022, p. 1422). O IBGE 2025 avalia os registros nas mesmas três dimensões (p. 12).
 
@@ -1391,6 +1391,71 @@ Uma regra está fora da faixa quando os registros que ela altera ou reprova vari
 ### O que é medido
 
 Cada rodada registra, por regra, os registros atingidos, alterados, marcados e reprovados, e, por comando, o tempo e o tamanho das bases. Tempo e tamanho não param a rodada.
+
+## Comandos e configuração
+
+[Decisão](https://github.com/edalcin/BiodiversidadeDB/issues/167). O processo é um segundo programa, o `dataclean`, em `dataClean/`. O programa de carga não muda. O motivo de cada escolha está em [Decisões sobre comandos e configuração](./decisoes-comandos.md).
+
+```mermaid
+flowchart TD
+    CARGA(["Carga da RAW"]) --> CAND["dataclean candidatas"]
+    REF["dataclean referencias<br/>na primeira vez e a cada<br/>troca de versão"] --> ROT
+    CAND --> REV["O responsável revisa as listas"]
+    REV --> ROT["dataclean taxonomy, space, time"]
+    ROT --> CON["dataclean consolidar"]
+    ROT -.->|"número fora do esperado"| PAR["Rodada parada: código 7"]
+    CON -.->|"número fora do esperado"| PAR
+    PAR -.->|"o responsável aceita"| ACE["dataclean aceitar"]
+    ROT -.-> AMO["dataclean amostra"]
+    CON -.-> AMO
+    CON -.-> CUR["dataclean relatorio-curador"]
+    ROT -.-> CAT["dataclean relatorio-catalogo<br/>usa a base da Taxonomy"]
+```
+
+| Subcomando | O que faz | Alvo | `-dry-run` | Exige `WEB_DIR` |
+| --- | --- | --- | --- | --- |
+| `referencias` | Baixa e confere os dados de referência | não tem | não | não |
+| `candidatas` | Acrescenta grafias pendentes às listas | não tem | não | não |
+| `taxonomy`, `space`, `time` | As três rotinas | não tem | sim | sim |
+| `consolidar` | Gera a base limpa e a de rejeitados | não tem | sim | sim |
+| `amostra` | Gera a amostra para o responsável conferir | regras ou `-todos` | não | não |
+| `aceitar` | Conclui uma rodada parada, sem processar de novo | `taxonomy`, `space`, `time`, `consolidar` ou `-todos` | não | sim |
+| `relatorio-curador` | Relatório para os curadores | conjuntos de dados ou `-todos` | não | sim |
+| `relatorio-catalogo` | Relatórios para a Flora e a Fauna | não tem | não | sim |
+
+Todos aceitam `-config`, `-log-level` e `-version`. Compilação: `go build -o bin/dataclean ./dataClean`.
+
+### Caminhos
+
+Vêm do mesmo `.env` da carga.
+
+| Variável | Conteúdo | Padrão |
+| --- | --- | --- |
+| `DB_PATH` | Base RAW | `./biodiversidade.duckdb` |
+| `CLEAN_DIR` | Bases geradas | pasta da RAW |
+| `REF_DIR` | Dados de referência, fora do git | `./dados-de-referencia` |
+| `REF_COPY_DIR` | Cópia privada no servidor, opcional | vazio |
+| `WEB_DIR` | Pasta do servidor web, com as subpastas `rodadas/`, `curadores/` e `catalogo/` | vazio |
+
+Os arquivos versionados são lidos do disco, na pasta `dataClean/`: o manifesto `referencias.csv`, as listas, `faixas.csv` e a validação. Uma edição vale na próxima rodada, sem recompilar.
+
+### O que o operador ajusta
+
+Só as exceções de faixa de parada por regra, em `faixas.csv`, cada uma com o motivo. Limiares das regras, tamanho da amostra e mínimos das candidatas ficam no código.
+
+`-dry-run` processa todas as regras em um arquivo temporário, mostra o resumo por regra no terminal e apaga o arquivo. Não substitui a base e não publica.
+
+### Códigos de saída
+
+| Código | Significado |
+| ---: | --- |
+| 0 | Sucesso |
+| 2 | Configuração inválida, inclusive `WEB_DIR` inacessível |
+| 3 | Falha no download dos dados de referência |
+| 5 | Erro do DuckDB |
+| 6 | Requisito não atendido: dado de referência ou base de rotina ausente ou incompatível |
+| 7 | Rodada parada, aguardando `aceitar` |
+| 130 | Interrompido |
 
 ## Tamanho do problema
 
