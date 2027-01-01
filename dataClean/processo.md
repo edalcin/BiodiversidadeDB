@@ -356,6 +356,9 @@ flowchart TD
     P -->|"Vazio ou não<br/>reconhecido"| V{"O que indicam<br/>a UF e o ponto?"}
     V -->|Brasil| BR
     V -->|Outro país| FE
+    V -->|"Só há ponto, no mar,<br/>fora do Brasil"| V2{"Uma única troca de sinal ou<br/>de eixo leva ao Brasil?"}
+    V2 -->|Não| FE
+    V2 -->|Sim| RS["Rejeita por coordenada<br/>suspeita e guarda a sugestão"]
     V -->|"Um contradiz<br/>o outro"| RC
     V -->|"Não há UF<br/>nem ponto"| V1{"O campo tem texto<br/>sem sentido?"}
     V1 -->|Sim| RT["Rejeita"]
@@ -407,6 +410,7 @@ As contagens são da [medição da RAW](./pesquisa/medicao-da-raw.md), se sobrep
 Detalhes:
 
 - **S2 e S3, rejeição por conflito:** país e ponto que se contradizem vão para a curadoria com esse motivo, e não como fora de escopo.
+- **S3, ponto no mar sem país nem UF:** a mais de 0,1 grau do Brasil e do mar brasileiro, o registro está fora de escopo. Se exatamente uma troca de sinal ou de eixo leva o ponto ao Brasil, é rejeitado por coordenada suspeita, com a sugestão, e gera caso para a curadoria. A troca não é aplicada, porque falta a UF que a confirmaria ([decisão](./decisoes-space.md#14-ponto-no-mar-fora-do-brasil-sem-país-nem-uf)).
 - **S11, desmembramento:** vale para `Goiás` com ponto em Tocantins e `Mato Grosso` com ponto em Mato Grosso do Sul. Space não lê a data, então a exceção alcança também registros recentes.
 - **S16 prevalece sobre a S14:** uma sede municipal é só marcada enquanto a coordenada não estiver entre as 1% mais frequentes.
 - **S16, limite:** é o percentil 99 das coordenadas distintas, recalculado a cada rodada, depois das correções e sem os valores esvaziados. Na medição, equivalia a 93 registros. Vazios intraurbanos não contam como área urbana.
@@ -439,6 +443,8 @@ O destino supõe que o registro passa em todos os outros testes.
 | Sem coordenada decimal, `23° 23' 6" S` / `51° 4' 33" W`, UF `Paraná` | A coordenada é preenchida | S8 | Base limpa, com rastro do preenchimento |
 | País `Paraguai`, código `PA` | O código é corrigido para `PY` | S4, S2 | Base de rejeitados, fora de escopo |
 | País `?`, UF `Bahia`, ponto na Bahia | O país é corrigido para Brasil | S1, S3 | Base limpa |
+| Sem país nem UF, ponto `-62.1` / `-58.3333`, na Antártica | Nenhuma troca leva ao Brasil | S3 | Base de rejeitados, fora de escopo |
+| Sem país nem UF, `-47.9371` / `-15.9719`, município `Reserva da Marinha` | A troca de eixos leva a Brasília, mas não há UF para confirmar. Guarda a sugestão | S3, S10 | Base de rejeitados, coordenada suspeita |
 | UF `Goiás`, ponto em Tocantins | Nada muda | S11 | Base limpa, com marcação |
 | Município `Recife`, ponto em Passira | Nada muda | S12 | Base limpa, ponto e município divergem |
 | UF `Bahia`, ponto `-10.8339` / `-52.8731`, no centro do Brasil | A coordenada vira vazio | S15 | Base limpa, sem coordenada |

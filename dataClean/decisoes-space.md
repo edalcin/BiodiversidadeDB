@@ -204,6 +204,31 @@ Regras S16 e S17.
 
 **Consequências.** Diverge do IBGE, que usou a BC250. Pontos em baías ficam fora do polígono do Brasil nas duas bases; a margem de 0,1 grau cobre os próximos da costa.
 
+## 14. Ponto no mar fora do Brasil, sem país nem UF
+
+Decisão de 2027-01-01, no ticket [Definir o destino do ponto no mar fora do Brasil, sem país nem UF](https://github.com/edalcin/BiodiversidadeDB/issues/165).
+
+**Evidência.** São 1.545 registros em 435 pontos, medidos na prévia da base limpa, com a lista de países ainda provisória.
+
+| Distância do Brasil e do mar brasileiro | Registros |
+| --- | ---: |
+| Até 0,1 grau | 2 |
+| De 0,1 a 20 graus | 324 |
+| Mais de 20 graus | 1.219 |
+
+A maioria das localidades é da Antártica, como `Baía do Almirantado, Ilha Rei George` (466 registros). Há também Uruguai, Caribe e dorsais do Atlântico. Em 203 registros (87 pontos), exatamente uma troca de sinal ou de eixo leva o ponto ao Brasil. Em 149 deles a troca é de eixo, como em fungos coletados em Brasília.
+
+| Opção | `judge` |
+| --- | ---: |
+| **Adotada:** fora de escopo, salvo se uma única troca leva ao Brasil | 0,89 |
+| Todos fora de escopo | 0,06 |
+| Todos rejeitados por suspeita | 0,03 |
+| Manter na base limpa, com marca | 0,02 |
+
+**Motivo.** O que está fora de escopo não gera caso para a curadoria. Sem a exceção, coletas brasileiras com os eixos trocados sumiriam sem revisão. Se todos fossem suspeitos, a curadoria receberia centenas de coletas da Antártica que estão corretas.
+
+**Consequências.** A troca fica só como sugestão, porque a S10 exige a UF declarada. Com mais de uma troca possível (7 registros), vale fora de escopo. Os 2 pontos a até 0,1 grau contam como Brasil, pela margem da S11. Parte dos registros traz o país no texto, como `Península Antártica`: quando a lista o reconhecer, vale a S2. Regras S3 e S10.
+
 ## Deduções das regras acima
 
 Não foram perguntas separadas. Foram apresentadas no resumo final e aprovadas pelo responsável.
@@ -220,7 +245,6 @@ Não foram perguntas separadas. Foram apresentadas no resumo final e aprovadas p
 
 - **Medir** quantos registros cada regra altera e rejeita.
 - **Montar as listas** de grafias de país, UF e município e de pontos típicos do centro do Brasil, para revisão.
-- **Definir o caso** do ponto em mar fora do Brasil, sem país nem UF declarados.
 - **Guardar os dados de referência:** local, versão e licenças ainda não confirmadas (BC250, Sistema Costeiro-Marinho, Áreas Urbanizadas e GRSciColl).
 
 ## Fontes
