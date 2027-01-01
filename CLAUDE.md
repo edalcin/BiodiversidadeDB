@@ -94,7 +94,7 @@ Ver `docs/arquitetura.md` para os diagramas C4. Ver `docs/adr/` para as decisõe
 ## Regras de transformação de `taxon` (fauna/flora)
 
 - **Filtro de rank**: aceitar somente `ESPECIE`, `SUB_ESPECIE`, `VARIEDADE`, `FORMA` (PT) ou `SPECIES`, `SUBSPECIES`, `VARIETY`, `FORM` (EN), case-insensitive. Grupos supra-específicos rejeitados (`internal/ingest/taxa_transform.go:shouldKeepTaxon`).
-- **Extensões normalizadas**: `distribution.txt`, `vernacularname.txt`, `speciesprofile.txt`, `resourcerelationship.txt`, `reference.txt`, `typesandspecimen.txt` viram tabelas próprias (`taxon_*`), FK `taxonID`, com a mesma lógica de merge/dedup de antes.
+- **Extensões normalizadas**: `distribution.txt`, `vernacularname.txt`, `speciesprofile.txt`, `resourcerelationship.txt`, `reference.txt`, `typesandspecimen.txt` viram tabelas próprias (`taxon_*`), FK `taxonID`, com a mesma lógica de merge/dedup de antes. A Flora publica forma de vida, hábitat e vegetação em um JSON na coluna `lifeForm` de `speciesprofile.txt`; a vegetação vai para `taxon_distribution` (`parseFloraProfile`).
 - **IDs**: `taxonID` e as referências a outros táxons levam prefixo de origem, `P` (flora) ou `A` (fauna) (`prefixTaxonIDs`).
 - **Campos computados**: `canonicalName` (`genus + specificEpithet [+ infraspecificEpithet]`), `flatScientificName` (`scientificName` lowercase + strip non-alphanum).
 - **Schema-alvo**: colunas fixas Darwin Core em `internal/duckstore/schema.go` (ver [ADR 0003](docs/adr/0003-esquema-fixo-darwin-core.md)).

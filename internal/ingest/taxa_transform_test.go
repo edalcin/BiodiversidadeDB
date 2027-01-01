@@ -308,3 +308,54 @@ func TestPrefixTaxonIDs(t *testing.T) {
 		t.Errorf("doc = %v, want %v", doc, want)
 	}
 }
+
+// The text is the one Flora publishes: a JSON object in the lifeForm column.
+func TestEnrichTaxonDocFloraProfile(t *testing.T) {
+	const full = `{"lifeForm":["Arbusto","Árvore"],"habitat":["Rupícola","Terrícola"],"vegetationType":["Campinarana","Floresta Ombrófila (= Floresta Pluvial)"]}`
+	cases := []struct {
+		name                   string
+		profile                string
+		distribution           []map[string]string
+		lifeForm, habitat, veg []string
+		occurrence             []string
+		wantProfile, wantDist  bool
+	}{
+		{"all attributes, with distribution", full, []map[string]string{{"locationID": "BR-AM"}},
+			[]string{"Arbusto", "Árvore"}, []string{"Rupícola", "Terrícola"},
+			[]string{"Campinarana", "Floresta Ombrófila (= Floresta Pluvial)"}, []string{"BR-AM"}, true, true},
+		{"vegetation without distribution rows", full, nil,
+			[]string{"Arbusto", "Árvore"}, []string{"Rupícola", "Terrícola"},
+			[]string{"Campinarana", "Floresta Ombrófila (= Floresta Pluvial)"}, nil, true, true},
+		{"life form only", `{"lifeForm":["Erva"]}`, nil, []string{"Erva"}, nil, nil, nil, true, false},
+		{"vegetation only", `{"vegetationType":["Restinga"]}`, nil, nil, nil, []string{"Restinga"}, nil, false, true},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			doc := map[string]any{}
+			enrichTaxonDoc(doc, &taxonExtensions{
+				Distribution:   c.distribution,
+				SpeciesProfile: []map[string]string{{"lifeForm": c.profile}},
+			})
+			prof, hasProfile := doc["speciesprofile"].(map[string]any)
+			dist, hasDist := doc["distribution"].(map[string]any)
+			if hasProfile != c.wantProfile || hasDist != c.wantDist {
+				t.Fatalf("profile=%v distribution=%v, want %v and %v", hasProfile, hasDist, c.wantProfile, c.wantDist)
+			}
+			inner, _ := prof["lifeForm"].(map[string]any)
+			for _, f := range []struct {
+				field string
+				got   any
+				want  []string
+			}{
+				{"lifeForm", inner["lifeForm"], c.lifeForm},
+				{"habitat", inner["habitat"], c.habitat},
+				{"vegetationType", dist["vegetationType"], c.veg},
+				{"occurrence", dist["occurrence"], c.occurrence},
+			} {
+				if got, _ := f.got.([]string); !reflect.DeepEqual(got, f.want) {
+					t.Errorf("%s = %q, want %q", f.field, got, f.want)
+				}
+			}
+		})
+	}
+}

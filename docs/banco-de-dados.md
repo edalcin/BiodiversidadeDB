@@ -95,7 +95,10 @@ erDiagram
 
 - **`occurrence` não tem chave para `taxon`.** O `taxonID` de uma ocorrência é o publicado pela coleção. Para cruzar, use o nome, como nos exemplos.
 - **Um nome pode aparecer mais de uma vez em `taxon`.** Há homônimos e sinônimos com o mesmo `canonicalName`. Filtre por `taxonomicStatus` e `taxonRank`, e confira contagens que dependam do cruzamento.
-- **Endemismo e domínios existem só para a Flora e Funga.** No arquivo da Fauna, `endemism` e `phytogeographicDomains` ficam vazios.
+- **Endemismo, domínios e vegetação existem só para a Flora e Funga.** No arquivo da Fauna, `endemism`, `phytogeographicDomains` e `vegetationType` ficam vazios.
+- **`habitat` muda de sentido entre as bases.** Na Flora, é o substrato, como `Terrícola` e `Rupícola`. Na Fauna, reúne ambiente e microambiente, como `MARINHO` e `FOSSORIAL`.
+- **Táxon em `taxon_distribution` pode não ter estado.** Na Flora, a linha também existe quando só a vegetação foi informada.
+- **Bancos com a Flora carregada antes de 2027-01-01 têm `lifeForm` errado.** A coluna guarda pedaços de JSON, e `habitat` e `vegetationType` ficam vazios na Flora. A correção só chega ao banco quando uma versão nova da Flora é carregada, porque a carga ignora a versão que já está nele.
 - **`country` e `stateProvince` seguem a grafia de cada coleção.** `Brasil`, `Brazil` e `BRASIL` convivem.
 - **Datas só com ano viram 1º de janeiro.** Datas erradas na origem também permanecem: na carga de demonstração, a mais antiga é do ano 1010.
 - **`eventDate` pode estar vazio mesmo com `year` preenchido.** São 2.467.481 registros. Use `coalesce(year, year(eventDate))` para o ano da coleta. Outros problemas estão medidos em [Problemas da base RAW](../dataClean/pesquisa/medicao-da-raw.md).

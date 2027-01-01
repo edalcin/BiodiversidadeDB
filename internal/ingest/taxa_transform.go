@@ -1,6 +1,7 @@
 package ingest
 
 import (
+	"encoding/json"
 	"strings"
 )
 
@@ -157,7 +158,8 @@ func normalizeVernacular(rows []map[string]string) []map[string]any {
 }
 
 // normalizeSpeciesProfile collapses one or more rows into { lifeForm: { lifeForm[], habitat[] } }.
-// Splits multi-value fields by ; or ,
+// Splits multi-value fields by ; or , except for Flora, which publishes a JSON object
+// in the lifeForm column (see parseFloraProfile).
 func normalizeSpeciesProfile(rows []map[string]string) map[string]any {
 	if len(rows) == 0 {
 		return nil
@@ -165,6 +167,12 @@ func normalizeSpeciesProfile(rows []map[string]string) map[string]any {
 	lifeForms := newStringSet()
 	habitats := newStringSet()
 	for _, r := range rows {
+		if p, ok := parseFloraProfile(r["lifeForm"]); ok {
+			lifeForms.AddAll(p.LifeForm)
+			habitats.AddAll(p.Habitat)
+			habitats.AddAll(splitMulti(r["habitat"]))
+			continue
+		}
 		for _, v := range splitMulti(r["lifeForm"]) {
 			lifeForms.Add(v)
 		}
@@ -183,6 +191,48 @@ func normalizeSpeciesProfile(rows []map[string]string) map[string]any {
 		inner["habitat"] = habitats.Slice()
 	}
 	return map[string]any{"lifeForm": inner}
+}
+
+// floraProfile is the JSON object that Flora e Funga do Brasil publishes in the
+// lifeForm column of speciesprofile.txt. Any of the three keys may be missing.
+type floraProfile struct {
+	LifeForm       []string `json:"lifeForm"`
+	Habitat        []string `json:"habitat"`
+	VegetationType []string `json:"vegetationType"`
+}
+
+// parseFloraProfile reports false when s is not that JSON object.
+func parseFloraProfile(s string) (floraProfile, bool) {
+	var p floraProfile
+	s = strings.TrimSpace(s)
+	if !strings.HasPrefix(s, "{") || json.Unmarshal([]byte(s), &p) != nil {
+		return floraProfile{}, false
+	}
+	return p, true
+}
+
+// addProfileVegetation puts the vegetation types found in the species profile
+// into dist, where the schema keeps them. It creates dist for a taxon that has
+// vegetation types but no distribution rows.
+func addProfileVegetation(dist map[string]any, rows []map[string]string) map[string]any {
+	vegetation := newStringSet()
+	if dist != nil {
+		existing, _ := dist["vegetationType"].([]string)
+		vegetation.AddAll(existing)
+	}
+	for _, r := range rows {
+		if p, ok := parseFloraProfile(r["lifeForm"]); ok {
+			vegetation.AddAll(p.VegetationType)
+		}
+	}
+	if vegetation.Empty() {
+		return dist
+	}
+	if dist == nil {
+		dist = map[string]any{}
+	}
+	dist["vegetationType"] = vegetation.Slice()
+	return dist
 }
 
 // prefixTaxonIDs adds prefix to the taxon's ID and to every reference to
@@ -343,7 +393,7 @@ func enrichTaxonDoc(doc map[string]any, te *taxonExtensions) {
 	if te == nil {
 		return
 	}
-	if dist := normalizeDistribution(te.Distribution); dist != nil {
+	if dist := addProfileVegetation(normalizeDistribution(te.Distribution), te.SpeciesProfile); dist != nil {
 		doc["distribution"] = dist
 	}
 	if vern := normalizeVernacular(te.Vernacular); vern != nil {
@@ -383,6 +433,12 @@ func (s *stringSet) Add(v string) {
 	}
 	s.idx[v] = len(s.list)
 	s.list = append(s.list, v)
+}
+
+func (s *stringSet) AddAll(values []string) {
+	for _, v := range values {
+		s.Add(v)
+	}
 }
 
 func (s *stringSet) Empty() bool { return len(s.list) == 0 }

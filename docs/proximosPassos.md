@@ -55,10 +55,9 @@ Falta definir, em outro esforço, como os especialistas registram as decisões e
 
 Última etapa de qualidade, em fase de decisão desde 2027-01-01: conferir se cada atributo que a Flora e Funga e o Catálogo da Fauna declaram para uma espécie tem ao menos uma ocorrência que o comprove, com relatório de inconsistências por espécie. As decisões ficam no [mapa da verificação](https://github.com/edalcin/BiodiversidadeDB/issues/168), com 11 tickets.
 
-Tickets livres:
+Ticket livre: [Definir como a ocorrência é ligada à espécie](https://github.com/edalcin/BiodiversidadeDB/issues/171).
 
-1. [Corrigir a leitura de forma de vida, hábitat e vegetação da Flora](https://github.com/edalcin/BiodiversidadeDB/issues/169): a carga quebra o JSON dessas colunas nas vírgulas.
-2. [Definir como a ocorrência é ligada à espécie](https://github.com/edalcin/BiodiversidadeDB/issues/171)
+**Leitura da Flora corrigida no código em 2027-01-01, banco atual ainda não atualizado** ([ticket](https://github.com/edalcin/BiodiversidadeDB/issues/169)). A carga quebrava nas vírgulas o JSON com forma de vida, hábitat e vegetação. Os valores corretos estão em uma cópia das tabelas de táxon, em `G:\temp\perfil-flora\taxon-corrigido.duckdb`. O banco recebe a correção quando a Flora for carregada em uma versão diferente da 393.434: com a mesma versão, a carga ignora a fonte. A leitura do arquivo publicado ainda não foi testada, porque o IPT do JBRJ estava fora do ar.
 
 A pesquisa [Levantar o que cada atributo declarado significa e como outros projetos o conferem](https://github.com/edalcin/BiodiversidadeDB/issues/170) foi iniciada na abertura do mapa.
 
