@@ -119,7 +119,7 @@ Grafias de país e estado ficam como cada coleção as publicou. A lista complet
 
 ## Em preparação: limpeza e retorno às coleções
 
-Estas etapas ainda estão em especificação e **não existem no programa**. O [dashboard](https://web.dalc.in/BiodiversidadeDB/) mostra uma prévia da limpeza, feita com código de teste:
+Estas etapas já estão especificadas, mas **não existem no programa**. O [dashboard](https://web.dalc.in/BiodiversidadeDB/) mostra uma prévia da limpeza, feita com código de teste:
 
 - **Limpeza das ocorrências:** rotinas que testam e corrigem nomes, locais e datas, sem alterar a base original. Amostras da mesma coleta guardadas em herbários diferentes ajudam a completar e corrigir umas às outras.
 - **Relatório para os curadores:** um comando separado e opcional vai gerar, para cada coleção brasileira, um relatório com o que deveria ser corrigido ou acrescentado nos dados da sua coleção. O objetivo é que a correção seja feita na fonte e chegue a todos que usam esses dados.
@@ -241,7 +241,7 @@ go vet ./...
 - [Harmonizações](docs/harmonizacoes-darwin-core.md): o que muda em cada registro.
 - [Arquitetura](docs/arquitetura.md): diagramas, etapas e falhas.
 - [Decisões de arquitetura](docs/adr/index.md): os motivos das escolhas.
-- [Limpeza das ocorrências](dataClean/index.md): especificação em andamento e problemas medidos na base.
+- [Limpeza das ocorrências](dataClean/index.md): especificação aprovada, ainda sem código, e problemas medidos na base.
 - [Glossário](CONTEXT.md): termos do projeto.
 - [Próximos passos](docs/proximosPassos.md): estado atual e pendências.
 

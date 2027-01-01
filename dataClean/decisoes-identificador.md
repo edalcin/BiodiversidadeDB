@@ -128,4 +128,4 @@ Não foram perguntas separadas. Foram apresentadas no resumo final e aprovadas p
 ## O que ainda falta
 
 - **Medir** com as regras C6 a C9 aplicadas e os valores já tratados pelas rotinas.
-- **Definir** onde a coluna e as marcas ficam, no ticket [Definir o contrato das bases geradas pelas rotinas](https://github.com/edalcin/BiodiversidadeDB/issues/147).
+- **Definir** onde a coluna e as marcas ficam: decidido depois, em [Decisões sobre as bases geradas](./decisoes-bases.md).

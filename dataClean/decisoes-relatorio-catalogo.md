@@ -134,7 +134,7 @@ Não foram perguntas separadas. Foram apresentadas no resumo final e aprovadas p
 ## O que ainda falta
 
 - **Recontar** os grupos com as variantes dos códigos e os nomes já limpos pela rotina Taxonomy, na implementação.
-- **Nome e parâmetros do comando:** ticket [Definir comandos, parâmetros e configuração](https://github.com/edalcin/BiodiversidadeDB/issues/167).
+- **Nome e parâmetros do comando:** definidos em [Decisões sobre comandos e configuração](./decisoes-comandos.md).
 
 ## Fontes
 

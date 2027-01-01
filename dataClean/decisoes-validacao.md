@@ -156,5 +156,5 @@ Não foram perguntas separadas. Foram apresentadas no resumo final e aprovadas p
 
 ## O que ainda falta
 
-- **Nomes dos comandos** para gerar a amostra e aceitar os números novos: [Definir comandos, parâmetros e configuração](https://github.com/edalcin/BiodiversidadeDB/issues/167).
+- **Nomes dos comandos** para gerar a amostra e aceitar os números novos: definidos em [Decisões sobre comandos e configuração](./decisoes-comandos.md).
 - **Escrever os casos e conferir as amostras**, na implementação, a começar pela S16.

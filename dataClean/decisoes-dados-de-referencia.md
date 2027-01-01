@@ -79,7 +79,7 @@ O GitHub avisa acima de 50 MiB por arquivo e bloqueia acima de 100 MiB.
 
 **Motivo.** O comando só é necessário na primeira vez e na troca de uma versão, e as rotinas não dependem de rede. À mão, seria preciso baixar 798 MB da BC250 para usar 0,2 MB e montar a consulta ao GRSciColl.
 
-**Consequências.** O processo ganha um comando. O nome, os parâmetros e os caminhos cabem ao ticket [Definir comandos, parâmetros e configuração](https://github.com/edalcin/BiodiversidadeDB/issues/167).
+**Consequências.** O processo ganha um comando. O nome, os parâmetros e os caminhos estão em [Decisões sobre comandos e configuração](./decisoes-comandos.md).
 
 ## 5. Como a versão aparece nas bases e no relatório
 
@@ -109,6 +109,6 @@ Não foram perguntas separadas. Foram apresentadas na última pergunta e aprovad
 
 ## O que ainda falta
 
-- **Formato e nome do manifesto, e caminhos das pastas**, com os comandos.
+- **Formato e nome do manifesto, e caminhos das pastas:** definidos em [Decisões sobre comandos e configuração](./decisoes-comandos.md).
 - **Calcular o SHA-256** de cada arquivo e escrever o manifesto, na implementação.
 - **Confirmar as licenças** não declaradas. Só os donos dos dados podem responder, e ninguém foi consultado. A decisão 1 não depende da resposta.

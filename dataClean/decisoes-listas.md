@@ -87,7 +87,7 @@ Em município, 7.835 combinações de UF e grafia, com 432.707 registros, difere
 
 **Motivo.** A revisão acontece antes da rodada, e as rotinas só leem as listas. Se as rotinas gravassem candidatas, mudariam arquivos versionados enquanto os usam.
 
-**Consequências.** O processo ganha um comando. O nome e os parâmetros cabem ao ticket [Definir comandos, parâmetros e configuração](https://github.com/edalcin/BiodiversidadeDB/issues/167).
+**Consequências.** O processo ganha um comando. O nome e os parâmetros estão em [Decisões sobre comandos e configuração](./decisoes-comandos.md).
 
 ## 5. Grafia pendente ou fora da lista
 

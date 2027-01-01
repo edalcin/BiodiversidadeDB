@@ -160,7 +160,7 @@ Em 189.220 coletas há duas ou mais espécies aceitas.
 
 **Motivo.** O valor propagado é menos seguro que um preenchimento comum, porque vem de outra amostra. A marca permite excluí-lo de uma análise com um filtro simples, sem cruzar tabelas.
 
-**Consequências.** Uma coluna a mais na base. O nome e o formato cabem ao ticket [Definir o contrato das bases geradas pelas rotinas](https://github.com/edalcin/BiodiversidadeDB/issues/147). Regra P10.
+**Consequências.** Uma coluna a mais na base. O nome e o formato foram decididos depois, em [Decisões sobre as bases geradas](./decisoes-bases.md). Regra P10.
 
 ## Deduções das regras acima
 

@@ -2,12 +2,12 @@
 type: Index
 title: "Limpeza e qualificação das ocorrências"
 description: "Índice da especificação das rotinas de limpeza pós-ingestão: processo, glossário e pesquisas."
-status: draft
+status: stable
 ---
 
 # Limpeza e qualificação das ocorrências
 
-Especificação, ainda em andamento, das rotinas que vão testar, corrigir e classificar as ocorrências depois da carga. Nada foi implementado no programa. Uma prévia da base limpa, feita com código descartável, aparece no [dashboard](https://web.dalc.in/BiodiversidadeDB/); o que ela revelou está em [Próximos passos](../docs/proximosPassos.md#prévia-da-base-limpa). As decisões ficam nos tickets do [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137).
+Especificação, aprovada pelo responsável em 2027-01-01, das rotinas que vão testar, corrigir e classificar as ocorrências depois da carga. Nada foi implementado no programa. Uma prévia da base limpa, feita com código descartável, aparece no [dashboard](https://web.dalc.in/BiodiversidadeDB/); o que ela revelou está em [Próximos passos](../docs/proximosPassos.md#prévia-da-base-limpa). As decisões ficam nos tickets do [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137).
 
 - [Processo](./processo.md) - Diagramas do fluxo, onde fica cada teste, o destino de cada registro, as regras das rotinas Taxonomy, Space e Time, as coletas numeradas, o seu identificador, a propagação entre duplicatas, os testes da consolidação, os níveis de qualidade, as bases geradas, a curadoria dos rejeitados, o relatório de rodada, o relatório para o curador, o relatório para o catálogo, a validação das regras e os comandos.
 - [Decisões da rotina Taxonomy](./decisoes-taxonomy.md) - Evidência, alternativas recusadas, motivo e consequências de cada decisão.

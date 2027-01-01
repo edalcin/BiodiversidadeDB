@@ -2,12 +2,12 @@
 type: Reference
 title: "Processo de limpeza e qualificação das ocorrências"
 description: "Diagramas do fluxo das rotinas Taxonomy, Space e Time, da consolidação e dos seus testes, das coletas numeradas e do seu identificador, da propagação entre duplicatas, dos níveis de qualidade, das bases geradas, da curadoria dos rejeitados, do relatório de rodada, do relatório para o curador, da validação das regras, dos comandos e do destino de cada registro."
-status: draft
+status: stable
 ---
 
 # Processo de limpeza e qualificação das ocorrências
 
-Este documento mostra só o que já foi decidido no [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137). As rotinas ainda não foram implementadas. As regras de Taxonomy, Space, Time e da consolidação já estão definidas, inclusive as das coletas numeradas. O contrato das [bases geradas](#as-bases-geradas), os [níveis de qualidade](#níveis-de-qualidade), a [curadoria dos rejeitados](#curadoria-dos-rejeitados) e o [relatório de rodada](#o-relatório-de-rodada) também. O [relatório para o curador](#o-relatório-para-o-curador) também está definido, assim como a [validação das regras](#como-as-regras-são-validadas) e os [comandos e a configuração](#comandos-e-configuração). A especificação vai até a constatação e a organização dos problemas: a revisão por especialistas é um trabalho posterior, fora deste processo. Os termos estão no [glossário](./CONTEXT.md).
+Especificação aprovada pelo responsável em 2027-01-01. Reúne as decisões do [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137). As rotinas ainda não foram implementadas. As regras de Taxonomy, Space, Time e da consolidação já estão definidas, inclusive as das coletas numeradas. O contrato das [bases geradas](#as-bases-geradas), os [níveis de qualidade](#níveis-de-qualidade), a [curadoria dos rejeitados](#curadoria-dos-rejeitados) e o [relatório de rodada](#o-relatório-de-rodada) também. O [relatório para o curador](#o-relatório-para-o-curador) também está definido, assim como a [validação das regras](#como-as-regras-são-validadas) e os [comandos e a configuração](#comandos-e-configuração). A especificação vai até a constatação e a organização dos problemas: a revisão por especialistas é um trabalho posterior, fora deste processo. Os termos estão no [glossário](./CONTEXT.md).
 
 A divisão em Taxonomy, Space e Time segue o pacote bdc (Ribeiro et al. 2022, p. 1422). O IBGE 2025 avalia os registros nas mesmas três dimensões (p. 12).
 
@@ -756,7 +756,7 @@ flowchart TD
 
 ### Catálogo de regras das coletas numeradas
 
-O motivo de cada regra está em [Decisões sobre as coletas numeradas](./decisoes-coletas-numeradas.md). Nenhuma delas rejeita registros nem altera `recordedBy`, `recordNumber` ou `occurrenceID`.
+O motivo de cada regra está em [Decisões sobre as coletas numeradas](./decisoes-coletas-numeradas.md). Nenhuma delas rejeita registros nem altera `recordedBy`, `recordNumber` ou `occurrenceID`. São regras do projeto, construídas a partir da [comparação dos métodos publicados](./pesquisa/duplicatas-de-herbario.md) e da [medição na RAW](./pesquisa/medicao-das-coletas-numeradas.md). O mesmo vale para as regras I (identificador) e P (propagação).
 
 | Regra | Situação | Tratamento |
 | --- | --- | --- |
@@ -1028,6 +1028,25 @@ flowchart TD
     W --> C{"Passou nas<br/>conferências?"}
     C -->|Não| F["Falha: a base anterior<br/>continua intacta"]
     C -->|Sim| T[("Substitui a<br/>base anterior")]
+```
+
+### O contrato em um diagrama
+
+```mermaid
+erDiagram
+    dataset ||--o{ occurrence : "datasetID (só nas bases finais)"
+    occurrence ||--o{ change : "occurrenceID"
+    occurrence ||--o{ suggestion : "occurrenceID"
+    occurrence }o--o{ flag : "rejectionReasons e flags"
+    cleaning_run ||--o{ reference_data : "dados usados"
+    review_case ||--|{ review_case_occurrence : "caseID (só em rejeitados)"
+    occurrence ||--o{ review_case_occurrence : "occurrenceID (só em rejeitados)"
+    standardization {
+        resumo uma_linha_por_troca_de_valor
+    }
+    taxon {
+        copia tabelas_taxon_da_RAW
+    }
 ```
 
 ### A base de cada rotina
@@ -1470,4 +1489,12 @@ Medido em 15.438.723 ocorrências. A lista completa está em [Problemas da base 
 ## Fontes
 
 - Ribeiro, B. R. et al. (2022). bdc: A toolkit for standardizing, integrating and cleaning biodiversity data. *Methods in Ecology and Evolution*, 13, 1421–1428. <https://doi.org/10.1111/2041-210X.13868>
-- IBGE (2025). *Avaliação dos dados sobre a biodiversidade brasileira 2025*.
+- IBGE (2022). *Avaliação dos dados sobre a biodiversidade brasileira 2022*.
+- IBGE (2025). *Avaliação dos Dados sobre a Biodiversidade Brasileira 2025*.
+- Veiga, A. K. et al. (2017). A conceptual framework for quality assessment and management of biodiversity data. *PLoS ONE*, 12(6), e0178731. <https://doi.org/10.1371/journal.pone.0178731>. Trabalha com conforme e não conforme; a separação entre registro incompleto e registro errado é acréscimo do projeto ([levantamento](./pesquisa/criterios-ibge-e-veiga.md#3-veiga-et-al-2017)).
+- Zizka, A. et al. (2019). CoordinateCleaner. *Methods in Ecology and Evolution*. <https://doi.org/10.1111/2041-210X.13152>. As regras seguem o [código e a documentação do pacote](./pesquisa/testes-bdc-coordinatecleaner.md).
+- International Commission on Zoological Nomenclature (1999). *International Code of Zoological Nomenclature*, 4ª edição. <https://code.iczn.org/>
+- International Association for Plant Taxonomy. *International Code of Nomenclature for algae, fungi, and plants* (Código de Madri). <https://www.iaptglobal.org/_functions/code/madrid>
+- Bánki, O. et al. (2026). *Catalogue of Life* (Version 2026). <https://doi.org/10.48580/dh22g>
+
+Os PDFs do IBGE, de Ribeiro et al. e de Veiga et al. estão em [`docs/referencias/`](../docs/referencias/).
