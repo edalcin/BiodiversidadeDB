@@ -507,7 +507,7 @@ Detalhes:
 | Área urbana | Áreas Urbanizadas do IBGE 2022 |
 | Instituições de pesquisa | GRSciColl, 225 brasileiras com coordenada |
 
-Versões, licenças e cuidados de uso estão em [Dados geográficos de referência](./pesquisa/dados-geograficos-de-referencia.md).
+Versões e cuidados de uso estão em [Dados geográficos de referência](./pesquisa/dados-geograficos-de-referencia.md). Licenças e créditos estão em [Licenças dos dados geográficos](./pesquisa/licencas-dos-dados-geograficos.md).
 
 ### Exemplos resolvidos de Space
 
