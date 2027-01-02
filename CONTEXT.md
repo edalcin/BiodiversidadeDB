@@ -39,3 +39,14 @@ As duas classes centrais do Darwin Core que este projeto persiste como tabelas p
 
 **Tabela de extensão**:
 Tabela DuckDB que espelha uma extensão DwC-A do núcleo `taxon` (ex.: `taxon_vernacular_name`, `taxon_distribution`), ligada por `taxonID`, contendo valores já harmonizados — não uma cópia crua do arquivo de extensão.
+
+**Edição**:
+O conjunto de páginas, PDF e dados publicado uma vez por ano, identificado pelo último ano dos dados que analisa: a edição 2026 analisa os dados até 2026.
+_Avoid_: "versão" (é a do DwC-A, da base ou do programa) e "rodada" (é a da limpeza).
+
+**Relatório da edição**:
+Um dos temas de uma Edição, com a sua pergunta e o seu Resumo executivo. É uma página no site e um capítulo no PDF, com o mesmo texto.
+_Avoid_: "relatório" isolado quando puder ser confundido com o relatório de rodada, o do curador ou o do catálogo.
+
+**Resumo executivo**:
+Página de formato fixo que abre um Relatório da edição, escrita para quem decide e não é da área. A Edição tem também o seu, de duas páginas.

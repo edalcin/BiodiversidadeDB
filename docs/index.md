@@ -10,6 +10,7 @@ description: Estado do projeto, arquitetura, banco de dados e regras de harmoniz
 - [Arquitetura](./arquitetura.md) - Diagramas C4, etapas de uma carga e o que acontece quando algo falha.
 - [Banco de dados](./banco-de-dados.md) - Tabelas, chaves e consultas prontas.
 - [Harmonizações](./harmonizacoes-darwin-core.md) - O que muda entre o arquivo publicado e o registro gravado.
+- [Edição anual dos relatórios](./edicao-anual.md) - O que a edição contém: relatórios, estrutura do PDF e resumo executivo.
 - [Decisões de arquitetura](./adr/index.md) - Decisões difíceis de reverter e seus motivos.
 - [Guias para agentes](./agents/index.md) - Como as skills usam as issues, o glossário e as ADRs.
 - [Apresentação ao GT Repositórios](./divulgacao/202622gtRepositorios/index.md) - Material de divulgação de novembro de 2026.
