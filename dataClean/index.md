@@ -53,4 +53,4 @@ Especificação, aprovada pelo responsável em 2027-01-01, das rotinas que vão 
 - [Coletas numeradas na base RAW](./pesquisa/medicao-das-coletas-numeradas.md) - Quantas coletas têm duplicatas, a segurança de cada chave, homônimos, exsicatas repetidas e o que pode ser propagado.
 - [Evidências nas ocorrências para os atributos declarados](./pesquisa/medicao-das-evidencias.md) - Quantas declarações da Flora e da Fauna têm ocorrência que as comprove, por UF, bioma e texto de etiqueta, e quantos testemunhos citados estão na base.
 
-Os PDFs das fontes estão em [`docs/referencias/`](../docs/referencias/). São documentos de acesso livre; o crédito é dos seus autores.
+Os PDFs das fontes estão em [`referencias/`](../referencias/). São documentos de acesso livre; o crédito é dos seus autores.

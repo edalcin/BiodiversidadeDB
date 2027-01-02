@@ -1499,4 +1499,4 @@ Medido em 15.438.723 ocorrências. A lista completa está em [Problemas da base 
 - International Association for Plant Taxonomy. *International Code of Nomenclature for algae, fungi, and plants* (Código de Madri). <https://www.iaptglobal.org/_functions/code/madrid>
 - Bánki, O. et al. (2026). *Catalogue of Life* (Version 2026). <https://doi.org/10.48580/dh22g>
 
-Os PDFs do IBGE, de Ribeiro et al. e de Veiga et al. estão em [`docs/referencias/`](../docs/referencias/).
+Os PDFs do IBGE, de Ribeiro et al. e de Veiga et al. estão em [`referencias/`](../referencias/).

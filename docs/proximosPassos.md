@@ -11,6 +11,17 @@ generated: { by: claude-code/fable-5-2, at: 2026-11-14T00:00:00Z }
 
 Atualizado em 2027-01-02.
 
+## Edição anual dos relatórios
+
+**Em planejamento desde 2027-01-02**, no [mapa da edição 2026](https://github.com/edalcin/BiodiversidadeDB/issues/182). O repositório vai mostrar os resultados sozinho, sem servidor web: uma edição por ano, com páginas e um PDF, e comparativo entre os anos. A primeira é a análise dos dados até 2026.
+
+- **Números:** só os do programa definitivo. A edição espera a implementação da limpeza e da verificação de evidências; a prévia serve apenas para protótipos, que não são publicados.
+- **Decidido em 2027-01-02:** [onde e com que ferramentas publicar](./adr/0008-resultados-no-github-pages.md). GitHub Pages pela pasta `docs/`, PDF com Pandoc e Typst, páginas de leitura do mesmo Markdown. O Pages ainda não foi ativado.
+- **Pesquisas prontas:** [onde publicar](https://github.com/edalcin/BiodiversidadeDB/issues/183), [relatórios do IBGE](https://github.com/edalcin/BiodiversidadeDB/issues/184) e [ferramentas](https://github.com/edalcin/BiodiversidadeDB/issues/185).
+- **Falta decidir:** [autoria, licença, citação e DOI](https://github.com/edalcin/BiodiversidadeDB/issues/186); [relatórios e estrutura do PDF](https://github.com/edalcin/BiodiversidadeDB/issues/188); [diferenças em relação ao IBGE](https://github.com/edalcin/BiodiversidadeDB/issues/189); [anexos](https://github.com/edalcin/BiodiversidadeDB/issues/190); [comparativo entre anos](https://github.com/edalcin/BiodiversidadeDB/issues/191); e [o que muda nas decisões que dependem do servidor web](https://github.com/edalcin/BiodiversidadeDB/issues/192). Depois vêm os protótipos das [páginas](https://github.com/edalcin/BiodiversidadeDB/issues/193) e do [PDF](https://github.com/edalcin/BiodiversidadeDB/issues/194).
+
+Até a revisão dessas decisões, as páginas atuais continuam no servidor web. Para retomar no Claude Code: `/wayfinder 182`.
+
 ## Limpeza e qualificação das ocorrências
 
 **Especificação aprovada em 2027-01-01**, na pasta [`dataClean/`](../dataClean/index.md). Nada foi implementado. O [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137) está fechado, com um ticket por decisão. O fluxo, o catálogo das 84 regras, o contrato das bases e as fontes estão em [`processo.md`](../dataClean/processo.md).
@@ -57,7 +68,7 @@ Falta definir, em outro esforço, como os especialistas registram as decisões e
 
 **Decidido em 2027-01-02:** [como a ocorrência é ligada à espécie](../dataClean/decisoes-ligacao.md). A unidade é a espécie com nome aceito (Flora) ou válido (Fauna), com as infraespécies reunidas. Identificação incerta e nome ambíguo entre espécies são só indício.
 
-**Medido em 2027-01-02:** [quanto as ocorrências comprovam](../dataClean/pesquisa/medicao-das-evidencias.md). Na UF, 85% das declarações da Flora e 31% das da Fauna; no bioma, 81% das da Flora.
+**Medido em 2027-01-02:** [quanto as ocorrências comprovam](../dataClean/pesquisa/medicao-das-evidencias.md). Com as regras decididas depois, são 85% das declarações de UF da Flora, 30% das da Fauna e 89% das de bioma da Flora.
 
 **Decidido em 2027-01-02:** [o que vale como evidência](../dataClean/decisoes-evidencia.md). Uma coleta da base limpa basta. Rejeitado, cultivado de espécie não exótica e testemunho citado sem ocorrência na UF são só indício.
 
@@ -82,8 +93,6 @@ Falta definir, em outro esforço, como os especialistas registram as decisões e
 **Leitura da Flora corrigida no código em 2027-01-01, banco atual ainda não atualizado** ([ticket](https://github.com/edalcin/BiodiversidadeDB/issues/169)). A carga quebrava nas vírgulas o JSON com forma de vida, hábitat e vegetação. Os valores corretos estão em uma cópia das tabelas de táxon, em `G:\temp\perfil-flora\taxon-corrigido.duckdb`. O banco recebe a correção quando a Flora for carregada em uma versão diferente da 393.434: com a mesma versão, a carga ignora a fonte. A leitura do arquivo publicado ainda não foi testada, porque o IPT do JBRJ estava fora do ar.
 
 A pesquisa [Levantar o que cada atributo declarado significa e como outros projetos o conferem](https://github.com/edalcin/BiodiversidadeDB/issues/170) foi iniciada na abertura do mapa.
-
-Para retomar no Claude Code: `/wayfinder 168`.
 
 ## Páginas de visualização
 

@@ -7,3 +7,4 @@
 - [Atualização de ipt_sources.csv via flag manual, isolada por host](./0005-atualizacao-manual-de-ipt-sources.md) - Substituída pela 0006. Atualização do CSV por flag manual.
 - [Atualização das fontes antes de cada ingestão, com GBIF e só PRESERVED_SPECIMEN](./0006-atualizacao-de-fontes-antes-da-ingestao.md) - Como o CSV de fontes se atualiza antes de cada carga, e o que entra nele.
 - [Coleções estrangeiras via download do GBIF](./0007-colecoes-estrangeiras-via-download-do-gbif.md) - Como entram as coletas do Brasil guardadas em coleções de outros países.
+- [Resultados publicados pelo GitHub Pages deste repositório](./0008-resultados-no-github-pages.md) - Onde e com que ferramentas saem as páginas e o PDF de cada edição anual.
