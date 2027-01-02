@@ -9,7 +9,7 @@ generated: { by: claude-code/fable-5-2, at: 2026-11-14T00:00:00Z }
 
 # Próximos passos
 
-Atualizado em 2027-01-01.
+Atualizado em 2027-01-02.
 
 ## Limpeza e qualificação das ocorrências
 
@@ -55,7 +55,9 @@ Falta definir, em outro esforço, como os especialistas registram as decisões e
 
 Última etapa de qualidade, em fase de decisão desde 2027-01-01: conferir se cada atributo que a Flora e Funga e o Catálogo da Fauna declaram para uma espécie tem ao menos uma ocorrência que o comprove, com relatório de inconsistências por espécie. As decisões ficam no [mapa da verificação](https://github.com/edalcin/BiodiversidadeDB/issues/168), com 11 tickets.
 
-Ticket livre: [Definir como a ocorrência é ligada à espécie](https://github.com/edalcin/BiodiversidadeDB/issues/171).
+**Decidido em 2027-01-02:** [como a ocorrência é ligada à espécie](../dataClean/decisoes-ligacao.md). A unidade é a espécie aceita, com as infraespécies reunidas. Identificação incerta e nome ambíguo entre espécies são só indício.
+
+Ticket livre: [Medir quanto de cada atributo as ocorrências e os testemunhos comprovam](https://github.com/edalcin/BiodiversidadeDB/issues/172).
 
 **Leitura da Flora corrigida no código em 2027-01-01, banco atual ainda não atualizado** ([ticket](https://github.com/edalcin/BiodiversidadeDB/issues/169)). A carga quebrava nas vírgulas o JSON com forma de vida, hábitat e vegetação. Os valores corretos estão em uma cópia das tabelas de táxon, em `G:\temp\perfil-flora\taxon-corrigido.duckdb`. O banco recebe a correção quando a Flora for carregada em uma versão diferente da 393.434: com a mesma versão, a carga ignora a fonte. A leitura do arquivo publicado ainda não foi testada, porque o IPT do JBRJ estava fora do ar.
 

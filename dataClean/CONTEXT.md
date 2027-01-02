@@ -83,6 +83,10 @@ Nome publicado só com o epíteto, da espécie ou da subespécie, e o gênero em
 **Identificação incerta**:
 Identificação que o taxonomista qualificou com `cf.`, `aff.`, `gr.` ou `?`. Vale só até gênero e não é erro.
 
+**Indício**:
+Ocorrência que sugere a presença de uma espécie, mas não a comprova, porque a identificação é incerta, o nome é ambíguo ou a espécie vem só da Identificação da coleta.
+_Avoid_: "evidência", que comprova; e usar para a ocorrência fora do que o catálogo declara.
+
 **Fórmula de híbrido**:
 Identificação que cita as duas espécies cruzadas, como `Rhinella crucifer x ornata`. Não é nome de espécie nem erro.
 _Avoid_: "híbrido" isolado, que também pode ter nome próprio, como `Citrus ×limon`.
