@@ -35,6 +35,7 @@ flowchart TD
 | Registro sem ano | Comprova |
 | Cultivado ou de cativeiro, em espécie exótica | Comprova |
 | Cultivado ou de cativeiro, nas demais espécies | Indício |
+| Duplicatas que discordam sobre o cultivo | Basta uma dizer que é cultivado, e a coleta inteira conta como cultivada |
 | Registro rejeitado | Indício, com o motivo da rejeição |
 | Testemunho citado pela Flora para a UF, sem ocorrência correspondente nela | Indício, com coletor, número e herbário |
 
@@ -109,7 +110,17 @@ O relatório mostra também o número de coletas e o ano da mais recente. O ind�
 
 **Motivo.** O responsável divergiu do `judge`, que teve pouca confiança (0,35). A UF de uma nativa indica onde ela ocorre naturalmente, e uma planta de jardim não mostra isso. Na Flora, `Exótica` reúne naturalizadas e cultivadas, e o cultivo pode ser a própria presença declarada.
 
-**Consequências.** Cerca de 240 declarações ficam sem evidência. A busca por palavra erra às vezes, como em "à beira de área cultivada", e não vê o cultivo que a etiqueta não informa. A lista de palavras fica para a implementação.
+**Duplicatas que discordam.** Às vezes, só parte das duplicatas de uma coleta avisa o cultivo. O responsável decidiu o caso depois, no protótipo do [relatório por espécie](https://github.com/edalcin/BiodiversidadeDB/issues/177):
+
+| Opção | `judge` |
+| --- | ---: |
+| **Adotada:** basta uma duplicata dizer que é cultivada | 0,70 |
+| Só conta como cultivada se todas disserem | 0,29 |
+| Vale a maioria das duplicatas | 0,01 |
+
+As duplicatas vêm da mesma planta, e o silêncio de uma etiqueta não contradiz a outra. A primeira tabela desta seção é anterior a essa regra.
+
+**Consequências.** Cerca de 280 declarações ficam sem evidência: 243 na Flora e 37 na Fauna. A busca por palavra erra às vezes, como em "à beira de área cultivada", e não vê o cultivo que a etiqueta não informa. A lista de palavras fica para a implementação.
 
 ## 4. Testemunho citado sem ocorrência na UF
 
