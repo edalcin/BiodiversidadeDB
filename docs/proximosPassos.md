@@ -57,7 +57,9 @@ Falta definir, em outro esforço, como os especialistas registram as decisões e
 
 **Decidido em 2027-01-02:** [como a ocorrência é ligada à espécie](../dataClean/decisoes-ligacao.md). A unidade é a espécie aceita, com as infraespécies reunidas. Identificação incerta e nome ambíguo entre espécies são só indício.
 
-Ticket livre: [Medir quanto de cada atributo as ocorrências e os testemunhos comprovam](https://github.com/edalcin/BiodiversidadeDB/issues/172).
+**Medido em 2027-01-02:** [quanto as ocorrências comprovam](../dataClean/pesquisa/medicao-das-evidencias.md). Na UF, 85% das declarações da Flora e 31% das da Fauna; no bioma, 81% das da Flora.
+
+Tickets livres: [Definir o que vale como evidência](https://github.com/edalcin/BiodiversidadeDB/issues/173) e [Classificar os atributos por verificabilidade](https://github.com/edalcin/BiodiversidadeDB/issues/174).
 
 **Leitura da Flora corrigida no código em 2027-01-01, banco atual ainda não atualizado** ([ticket](https://github.com/edalcin/BiodiversidadeDB/issues/169)). A carga quebrava nas vírgulas o JSON com forma de vida, hábitat e vegetação. Os valores corretos estão em uma cópia das tabelas de táxon, em `G:\temp\perfil-flora\taxon-corrigido.duckdb`. O banco recebe a correção quando a Flora for carregada em uma versão diferente da 393.434: com a mesma versão, a carga ignora a fonte. A leitura do arquivo publicado ainda não foi testada, porque o IPT do JBRJ estava fora do ar.
 

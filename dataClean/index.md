@@ -44,5 +44,6 @@ Especificação, aprovada pelo responsável em 2027-01-01, das rotinas que vão 
 - [Lista de nomes do GBIF e gnparser](./pesquisa/lista-gbif-e-gnparser.md) - Arquivos, versões e licença da lista do GBIF, quantos registros ela reconhece e o acerto do gnparser.
 - [Métodos de reconhecimento de duplicatas de herbário](./pesquisa/duplicatas-de-herbario.md) - Como plantR, GBIF, BeeBDC, ParseGBIF e Nicolson 2018 agrupam as duplicatas e propagam dados.
 - [Coletas numeradas na base RAW](./pesquisa/medicao-das-coletas-numeradas.md) - Quantas coletas têm duplicatas, a segurança de cada chave, homônimos, exsicatas repetidas e o que pode ser propagado.
+- [Evidências nas ocorrências para os atributos declarados](./pesquisa/medicao-das-evidencias.md) - Quantas declarações da Flora e da Fauna têm ocorrência que as comprove, por UF, bioma e texto de etiqueta, e quantos testemunhos citados estão na base.
 
 Os PDFs das fontes estão em [`docs/referencias/`](../docs/referencias/). São documentos de acesso livre; o crédito é dos seus autores.
