@@ -88,10 +88,10 @@ Traz as espécies com [nome aceito ou válido](./CONTEXT.md), com filtro por nom
 
 **Consequências.** O número de coletas não basta para julgar o caso. `Platypus trispinosus` abre a lista com 2.266 coletas no Paraná, todas de um só conjunto de dados, e `Chloroluma gonocarpa` tem 605, de 82 conjuntos. Por isso, os fatos ficam sempre ao lado do número.
 
-## Para decidir nos dados gerados
+## O que o protótipo mostrou sobre os dados
 
-Ficam para o ticket [Definir os dados gerados, o comando e o lugar da etapa no processo](https://github.com/edalcin/BiodiversidadeDB/issues/178):
+Resolvido em [Decisões sobre os dados e o comando da verificação](./decisoes-dados-evidencias.md):
 
-- **Exemplares por lugar:** o protótipo mostrou os seis mais recentes.
+- **Exemplares por lugar:** o protótipo mostrou os seis mais recentes. Serão até dez, de conjuntos de dados diferentes quando possível.
 - **Tamanho:** só a lista das 189.800 espécies ocupa 9,4 MB, ou 2,6 MB compactada. Cada ficha com muitas coletas tem cerca de 80 kB, então convém carregá-las uma a uma.
 - **Espécies sem família:** 5.580 na Flora, quase todas fungos e algas. O filtro por família não as alcança.

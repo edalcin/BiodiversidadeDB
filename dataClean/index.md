@@ -35,6 +35,7 @@ Especificação, aprovada pelo responsável em 2027-01-01, das rotinas que vão 
 - [Decisões sobre UF e bioma](./decisoes-uf-bioma.md) - O mesmo, para como se decide que uma ocorrência está na UF ou no bioma declarado.
 - [Decisões sobre a ocorrência fora do declarado](./decisoes-fora-do-declarado.md) - O mesmo, para a coleta em UF ou bioma que o catálogo não declara e para espécies sem distribuição declarada.
 - [Decisões sobre o relatório de evidências por espécie](./decisoes-relatorio-evidencias.md) - O mesmo, para a página em que as equipes dos catálogos veem a verificação de cada espécie.
+- [Decisões sobre os dados e o comando da verificação de evidências](./decisoes-dados-evidencias.md) - O mesmo, para a base gerada, o comando `evidencias`, a publicação e as rodadas anteriores.
 - [Glossário](./CONTEXT.md) - Base RAW, rotina de limpeza, coleta numerada, duplicata de herbário, registro incompleto, registro rejeitado e registro fora de escopo.
 - [ADR 0001: rastro das alterações em dois níveis](./adr/0001-rastro-em-dois-niveis.md) - Correções por ocorrência, padronizações em resumo.
 - [ADR 0002: GBIF só como diagnóstico dos nomes](./adr/0002-gbif-so-como-diagnostico.md) - Os catálogos nacionais definem o nome aceito ou válido.

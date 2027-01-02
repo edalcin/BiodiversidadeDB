@@ -69,7 +69,11 @@ Falta definir, em outro esforço, como os especialistas registram as decisões e
 
 **Decidido em 2027-01-02:** [o relatório de evidências por espécie](../dataClean/decisoes-relatorio-evidencias.md). Lista de espécies com filtros, aberta pelos casos fora do declarado com mais coletas, e ficha com o mapa dos estados. O protótipo está só em `G:\temp\prototipo-evidencias`.
 
-Ticket livre: [Definir os dados gerados, o comando e o lugar da etapa no processo](https://github.com/edalcin/BiodiversidadeDB/issues/178).
+**Decidido em 2027-01-02:** [os dados e o comando da verificação](../dataClean/decisoes-dados-evidencias.md). `dataclean evidencias`, opcional, lê a base limpa e a de rejeitados, grava `biodiversidade.evidence.duckdb` e publica a página.
+
+Ticket livre, o último: [Redigir a especificação da verificação de evidências e submetê-la à aprovação](https://github.com/edalcin/BiodiversidadeDB/issues/179).
+
+Pendência: verificar a licença do mapa de biomas do IBGE de 2019 antes de incluí-lo no manifesto.
 
 **Leitura da Flora corrigida no código em 2027-01-01, banco atual ainda não atualizado** ([ticket](https://github.com/edalcin/BiodiversidadeDB/issues/169)). A carga quebrava nas vírgulas o JSON com forma de vida, hábitat e vegetação. Os valores corretos estão em uma cópia das tabelas de táxon, em `G:\temp\perfil-flora\taxon-corrigido.duckdb`. O banco recebe a correção quando a Flora for carregada em uma versão diferente da 393.434: com a mesma versão, a carga ignora a fonte. A leitura do arquivo publicado ainda não foi testada, porque o IPT do JBRJ estava fora do ar.
 
