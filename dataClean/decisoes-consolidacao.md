@@ -139,7 +139,7 @@ Não foram perguntas separadas. Foram apresentadas no resumo final e aprovadas p
 
 | Caso | Tratamento | De onde vem |
 | --- | --- | --- |
-| Chave da redundância | A do IBGE 2025. O nome é o aceito ou, sem ele, o publicado sem autoria. Sem um dos campos, o registro não é avaliado | IBGE 2025, p. 70 |
+| Chave da redundância | A do IBGE 2025. O nome é o aceito ou válido ou, sem ele, o publicado sem autoria. Sem um dos campos, o registro não é avaliado | IBGE 2025, p. 70 |
 | Registro rejeitado | Não entra em grupo redundante nem é o principal | Decisão 3 |
 | Ordem dos testes | O do mar roda antes da propagação e de novo nos valores propagados. Ponto discrepante e redundância rodam no fim | Regras P1 e P6 |
 | Espécies avaliadas no ponto discrepante | Mais de 7 registros e pelo menos 7 pontos distintos aprovados. Cópias contam uma vez | CoordinateCleaner, `outliers` |

@@ -36,7 +36,7 @@ Especificação, aprovada pelo responsável em 2027-01-01, das rotinas que vão 
 - [Decisões sobre a ocorrência fora do declarado](./decisoes-fora-do-declarado.md) - O mesmo, para a coleta em UF ou bioma que o catálogo não declara e para espécies sem distribuição declarada.
 - [Glossário](./CONTEXT.md) - Base RAW, rotina de limpeza, coleta numerada, duplicata de herbário, registro incompleto, registro rejeitado e registro fora de escopo.
 - [ADR 0001: rastro das alterações em dois níveis](./adr/0001-rastro-em-dois-niveis.md) - Correções por ocorrência, padronizações em resumo.
-- [ADR 0002: GBIF só como diagnóstico dos nomes](./adr/0002-gbif-so-como-diagnostico.md) - Os catálogos nacionais definem o nome aceito.
+- [ADR 0002: GBIF só como diagnóstico dos nomes](./adr/0002-gbif-so-como-diagnostico.md) - Os catálogos nacionais definem o nome aceito ou válido.
 
 ## Pesquisas
 

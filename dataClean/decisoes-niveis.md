@@ -84,9 +84,9 @@ Este documento explica **por que** os níveis são assim. Os critérios, com o d
 | **Adotada:** cai para o nível 2 | 0,50 |
 | Nível 1, com a marca | 0,50 |
 
-**Motivo.** O IBGE 2025 usa o mesmo critério, e os catálogos nacionais já são a única autoridade para o nome aceito.
+**Motivo.** O IBGE 2025 usa o mesmo critério, e os catálogos nacionais já são a única autoridade para o nome aceito ou válido.
 
-**Consequências.** Identificações possivelmente corretas ficam no nível 2: espécies recentes, exóticas, lacunas do catálogo e grupos que ele não cobre, como bactérias. A marca "fora do catálogo nacional" permite recuperá-las. O nível 1 pode mudar quando o catálogo for atualizado. Continuam no nível 1 o nome com aceito ambíguo (53.276) e o infraespecífico do qual só a espécie está no catálogo (82.421).
+**Consequências.** Identificações possivelmente corretas ficam no nível 2: espécies recentes, exóticas, lacunas do catálogo e grupos que ele não cobre, como bactérias. A marca "fora do catálogo nacional" permite recuperá-las. O nível 1 pode mudar quando o catálogo for atualizado. Continuam no nível 1 o nome aceito ou válido ambíguo (53.276) e o infraespecífico do qual só a espécie está no catálogo (82.421).
 
 ## 5. Redundância
 

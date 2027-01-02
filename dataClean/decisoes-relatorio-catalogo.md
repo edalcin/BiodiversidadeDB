@@ -32,7 +32,7 @@ Nomes dos próprios catálogos:
 
 | | Fauna | Flora e Funga |
 | --- | ---: | ---: |
-| Aceitos no catálogo | 138.397 | 62.633 |
+| Aceitos (Flora) ou válidos (Fauna) no catálogo | 138.397 | 62.633 |
 | ↳ ausentes do COL com essa grafia | 24.143 | 3.393 |
 | ↳ presentes no COL, mas não como aceitos | 4.598 | 5.999 |
 | Sinônimos no catálogo | 24.063 | 85.403 |
@@ -129,7 +129,7 @@ Não foram perguntas separadas. Foram apresentadas no resumo final e aprovadas p
 | Nível | Só espécie e abaixo, porque a tabela `taxon` não guarda outros |
 | Bases incompatíveis | O comando recusa se a base da Taxonomy veio de outra RAW ou usou outra edição do COL |
 
-**Por que parecido não basta.** Dos 27.494 nomes aceitos distintos ausentes do COL, 3.560 têm lá um nome do mesmo gênero com até duas letras de diferença. `Cernotina abreviatta` e `abbreviata` parecem o mesmo nome, mas `Scinax divae` e `danae` são espécies diferentes.
+**Por que parecido não basta.** Dos 27.494 nomes aceitos ou válidos distintos ausentes do COL, 3.560 têm lá um nome do mesmo gênero com até duas letras de diferença. `Cernotina abreviatta` e `abbreviata` parecem o mesmo nome, mas `Scinax divae` e `danae` são espécies diferentes.
 
 ## O que ainda falta
 

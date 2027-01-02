@@ -55,7 +55,7 @@ Falta definir, em outro esforço, como os especialistas registram as decisões e
 
 Última etapa de qualidade, em fase de decisão desde 2027-01-01: conferir se cada atributo que a Flora e Funga e o Catálogo da Fauna declaram para uma espécie tem ao menos uma ocorrência que o comprove, com relatório de inconsistências por espécie. As decisões ficam no [mapa da verificação](https://github.com/edalcin/BiodiversidadeDB/issues/168), com 11 tickets.
 
-**Decidido em 2027-01-02:** [como a ocorrência é ligada à espécie](../dataClean/decisoes-ligacao.md). A unidade é a espécie aceita, com as infraespécies reunidas. Identificação incerta e nome ambíguo entre espécies são só indício.
+**Decidido em 2027-01-02:** [como a ocorrência é ligada à espécie](../dataClean/decisoes-ligacao.md). A unidade é a espécie com nome aceito (Flora) ou válido (Fauna), com as infraespécies reunidas. Identificação incerta e nome ambíguo entre espécies são só indício.
 
 **Medido em 2027-01-02:** [quanto as ocorrências comprovam](../dataClean/pesquisa/medicao-das-evidencias.md). Na UF, 85% das declarações da Flora e 31% das da Fauna; no bioma, 81% das da Flora.
 

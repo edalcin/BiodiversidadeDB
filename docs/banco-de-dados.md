@@ -126,10 +126,10 @@ JOIN taxon_distribution d USING (taxonID)
 WHERE canonicalName = 'Paubrasilia echinata';
 ```
 
-### Nome aceito de um sinônimo
+### Nome aceito ou válido de um sinônimo
 
 ```sql
-SELECT s.scientificName AS sinonimo, a.scientificName AS aceito
+SELECT s.scientificName AS sinonimo, a.scientificName AS aceito_ou_valido
 FROM taxon s
 JOIN taxon a ON a.taxonID = s.acceptedNameUsageID
 WHERE s.canonicalName = 'Caesalpinia echinata';

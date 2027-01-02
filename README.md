@@ -47,13 +47,13 @@ A carga de 2026-12-29 reuniu:
 | **15.438.723** | espécimes de coleções brasileiras e estrangeiras |
 | **3.288.328** | deles guardados em 1.516 coleções de outros países |
 | **314.188** | nomes de animais, plantas, algas e fungos |
-| **189.694** | desses nomes são espécies aceitas |
+| **189.694** | são espécies com nome aceito (plantas, algas e fungos) ou válido (animais) |
 
 As consultas abaixo foram feitas nessa base.
 
 ### O que se sabe sobre uma espécie?
 
-Nome aceito, estados e nomes populares, a partir dos catálogos oficiais. Para plantas, algas e fungos, também endemismo e domínios fitogeográficos.
+Nome aceito ou válido, estados e nomes populares, a partir dos catálogos oficiais. Para plantas, algas e fungos, também endemismo e domínios fitogeográficos.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/especie-escuro.png">
@@ -192,7 +192,7 @@ duckdb -readonly biodiversidade.duckdb
 
 | Tabela | Conteúdo |
 |---|---|
-| `taxon` | Nomes de animais, plantas, algas e fungos, aceitos e sinônimos |
+| `taxon` | Nomes de animais, plantas, algas e fungos: aceitos ou válidos, e sinônimos |
 | `occurrence` | Espécimes das coleções |
 | `taxon_distribution` | Estados de ocorrência; na Flora, também endemismo, domínios e vegetação |
 | `taxon_vernacular_name` | Nomes populares |

@@ -185,7 +185,7 @@ flowchart TD
 | Sem `eventDate`, com `year`, `month` e `day` válidos | Preenchimento |
 | Sem coordenada, com UF e município | Marca o que falta. O centroide do município não é usado |
 
-**Sinônimo não é erro.** `scientificName` não muda. O nome aceito entra em `acceptedNameUsage` e `acceptedNameUsageID`.
+**Sinônimo não é erro.** `scientificName` não muda. O nome aceito ou válido entra em `acceptedNameUsage` e `acceptedNameUsageID`.
 
 O motivo de haver dois níveis de registro está na [ADR 0001](./adr/0001-rastro-em-dois-niveis.md).
 
@@ -250,7 +250,7 @@ flowchart TD
 
 ## Regras da rotina Taxonomy
 
-[Decisão](https://github.com/edalcin/BiodiversidadeDB/issues/144). Os catálogos nacionais, isto é, a Flora e Funga do Brasil e o Catálogo Taxonômico da Fauna do Brasil, definem o nome aceito. Eles já estão nas tabelas `taxon` da base RAW. O Catalogue of Life (COL XR), lista de nomes que o GBIF usa, é consultado só para os nomes que eles não têm: ajuda a decidir o destino do registro, mas nunca altera um valor ([ADR 0002](./adr/0002-gbif-so-como-diagnostico.md)). O que conta como nome reconhecido está [adiante](#quando-o-col-reconhece-um-nome). O motivo de cada regra e as alternativas recusadas estão em [Decisões da rotina Taxonomy](./decisoes-taxonomy.md).
+[Decisão](https://github.com/edalcin/BiodiversidadeDB/issues/144). Os catálogos nacionais, isto é, a Flora e Funga do Brasil e o Catálogo Taxonômico da Fauna do Brasil, definem o nome aceito, na Flora, ou válido, na Fauna. Eles já estão nas tabelas `taxon` da base RAW. O Catalogue of Life (COL XR), lista de nomes que o GBIF usa, é consultado só para os nomes que eles não têm: ajuda a decidir o destino do registro, mas nunca altera um valor ([ADR 0002](./adr/0002-gbif-so-como-diagnostico.md)). O que conta como nome reconhecido está [adiante](#quando-o-col-reconhece-um-nome). O motivo de cada regra e as alternativas recusadas estão em [Decisões da rotina Taxonomy](./decisoes-taxonomy.md).
 
 ### O caminho do nome
 
@@ -270,11 +270,11 @@ flowchart TD
     Q -->|Não| N
     GEN --> N{"O nome está nos<br/>catálogos nacionais?"}
 
-    N -->|"Sim, com um só aceito"| ACE["Preenche o nome aceito"]
-    N -->|"Sim, com vários ou nenhum"| DES{"Reino, família e autoria<br/>levam a um só aceito?"}
+    N -->|"Sim, com um só<br/>aceito ou válido"| ACE["Preenche o nome<br/>aceito ou válido"]
+    N -->|"Sim, com vários ou nenhum"| DES{"Reino, família e autoria<br/>levam a um só nome<br/>aceito ou válido?"}
     DES -->|Sim| ACE
     DES -->|Não| AMB["Base limpa: marca<br/>nome ambíguo"]
-    N -->|"Só a espécie do<br/>nome infraespecífico"| ESP["Usa a espécie aceita<br/>e marca o nível"]
+    N -->|"Só a espécie do<br/>nome infraespecífico"| ESP["Usa o nome da espécie<br/>e marca o nível"]
     N -->|Não| C{"Há uma só grafia parecida<br/>nos catálogos nacionais?"}
     C -->|Não| G
     C -->|"Sim, e só muda a terminação<br/>ou uma variante de grafia"| TX{"O COL tem as duas grafias<br/>como táxons diferentes?"}
@@ -324,10 +324,10 @@ As contagens são da [medição da RAW](./pesquisa/medicao-da-raw.md), se sobrep
 | T2 | Família antes do nome, inicial minúscula, espaços sobrando ou codificação corrompida | Padronização em `scientificName`, com a autoria mantida. O nome sem autoria, usado na busca, fica em campo separado | Não | 947 a 103.023 por defeito | bdc, `bdc_clean_names` |
 | T3 | Grafia de `kingdom`, `family` e `taxonRank`, como `Animallia`, `POACEAE` e `specie` | Padronização por lista revisada | Não | 308.231 em `kingdom` | Própria |
 | T4 | `scientificName` vazio, com `genus` e `specificEpithet` | Preenchimento | Não | 185.827 | Própria. O bdc só marca |
-| T5 | `cf.`, `aff.`, `gr.` ou `?` | O nome não muda. Vale só até gênero, o termo é copiado para `identificationQualifier` e a espécie citada não recebe nome aceito | Não | 116.096 | IBGE 2025, critério 2.2; bdc, `bdc_clean_names` |
-| T6 | Nome nos catálogos nacionais, com um só aceito | Preenche `acceptedNameUsage` e `acceptedNameUsageID`. `scientificName` não muda | Não | 10.780.212 | IBGE 2025, critério 2.1; bdc, `bdc_query_names_taxadb` |
-| T7 | Mais de um aceito, ou nenhum | Desambigua por reino, família e autoria. Se não chegar a um só, deixa o aceito vazio e marca | Não | 53.276 | bdc, `bdc_query_names_taxadb`, sem a desambiguação |
-| T8 | Nome infraespecífico, e só a espécie está no catálogo | Usa a espécie aceita e marca "correspondência no nível de espécie" | Não | 82.421 | Própria |
+| T5 | `cf.`, `aff.`, `gr.` ou `?` | O nome não muda. Vale só até gênero, o termo é copiado para `identificationQualifier` e a espécie citada não recebe nome aceito ou válido | Não | 116.096 | IBGE 2025, critério 2.2; bdc, `bdc_clean_names` |
+| T6 | Nome nos catálogos nacionais, com um só aceito ou válido | Preenche `acceptedNameUsage` e `acceptedNameUsageID`. `scientificName` não muda | Não | 10.780.212 | IBGE 2025, critério 2.1; bdc, `bdc_query_names_taxadb` |
+| T7 | Mais de um nome aceito ou válido, ou nenhum | Desambigua por reino, família e autoria. Se não chegar a um só, deixa o campo vazio e marca | Não | 53.276 | bdc, `bdc_query_names_taxadb`, sem a desambiguação |
+| T8 | Nome infraespecífico, e só a espécie está no catálogo | Usa o nome aceito ou válido da espécie e marca "correspondência no nível de espécie" | Não | 82.421 | Própria |
 | T9 | Grafia parecida com a de um nome do catálogo | Corrige só com [confirmação forte](#quando-a-grafia-é-corrigida). Senão, guarda a sugestão | Não | 139.078 com candidata única | bdc, `bdc_query_names_taxadb`, com exigência maior |
 | T10 | Nome fora dos catálogos nacionais e não corrigido | Se o [COL reconhece](#quando-o-col-reconhece-um-nome), marca "fora do catálogo nacional". Se não, rejeita | Só se o COL não reconhece | 1.084.797 | IBGE 2025, critério 6.2 |
 | T11 | `genus` ou `specificEpithet` diverge do nome | Sinonímia não é problema. Campos que não formam nome reconhecido são corrigidos pelo nome. Se formam outra espécie, rejeita | Só no conflito real | 417.731 em `genus`, 91.383 no epíteto | Própria |
@@ -335,7 +335,7 @@ As contagens são da [medição da RAW](./pesquisa/medicao-da-raw.md), se sobrep
 | T13 | Texto que não é nome nem declara ausência, como `Lixo ou Problemáticos` e `-48`, sem correção possível | Rejeita | Sim | até 109.307 em `kingdom` | Própria |
 | T14 | `taxonRank` vazio, inválido ou contraditório | O nome decide. Se não permite deduzir, fica vazio e marcado | Não | 7.225.035 vazios, 66.540 contraditórios | Própria |
 | T15 | Planta ou fungo em conjunto com pelo menos 95% de animais, ou o inverso | Rejeita | Sim | 206 | Própria |
-| T16 | Fórmula de híbrido, como `Rhinella crucifer x ornata` | O nome não muda e não recebe nome aceito. Vale até o gênero comum ou, se os gêneros diferem, até a família. Marca "fórmula de híbrido" | Só se uma das espécies não é reconhecida | cerca de 600 | Própria; ICN, Art. H.2.1; ICZN, Art. 1.3.3 |
+| T16 | Fórmula de híbrido, como `Rhinella crucifer x ornata` | O nome não muda e não recebe nome aceito ou válido. Vale até o gênero comum ou, se os gêneros diferem, até a família. Marca "fórmula de híbrido" | Só se uma das espécies não é reconhecida | cerca de 600 | Própria; ICN, Art. H.2.1; ICZN, Art. 1.3.3 |
 | T17 | Autoria só dentro de `scientificName` | [Preenche](#como-nome-e-autoria-são-separados) `scientificNameAuthorship`. Campo já preenchido não muda e, se divergir do nome, só recebe marca | Não | 2.920.955 | Própria |
 
 Detalhes:
@@ -401,7 +401,7 @@ A família não serve de confirmação, porque espécies do mesmo gênero têm a
 - **Reino:** animal contra planta ou fungo impede o reconhecimento. Outra diferença, como um líquen em `Plantae`, só recebe a marca "classificação diferente". Se o nome existe em mais de um reino, vale o do registro. Sem reino no registro, conta como reconhecido.
 - **Infraespécie** de que o COL só tem a espécie: conta, com a marca "correspondência no nível de espécie".
 
-Reconhecido quer dizer que o nome existe. Não diz que a identificação está certa nem preenche o nome aceito.
+Reconhecido quer dizer que o nome existe. Não diz que a identificação está certa nem preenche o nome aceito ou válido.
 
 #### Terminações e variantes de grafia
 
@@ -435,7 +435,7 @@ O destino supõe que o registro passa em todos os outros testes.
 | `Lathyrus cf. linearifolius` | Vale só até `Lathyrus`; `cf.` é copiado para `identificationQualifier` | T5, T14 | Base limpa, identificação incerta |
 | `Rhinella crucifer x ornata` | Vale só até `Rhinella` | T14, T16 | Base limpa, fórmula de híbrido |
 | `Myrcia splendens (Sw.) DC.`, com a autoria vazia | `scientificNameAuthorship` é preenchido com `(Sw.) DC.` | T6, T17 | Base limpa |
-| `Melipona seminigra abunensis` | O nome aceito é o da espécie | T8 | Base limpa, correspondência no nível de espécie |
+| `Melipona seminigra abunensis` | O nome válido é o da espécie | T8 | Base limpa, correspondência no nível de espécie |
 | `Uranoscodon superciliosum` | Vira `Uranoscodon superciliosus`, porque só muda a terminação | T9 | Base limpa, com rastro da correção |
 | `paraensis`, com `genus` = `Glyphorynchus` e `specificEpithet` = `spirurus` | `scientificName` vira `Glyphorynchus spirurus paraensis` | T2 | Base limpa |
 | `Microlicia parviflora`, parecido com `parvifolia` | Nada muda, porque o COL tem a grafia original | T9, T10 | Base limpa, fora do catálogo nacional |
@@ -930,7 +930,7 @@ flowchart TD
 | X3 | Organismo terrestre no mar, a mais de 0,1 grau da costa | Reprova a coordenada de planta, fungo e anfíbio. Algas e plantas marinhas são isentas. Animal sem hábitat marinho no catálogo e gênero de planta ou fungo fora do catálogo são só marcados | Sim, se não corrigido | cerca de 12 mil; 1.155 e 696 só marcados | IBGE 2025, critério 1.6, sem a isenção e as marcas |
 | X4 | Ponto discrepante para a espécie: distância média acima de Q3 + 5 × IQR | Marca, e indica se a UF e o município publicados confirmam o ponto. Avalia espécies com mais de 7 registros e pelo menos 7 pontos distintos | Não | 83.268 | CoordinateCleaner, `outliers` |
 | X5 | Cópia da mesma amostra em conjuntos diferentes | Marca, com grupo e principal. Herbário: regra C2. Coleção zoológica: mesma instituição, coleção, tombo e nome. Tombo repetido no mesmo conjunto não conta | Não | 647.382 em herbários, 66.564 em coleções zoológicas | Própria |
-| X6 | Redundância: mesmo nome, coordenada em 3 casas e data completa | Marca, com grupo e principal. O nome é o aceito ou, sem ele, o publicado sem autoria. Sem um dos campos, não avalia | Não | 1.370.340 além do primeiro de cada grupo | IBGE 2025, p. 13 e 70 |
+| X6 | Redundância: mesmo nome, coordenada em 3 casas e data completa | Marca, com grupo e principal. O nome é o aceito ou válido ou, sem ele, o publicado sem autoria. Sem um dos campos, não avalia | Não | 1.370.340 além do primeiro de cada grupo | IBGE 2025, p. 13 e 70 |
 | X7 | Principal do grupo | O não rejeitado com mais campos preenchidos entre espécie, coordenada, data completa, município, coletor, número e tombo, sem contar os propagados. No empate, o menor `occurrenceID` | – | – | Própria |
 
 **Para contar espécimes**, é preciso filtrar as cópias pelo principal. Redundantes não devem ser filtrados nesse caso: quase todos são espécimes distintos.
@@ -977,7 +977,7 @@ flowchart TD
 Fontes: IBGE 2025, Nível 1; IBGE 2022, Níveis 2 e 3. O uso da coluna `qualityLevel` sem a redundância é próprio.
 
 - **Coordenada:** baixam o nível a imprecisa, a de incerteza acima de 1.110 m, a de sede municipal e a de centroide. Divergência de município, ponto discrepante e datum ausente só marcam.
-- **Nome:** aceito ambíguo (T7) e correspondência no nível de espécie (T8) continuam no nível 1.
+- **Nome:** nome aceito ou válido ambíguo (T7) e correspondência no nível de espécie (T8) continuam no nível 1.
 - **Período de coleta:** segue `year` e `month`. Se cruza a virada do mês, fica no nível 2; se cruza a do ano, no nível 3.
 - **Valor propagado** de uma duplicata conta. A identificação da coleta (P8) não conta, porque o nome publicado não muda.
 - **Redundância e cópias** não alteram o nível.
@@ -1076,7 +1076,7 @@ Têm os mesmos nomes nas bases das rotinas e nas bases finais.
 - **Nomes:** tabelas e colunas em inglês, como no resto do projeto. Marcas e motivos em português, como `ponto_fora_da_uf`.
 - **Valor original:** fica só em `change`. O de uma padronização, por registro, exige juntar com a RAW ([ADR 0001](./adr/0001-rastro-em-dois-niveis.md)).
 - **Valor reprovado e não corrigido:** continua no campo como foi publicado, com o motivo em `rejectionReasons`.
-- **Campo novo**, como o nome aceito, não gera linha em `change`, porque nenhum valor publicado foi alterado.
+- **Campo novo**, como o nome aceito ou válido, não gera linha em `change`, porque nenhum valor publicado foi alterado.
 
 ### As bases finais
 
@@ -1329,7 +1329,7 @@ Cada grupo tem um CSV, no formato do [relatório para o curador](#o-csv), com um
 | Coluna | Conteúdo |
 | --- | --- |
 | Nome, autoria e identificador | Como estão no catálogo ou, se o nome falta nele, no COL |
-| Situação e nome aceito no catálogo | Vazios quando o nome falta nele |
+| Situação e nome aceito ou válido no catálogo | Vazios quando o nome falta nele |
 | Situação, nome aceito e identificador no COL | Vazios quando o nome está ausente do COL |
 | Parecido com | Nome de grafia próxima, se houver |
 | Registros, coleções, UFs e período | Evidência nas ocorrências do Brasil |

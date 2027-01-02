@@ -23,7 +23,7 @@ Medição do ticket [#172](https://github.com/edalcin/BiodiversidadeDB/issues/17
 
 ## Como foi medido
 
-- **Ligação:** a [regra decidida](../decisoes-ligacao.md). A unidade é a espécie aceita, com as infraespécies reunidas. Cada declaração é um par espécie × valor. Indícios não contam.
+- **Ligação:** a [regra decidida](../decisoes-ligacao.md). A unidade é a espécie com nome aceito ou válido, com as infraespécies reunidas. Cada declaração é um par espécie × valor. Indícios não contam.
 - **Base limpa:** os 13.885.506 registros da [prévia](../../docs/proximosPassos.md#prévia-da-base-limpa), com regras e listas provisórias. **RAW:** todos os 15.438.723 registros, com a UF e a coordenada anteriores às correções da prévia.
 - **Limite da RAW:** os nomes são os já tratados pela prévia nos dois casos. A comparação mostra o efeito da rejeição e das correções de local, não o do tratamento dos nomes.
 - **Atributos da Flora:** a cópia corrigida das tabelas de táxon ([#169](https://github.com/edalcin/BiodiversidadeDB/issues/169)). O banco atual ainda não os separa.

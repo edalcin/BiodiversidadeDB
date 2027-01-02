@@ -20,7 +20,7 @@ A ligação usa o resultado da [rotina Taxonomy](./processo.md#regras-da-rotina-
 flowchart TD
     A(["Ocorrência tratada<br/>pela rotina Taxonomy"]) --> I{"Identificação incerta?<br/>cf., aff., gr. ou ?"}
     I -->|Sim| IND["Indício"]
-    I -->|Não| U{"O nome leva a um<br/>só táxon aceito?"}
+    I -->|Não| U{"O nome leva a um só<br/>nome aceito ou válido?"}
     U -->|Sim| D{"Quem declara é uma<br/>infraespécie, e o registro<br/>não é dela?"}
     D -->|Não| C["Comprova"]
     D -->|Sim| CM["Comprova, com a marca<br/>infraespécie não confirmada"]
@@ -34,18 +34,18 @@ flowchart TD
 
 | Situação da ocorrência | Efeito na declaração da espécie |
 | --- | --- |
-| Nome aceito, ou sinônimo com um só aceito | Comprova |
-| Infraespécie aceita da espécie | Comprova a declaração feita pela espécie |
+| Nome aceito ou válido, ou sinônimo de um só deles | Comprova |
+| Infraespécie da espécie, com nome aceito ou válido | Comprova a declaração feita pela espécie |
 | Só até espécie, ou de outra infraespécie, quando quem declara é a infraespécie | Comprova, com a marca "infraespécie não confirmada" |
 | Nome ambíguo, com todos os táxons possíveis na mesma espécie | Comprova, com a mesma marca |
 | Nome ambíguo entre espécies diferentes | Indício em cada uma |
 | `cf.`, `aff.`, `gr.` ou `?` | Indício |
 | Espécie vinda só da identificação da coleta (P8) | Indício |
-| Sem aceito utilizável, só gênero ou fórmula de híbrido | Não é ligada, salvo pela identificação da coleta |
+| Sem nome aceito ou válido utilizável, só gênero ou fórmula de híbrido | Não é ligada, salvo pela identificação da coleta |
 
 O **indício** não comprova: a declaração continua sem evidência, e o relatório mostra o registro ao lado, como material a conferir.
 
-**Táxons avaliados:** as espécies aceitas, cada uma com as suas infraespécies aceitas reunidas, e as infraespécies aceitas cuja espécie não é aceita. Sinônimos servem só para ligar a ocorrência ao nome aceito. Os 3.692 nomes sem `taxonomicStatus`, todos da Flora, não declaram distribuição e ficam de fora.
+**Táxons avaliados:** as espécies com [nome aceito ou válido](./CONTEXT.md), isto é, aceito na Flora ou válido na Fauna, cada uma com as suas infraespécies reunidas, e as infraespécies cuja espécie não tem nome aceito nem válido. As infraespécies seguem o mesmo critério. Sinônimos servem só para ligar a ocorrência ao nome aceito ou válido. Os 3.692 nomes sem `taxonomicStatus`, todos da Flora, não declaram distribuição e ficam de fora.
 
 ## Como ler
 
@@ -56,18 +56,18 @@ O **indício** não comprova: a declaração continua sem evidência, e o relat�
 
 ## 1. Unidade avaliada
 
-**Evidência.** São 189.694 espécies aceitas e 11.336 infraespécies aceitas. A distribuição muitas vezes está só na infraespécie:
+**Evidência.** Têm nome aceito ou válido 189.694 espécies e 11.336 infraespécies. A distribuição muitas vezes está só na infraespécie:
 
 | | Fauna | Flora |
 | --- | ---: | ---: |
-| Espécies com infraespécie aceita | 3.443 | 2.472 |
+| Espécies com infraespécie de nome aceito ou válido | 3.443 | 2.472 |
 | ↳ sem nenhuma UF na própria espécie | 3.389 | 494 |
 | ↳ com UF declarada só pela infraespécie | 2.277 | 1.155 |
 
 | Opção | `judge` |
 | --- | ---: |
 | **Adotada:** espécie, com as infraespécies reunidas | 0,84 |
-| Cada táxon aceito em separado | 0,16 |
+| Cada táxon em separado | 0,16 |
 | Só a espécie, sem as infraespécies | 0,00 |
 
 **Motivo.** O relatório é por espécie. Olhar só a espécie deixaria 3.389 espécies da Fauna sem UF a conferir.
@@ -113,9 +113,9 @@ O **indício** não comprova: a declaração continua sem evidência, e o relat�
 
 | Situação | Registros | Exemplo |
 | --- | ---: | --- |
-| Todos os aceitos são da mesma espécie | 4.223 | `Senna multijuga lindleyana`, subespécie e variedade |
-| Aceitos de espécies diferentes | 2.047 | `Maytenus ilicifolia` |
-| Sem aceito utilizável | 23.016 | `Adenocalymma comosum`, sem situação |
+| Todos os nomes aceitos ou válidos são da mesma espécie | 4.223 | `Senna multijuga lindleyana`, subespécie e variedade |
+| Nomes aceitos ou válidos de espécies diferentes | 2.047 | `Maytenus ilicifolia` |
+| Sem nome aceito ou válido utilizável | 23.016 | `Adenocalymma comosum`, sem situação |
 
 Só 7 nomes estão nos dois catálogos: o homônimo entre planta e animal quase não pesa.
 
@@ -135,4 +135,4 @@ Não foram perguntas separadas. Foram apresentadas no resumo final e aprovadas p
 | --- | --- |
 | Nome sem autoria | Segue a mesma regra. Só importa se continuar ambíguo |
 | Identificação da coleta, da regra P8 | Indício, porque o nome publicado não muda. Resolveria 58 declarações, todas da Flora |
-| Infraespécie aceita cuja espécie não é aceita: 87 na Flora e 19 na Fauna | Cada uma é avaliada como unidade própria |
+| Infraespécie com nome aceito ou válido cuja espécie não tem um: 87 na Flora e 19 na Fauna | Cada uma é avaliada como unidade própria |

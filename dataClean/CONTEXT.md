@@ -62,8 +62,12 @@ Problema que leva a ocorrência à Base de rejeitados. Um só basta.
 _Avoid_: "marca", que não rejeita.
 
 **Catálogos nacionais**:
-A Flora e Funga do Brasil e o Catálogo Taxonômico da Fauna do Brasil, única autoridade para o nome aceito.
+A Flora e Funga do Brasil e o Catálogo Taxonômico da Fauna do Brasil, única autoridade para o Nome aceito ou válido.
 _Avoid_: "referência" isolado, que também pode ser o Catalogue of Life.
+
+**Nome aceito ou válido**:
+Nome que um Catálogo nacional adota para o táxon, em vez dos sinônimos: "nome aceito" em plantas, algas e fungos, "nome válido" em animais. Nos dados, os dois têm `taxonomicStatus` = `accepted`.
+_Avoid_: "nome aceito" para animais; "nome válido" para plantas, algas e fungos, em que lembra a publicação válida; e "espécie válida", porque o nome é que é válido.
 
 **Nome fora do catálogo nacional**:
 Nome que os Catálogos nacionais não têm, mas é Nome reconhecido. Não é erro.
@@ -71,7 +75,7 @@ _Avoid_: "nome inválido".
 
 **Nome reconhecido**:
 Nome que existe no Catalogue of Life, em qualquer situação, com a mesma grafia ou com uma Variante de grafia. Não diz que a identificação está certa.
-_Avoid_: "nome válido" e "nome aceito", que são julgamentos taxonômicos.
+_Avoid_: "Nome aceito ou válido", que é um julgamento taxonômico.
 
 **Variante de grafia**:
 Forma do mesmo nome que só difere na terminação de gênero gramatical ou em uma diferença prevista nos códigos de nomenclatura, como `hayi` e `hayii`.
@@ -107,7 +111,7 @@ Coleta que valeria como Evidência, em uma UF ou um bioma que o Catálogo nacion
 _Avoid_: "indício", que sugere algo declarado; e "lacuna do catálogo", que afirma a causa.
 
 **Distribuição não declarada**:
-Situação da espécie aceita para a qual o Catálogo nacional não informa nenhuma UF ou nenhum bioma.
+Situação da espécie com Nome aceito ou válido para a qual o Catálogo nacional não informa nenhuma UF ou nenhum bioma.
 _Avoid_: "Ocorrência fora do declarado", que exige alguma declaração para comparar.
 
 **Fórmula de híbrido**:

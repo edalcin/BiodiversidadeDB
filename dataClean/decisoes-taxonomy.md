@@ -72,9 +72,9 @@ As decisões partem de regras já fixadas para todo o processo:
 
 ## 4. Nome ambíguo
 
-**Pergunta.** O que fazer quando o nome leva a mais de um aceito, ou a nenhum, nos catálogos nacionais?
+**Pergunta.** O que fazer quando o nome leva a mais de um nome aceito ou válido, ou a nenhum, nos catálogos nacionais?
 
-**Evidência.** 5.657 registros têm mais de um aceito, 5.413 têm sinônimo de mais de um aceito, e 42.206 têm nome sem situação ou sem aceito ligado.
+**Evidência.** 5.657 registros têm mais de um nome aceito ou válido, 5.413 têm sinônimo de mais de um deles, e 42.206 têm nome sem situação ou sem nome aceito ou válido ligado.
 
 | Opção | `judge` |
 | --- | ---: |
@@ -114,7 +114,7 @@ As decisões partem de regras já fixadas para todo o processo:
 | `scientificName` sempre vale | 0,02 |
 | Só marcar a divergência | 0,00 |
 
-**Motivo.** Parte das fontes publica em `genus` o gênero do nome aceito, o que a sinonímia explica. Já `Artibeus jamaicensis` com `planirostris` são duas espécies válidas: reescrever um campo pelo outro esconderia a dúvida.
+**Motivo.** Parte das fontes publica em `genus` o gênero do nome aceito ou válido, o que a sinonímia explica. Já `Artibeus jamaicensis` com `planirostris` são duas espécies, cada uma com seu nome válido: reescrever um campo pelo outro esconderia a dúvida.
 
 **Consequências.** Falta medir quantas divergências a sinonímia explica e, portanto, quantos registros seriam rejeitados. Regra T11.
 
@@ -191,7 +191,7 @@ As decisões partem de regras já fixadas para todo o processo:
 | --- | ---: |
 | **Adotada:** usar a espécie, com marcação | 0,87 |
 | Tratar como não encontrado | 0,13 |
-| Manter sem nome aceito | 0,00 |
+| Manter sem nome aceito ou válido | 0,00 |
 
 **Motivo.** Toda ocorrência da subespécie é também da espécie, então o registro entra na contagem certa.
 

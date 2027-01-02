@@ -129,7 +129,7 @@ O herbário CEPEC tem 8.079 dessas datas, cerca de 10% dos seus registros compar
 
 ## 7. Identificações diferentes
 
-**Evidência.** Teste do valor escondido, pelo nome aceito:
+**Evidência.** Teste do valor escondido, pelo nome aceito ou válido:
 
 | Espécies nas outras amostras | Acerto da espécie | Registros sem espécie |
 | --- | ---: | ---: |
@@ -138,7 +138,7 @@ O herbário CEPEC tem 8.079 dessas datas, cerca de 10% dos seus registros compar
 | Discordam, com maioria | 72,2% | 18.610 |
 | Empate | 43,1% | 18.477 |
 
-Em 189.220 coletas há duas ou mais espécies aceitas.
+Em 189.220 coletas há duas ou mais espécies com nome aceito ou válido.
 
 | Opção | `judge` |
 | --- | ---: |
