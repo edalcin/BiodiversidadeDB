@@ -89,7 +89,7 @@ _Avoid_: "prova da identificação", porque ela não diz que o nome está certo.
 
 **Indício**:
 Registro ou testemunho citado que sugere um atributo declarado, mas não o comprova: identificação incerta, nome ambíguo, espécie vinda só da Identificação da coleta, Registro rejeitado, material cultivado de espécie que não é exótica ou testemunho citado sem ocorrência na UF.
-_Avoid_: "evidência", que comprova; e usar para a ocorrência fora do que o catálogo declara.
+_Avoid_: "evidência", que comprova; e usar para a Ocorrência fora do declarado.
 
 **Atributo verificável**:
 Atributo declarado por um Catálogo nacional que as ocorrências podem comprovar: a UF, o bioma e a presença no Brasil. Só ele gera Inconsistência.
@@ -101,6 +101,14 @@ _Avoid_: "não conferido", que é o atributo não verificável ou sem palavra de
 **Inconsistência**:
 Declaração de um Atributo verificável sem nenhuma Evidência.
 _Avoid_: "erro do catálogo", porque a falta de registro não prova ausência.
+
+**Ocorrência fora do declarado**:
+Coleta que valeria como Evidência, em uma UF ou um bioma que o Catálogo nacional não declara para a espécie. Não diz se falta algo no catálogo.
+_Avoid_: "indício", que sugere algo declarado; e "lacuna do catálogo", que afirma a causa.
+
+**Distribuição não declarada**:
+Situação da espécie aceita para a qual o Catálogo nacional não informa nenhuma UF ou nenhum bioma.
+_Avoid_: "Ocorrência fora do declarado", que exige alguma declaração para comparar.
 
 **Fórmula de híbrido**:
 Identificação que cita as duas espécies cruzadas, como `Rhinella crucifer x ornata`. Não é nome de espécie nem erro.

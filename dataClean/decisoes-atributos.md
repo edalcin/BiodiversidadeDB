@@ -130,4 +130,4 @@ Não foi uma pergunta separada. Foi apresentada no resumo final e aprovada pelo 
 | Espécies nessa situação | 2.599 | 1.019 |
 | ↳ com ocorrência na base limpa | 1.285 | 337 |
 
-Outras 3.987 espécies da Flora e 39.588 da Fauna não declaram nem UF nem país. O que fazer com elas é assunto do ticket [Definir como tratar ocorrências fora do declarado](https://github.com/edalcin/BiodiversidadeDB/issues/176).
+Outras 3.987 espécies da Flora e 39.588 da Fauna não declaram nem UF nem país. Elas formam o grupo [distribuição não declarada](./decisoes-fora-do-declarado.md#3-espécies-sem-nenhuma-uf-declarada).

@@ -65,7 +65,9 @@ Falta definir, em outro esforço, como os especialistas registram as decisões e
 
 **Decidido em 2027-01-02:** [em que UF e bioma está cada ocorrência](../dataClean/decisoes-uf-bioma.md). Vale a UF do campo limpo e o mapa de biomas do IBGE de 2019, com margem de 0,1 grau. Sem coordenada, vale o município inteiro em um só bioma. **Pendente:** verificar a licença do mapa de biomas.
 
-Ticket livre: [Definir como tratar ocorrências fora do declarado](https://github.com/edalcin/BiodiversidadeDB/issues/176).
+**Decidido em 2027-01-02:** [como mostrar a ocorrência fora do declarado](../dataClean/decisoes-fora-do-declarado.md). Aparece sem mínimo de coletas e sem causa provável. Espécies sem UF ou bioma declarado formam um grupo próprio.
+
+Tickets livres: [Prototipar o relatório por espécie](https://github.com/edalcin/BiodiversidadeDB/issues/177) e [Definir os dados gerados, o comando e o lugar da etapa no processo](https://github.com/edalcin/BiodiversidadeDB/issues/178).
 
 **Leitura da Flora corrigida no código em 2027-01-01, banco atual ainda não atualizado** ([ticket](https://github.com/edalcin/BiodiversidadeDB/issues/169)). A carga quebrava nas vírgulas o JSON com forma de vida, hábitat e vegetação. Os valores corretos estão em uma cópia das tabelas de táxon, em `G:\temp\perfil-flora\taxon-corrigido.duckdb`. O banco recebe a correção quando a Flora for carregada em uma versão diferente da 393.434: com a mesma versão, a carga ignora a fonte. A leitura do arquivo publicado ainda não foi testada, porque o IPT do JBRJ estava fora do ar.
 
