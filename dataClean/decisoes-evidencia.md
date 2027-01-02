@@ -10,7 +10,7 @@ status: stable
 
 Este documento define **que ocorrência comprova** um atributo que a Flora e Funga do Brasil ou o Catálogo Taxonômico da Fauna do Brasil declara para uma espécie. As decisões foram tomadas pelo responsável em 2027-01-02, no ticket [Definir o que vale como evidência](https://github.com/edalcin/BiodiversidadeDB/issues/173), do [mapa da verificação](https://github.com/edalcin/BiodiversidadeDB/issues/168).
 
-Antes desta regra vem a [ligação entre ocorrência e espécie](./decisoes-ligacao.md). Dois pontos ficam para outros tickets: o que é estar na UF ou no bioma ([#175](https://github.com/edalcin/BiodiversidadeDB/issues/175)) e o que fazer com o texto das etiquetas ([#174](https://github.com/edalcin/BiodiversidadeDB/issues/174)).
+Antes desta regra vem a [ligação entre ocorrência e espécie](./decisoes-ligacao.md). Dois pontos são tratados à parte: o que é estar na UF ou no bioma ([#175](https://github.com/edalcin/BiodiversidadeDB/issues/175)) e o que fazer com o texto das etiquetas ([atributos verificáveis](./decisoes-atributos.md)).
 
 ## A regra
 

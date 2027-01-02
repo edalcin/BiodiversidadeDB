@@ -91,6 +91,17 @@ _Avoid_: "prova da identificação", porque ela não diz que o nome está certo.
 Registro ou testemunho citado que sugere um atributo declarado, mas não o comprova: identificação incerta, nome ambíguo, espécie vinda só da Identificação da coleta, Registro rejeitado, material cultivado de espécie que não é exótica ou testemunho citado sem ocorrência na UF.
 _Avoid_: "evidência", que comprova; e usar para a ocorrência fora do que o catálogo declara.
 
+**Atributo verificável**:
+Atributo declarado por um Catálogo nacional que as ocorrências podem comprovar: a UF, o bioma e a presença no Brasil. Só ele gera Inconsistência.
+
+**Atributo verificável em parte**:
+Atributo declarado sobre o qual um achado é útil, mas a falta dele não diz nada, como a forma de vida e o endemismo.
+_Avoid_: "não conferido", que é o atributo não verificável ou sem palavra de busca aprovada.
+
+**Inconsistência**:
+Declaração de um Atributo verificável sem nenhuma Evidência.
+_Avoid_: "erro do catálogo", porque a falta de registro não prova ausência.
+
 **Fórmula de híbrido**:
 Identificação que cita as duas espécies cruzadas, como `Rhinella crucifer x ornata`. Não é nome de espécie nem erro.
 _Avoid_: "híbrido" isolado, que também pode ter nome próprio, como `Citrus ×limon`.

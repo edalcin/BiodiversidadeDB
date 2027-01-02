@@ -61,7 +61,9 @@ Falta definir, em outro esforço, como os especialistas registram as decisões e
 
 **Decidido em 2027-01-02:** [o que vale como evidência](../dataClean/decisoes-evidencia.md). Uma coleta da base limpa basta. Rejeitado, cultivado de espécie não exótica e testemunho citado sem ocorrência na UF são só indício.
 
-Tickets livres: [Classificar os atributos por verificabilidade](https://github.com/edalcin/BiodiversidadeDB/issues/174), [Definir as regras de UF e bioma](https://github.com/edalcin/BiodiversidadeDB/issues/175) e [Definir como tratar ocorrências fora do declarado](https://github.com/edalcin/BiodiversidadeDB/issues/176).
+**Decidido em 2027-01-02:** [quais atributos são verificáveis](../dataClean/decisoes-atributos.md). UF, bioma e presença no Brasil geram inconsistência. Forma de vida, hábitat, vegetação, endemismo e testemunhos só mostram o que foi achado. Origem, outros países e nomes populares não são conferidos.
+
+Tickets livres: [Definir as regras de UF e bioma](https://github.com/edalcin/BiodiversidadeDB/issues/175) e [Definir como tratar ocorrências fora do declarado](https://github.com/edalcin/BiodiversidadeDB/issues/176).
 
 **Leitura da Flora corrigida no código em 2027-01-01, banco atual ainda não atualizado** ([ticket](https://github.com/edalcin/BiodiversidadeDB/issues/169)). A carga quebrava nas vírgulas o JSON com forma de vida, hábitat e vegetação. Os valores corretos estão em uma cópia das tabelas de táxon, em `G:\temp\perfil-flora\taxon-corrigido.duckdb`. O banco recebe a correção quando a Flora for carregada em uma versão diferente da 393.434: com a mesma versão, a carga ignora a fonte. A leitura do arquivo publicado ainda não foi testada, porque o IPT do JBRJ estava fora do ar.
 
