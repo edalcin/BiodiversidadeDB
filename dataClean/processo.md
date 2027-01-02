@@ -1429,6 +1429,7 @@ flowchart TD
     CON -.-> AMO
     CON -.-> CUR["dataclean relatorio-curador"]
     ROT -.-> CAT["dataclean relatorio-catalogo<br/>usa a base da Taxonomy"]
+    CON -.-> EVI["dataclean evidencias<br/>usa as bases finais"]
 ```
 
 | Subcomando | O que faz | Alvo | `-dry-run` | Exige `WEB_DIR` |
@@ -1441,6 +1442,7 @@ flowchart TD
 | `aceitar` | Conclui uma rodada parada, sem processar de novo | `taxonomy`, `space`, `time`, `consolidar` ou `-todos` | não | sim |
 | `relatorio-curador` | Relatório para os curadores | conjuntos de dados ou `-todos` | não | sim |
 | `relatorio-catalogo` | Relatórios para a Flora e a Fauna | não tem | não | sim |
+| `evidencias` | [Verificação de evidências](./evidencias.md) das bases taxonômicas | não tem | sim | sim |
 
 Todos aceitam `-config`, `-log-level` e `-version`. Compilação: `go build -o bin/dataclean ./dataClean`.
 
@@ -1454,7 +1456,7 @@ Vêm do mesmo `.env` da carga.
 | `CLEAN_DIR` | Bases geradas | pasta da RAW |
 | `REF_DIR` | Dados de referência, fora do git | `./dados-de-referencia` |
 | `REF_COPY_DIR` | Cópia privada no servidor, opcional | vazio |
-| `WEB_DIR` | Pasta do servidor web, com as subpastas `rodadas/`, `curadores/` e `catalogo/` | vazio |
+| `WEB_DIR` | Pasta do servidor web, com as subpastas `rodadas/`, `curadores/`, `catalogo/` e `evidencias/` | vazio |
 
 Os arquivos versionados são lidos do disco, na pasta `dataClean/`: o manifesto `referencias.csv`, as listas, `faixas.csv` e a validação. Uma edição vale na próxima rodada, sem recompilar.
 

@@ -51,7 +51,7 @@ flowchart TD
 
 O relatório mostra também o número de coletas e o ano da mais recente. O indício só aparece quando a declaração não tem evidência.
 
-**Espécie exótica** é a de origem `Exótica` na Flora e `introduced` na Fauna. As outras origens, como `uncertain` ou vazia, seguem a regra da nativa.
+**Espécie exótica** é a de origem `Exótica` na Flora e `introduced` na Fauna. As outras origens, como `uncertain` ou vazia, seguem a regra da nativa. Se a espécie e a infraespécie têm origens diferentes, como em 34 espécies, vale a do táxon que fez a declaração. Fora do declarado, vale a da espécie ou, sem ela, a da infraespécie ([dedução aprovada na especificação](https://github.com/edalcin/BiodiversidadeDB/issues/179)).
 
 ## Como ler
 

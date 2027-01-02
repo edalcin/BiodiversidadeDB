@@ -80,7 +80,7 @@ flowchart TD
 
 **Motivo.** Nenhuma coleta no Brasil comprova o endemismo, mas uma no exterior pode contrariá-lo. Ela também pode ser identificação errada, cultivo ou país trocado. Além disso, vem da base de rejeitados, que não comprova nada.
 
-**Consequências.** Essas coletas têm seção própria no relatório. Não são indício, porque não apoiam a declaração. A ausência delas também não diz nada: a base reúne coletas feitas no Brasil, e as estrangeiras são parciais.
+**Consequências.** Quando só a infraespécie é declarada endêmica, como em 393 espécies, entram só as coletas estrangeiras identificadas como essa infraespécie ([dedução aprovada na especificação](https://github.com/edalcin/BiodiversidadeDB/issues/179)). Essas coletas têm seção própria no relatório. Não são indício, porque não apoiam a declaração. A ausência delas também não diz nada: a base reúne coletas feitas no Brasil, e as estrangeiras são parciais.
 
 ## 3. Origem, outros países e nomes populares
 
@@ -123,7 +123,7 @@ flowchart TD
 
 Não foi uma pergunta separada. Foi apresentada no resumo final e aprovada pelo responsável.
 
-**Presença no Brasil:** a espécie que declara o Brasil, mas nenhuma UF, é comprovada por qualquer coleta da base limpa.
+**Presença no Brasil:** a espécie que declara o Brasil, mas nenhuma UF, é comprovada por qualquer coleta da base limpa que [valha como evidência](./decisoes-evidencia.md#a-regra). Assim, a cultivada de espécie não exótica é só indício, o que atinge 5 espécies da Flora ([dedução aprovada na especificação](https://github.com/edalcin/BiodiversidadeDB/issues/179)).
 
 | | Flora | Fauna |
 | --- | ---: | ---: |

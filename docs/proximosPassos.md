@@ -53,7 +53,7 @@ Falta definir, em outro esforço, como os especialistas registram as decisões e
 
 ## Verificação de evidências das bases taxonômicas
 
-Última etapa de qualidade, em fase de decisão desde 2027-01-01: conferir se cada atributo que a Flora e Funga e o Catálogo da Fauna declaram para uma espécie tem ao menos uma ocorrência que o comprove, com relatório de inconsistências por espécie. As decisões ficam no [mapa da verificação](https://github.com/edalcin/BiodiversidadeDB/issues/168), com 11 tickets.
+Última etapa de qualidade, **especificada e aprovada em 2027-01-02, ainda não implementada**: a [especificação](../dataClean/evidencias.md) reúne regras, exemplos, dados gerados, página e comando. O objetivo é conferir se cada atributo que a Flora e Funga e o Catálogo da Fauna declaram para uma espécie tem ao menos uma ocorrência que o comprove, com relatório de inconsistências por espécie. As decisões ficaram no [mapa da verificação](https://github.com/edalcin/BiodiversidadeDB/issues/168), com 11 tickets, todos fechados.
 
 **Decidido em 2027-01-02:** [como a ocorrência é ligada à espécie](../dataClean/decisoes-ligacao.md). A unidade é a espécie com nome aceito (Flora) ou válido (Fauna), com as infraespécies reunidas. Identificação incerta e nome ambíguo entre espécies são só indício.
 
@@ -71,9 +71,13 @@ Falta definir, em outro esforço, como os especialistas registram as decisões e
 
 **Decidido em 2027-01-02:** [os dados e o comando da verificação](../dataClean/decisoes-dados-evidencias.md). `dataclean evidencias`, opcional, lê a base limpa e a de rejeitados, grava `biodiversidade.evidence.duckdb` e publica a página.
 
-Ticket livre, o último: [Redigir a especificação da verificação de evidências e submetê-la à aprovação](https://github.com/edalcin/BiodiversidadeDB/issues/179).
+**Antes de implementar:**
 
-Pendência: verificar a licença do mapa de biomas do IBGE de 2019 antes de incluí-lo no manifesto.
+- implementar a limpeza, porque a verificação lê as bases geradas por `consolidar`;
+- verificar a licença do mapa de biomas do IBGE de 2019, para incluí-lo no manifesto;
+- revisar a lista de palavras de cultivo, forma de vida, hábitat e vegetação.
+
+**Ainda sem decisão:** como as equipes da Flora e da Fauna recebem o relatório, como explicar a baixa cobertura da Fauna e como mostrar caso a caso o que mudou entre rodadas.
 
 **Leitura da Flora corrigida no código em 2027-01-01, banco atual ainda não atualizado** ([ticket](https://github.com/edalcin/BiodiversidadeDB/issues/169)). A carga quebrava nas vírgulas o JSON com forma de vida, hábitat e vegetação. Os valores corretos estão em uma cópia das tabelas de táxon, em `G:\temp\perfil-flora\taxon-corrigido.duckdb`. O banco recebe a correção quando a Flora for carregada em uma versão diferente da 393.434: com a mesma versão, a carga ignora a fonte. A leitura do arquivo publicado ainda não foi testada, porque o IPT do JBRJ estava fora do ar.
 

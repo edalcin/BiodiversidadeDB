@@ -10,6 +10,7 @@ status: stable
 Especificação, aprovada pelo responsável em 2027-01-01, das rotinas que vão testar, corrigir e classificar as ocorrências depois da carga. Nada foi implementado no programa. Uma prévia da base limpa, feita com código descartável, aparece no [dashboard](https://web.dalc.in/BiodiversidadeDB/); o que ela revelou está em [Próximos passos](../docs/proximosPassos.md#prévia-da-base-limpa). As decisões ficam nos tickets do [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137).
 
 - [Processo](./processo.md) - Diagramas do fluxo, onde fica cada teste, o destino de cada registro, as regras das rotinas Taxonomy, Space e Time, as coletas numeradas, o seu identificador, a propagação entre duplicatas, os testes da consolidação, os níveis de qualidade, as bases geradas, a curadoria dos rejeitados, o relatório de rodada, o relatório para o curador, o relatório para o catálogo, a validação das regras e os comandos.
+- [Verificação de evidências](./evidencias.md) - Especificação, aprovada pelo responsável em 2027-01-02, da etapa que confere se as ocorrências comprovam o que a Flora e a Fauna declaram: regras, exemplos resolvidos, dados gerados, página e comando.
 - [Decisões da rotina Taxonomy](./decisoes-taxonomy.md) - Evidência, alternativas recusadas, motivo e consequências de cada decisão.
 - [Decisões sobre o nome reconhecido](./decisoes-nome-reconhecido.md) - O mesmo, para o que conta como nome reconhecido pelo Catalogue of Life e as variantes de grafia aceitas.
 - [Decisões sobre a separação entre nome e autoria](./decisoes-nome-autoria.md) - O mesmo, para a leitura do nome, a fórmula de híbrido e o destino da autoria.
@@ -29,7 +30,7 @@ Especificação, aprovada pelo responsável em 2027-01-01, das rotinas que vão 
 - [Decisões sobre os dados de referência](./decisoes-dados-de-referencia.md) - O mesmo, para onde ficam a lista de nomes e os dados geográficos, e como a versão é fixada e registrada.
 - [Decisões sobre a validação das regras](./decisoes-validacao.md) - O mesmo, para os casos de teste, a amostra conferida pelo responsável e a parada da rodada.
 - [Decisões sobre comandos e configuração](./decisoes-comandos.md) - O mesmo, para o programa, os subcomandos, os caminhos, a simulação e os códigos de saída.
-- [Decisões sobre a ligação entre ocorrência e espécie](./decisoes-ligacao.md) - O mesmo, para quando uma ocorrência conta para uma espécie na [verificação de evidências](https://github.com/edalcin/BiodiversidadeDB/issues/168), etapa ainda em definição.
+- [Decisões sobre a ligação entre ocorrência e espécie](./decisoes-ligacao.md) - O mesmo, para quando uma ocorrência conta para uma espécie na [verificação de evidências](./evidencias.md).
 - [Decisões sobre o que vale como evidência](./decisoes-evidencia.md) - O mesmo, para que ocorrência comprova um atributo declarado e o que é só indício.
 - [Decisões sobre os atributos verificáveis](./decisoes-atributos.md) - O mesmo, para quais atributos da Flora e da Fauna as ocorrências podem comprovar e o que o relatório mostra de cada um.
 - [Decisões sobre UF e bioma](./decisoes-uf-bioma.md) - O mesmo, para como se decide que uma ocorrência está na UF ou no bioma declarado.
