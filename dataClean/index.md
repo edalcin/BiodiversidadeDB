@@ -9,6 +9,8 @@ status: stable
 
 Especificação, aprovada pelo responsável em 2027-01-01, das rotinas que vão testar, corrigir e classificar as ocorrências depois da carga. Nada foi implementado no programa. Uma prévia da base limpa, feita com código descartável, aparece no [dashboard](https://web.dalc.in/BiodiversidadeDB/); o que ela revelou está em [Próximos passos](../docs/proximosPassos.md#prévia-da-base-limpa). As decisões ficam nos tickets do [mapa do processo](https://github.com/edalcin/BiodiversidadeDB/issues/137).
 
+**Em revisão desde 2027-01-02:** os resultados passam a sair do repositório, pelo GitHub Pages ([ADR 0008](../docs/adr/0008-resultados-no-github-pages.md)). O que estes documentos dizem sobre publicar no servidor web e sobre `WEB_DIR` vale até a decisão do [ticket 192](https://github.com/edalcin/BiodiversidadeDB/issues/192).
+
 - [Processo](./processo.md) - Diagramas do fluxo, onde fica cada teste, o destino de cada registro, as regras das rotinas Taxonomy, Space e Time, as coletas numeradas, o seu identificador, a propagação entre duplicatas, os testes da consolidação, os níveis de qualidade, as bases geradas, a curadoria dos rejeitados, o relatório de rodada, o relatório para o curador, o relatório para o catálogo, a validação das regras e os comandos.
 - [Verificação de evidências](./evidencias.md) - Especificação, aprovada pelo responsável em 2027-01-02, da etapa que confere se as ocorrências comprovam o que a Flora e a Fauna declaram: regras, exemplos resolvidos, dados gerados, página e comando.
 - [Decisões da rotina Taxonomy](./decisoes-taxonomy.md) - Evidência, alternativas recusadas, motivo e consequências de cada decisão.

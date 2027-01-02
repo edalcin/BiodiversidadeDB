@@ -32,7 +32,9 @@ Ao mudar o comportamento do programa, atualize esses documentos no mesmo commit.
 ├── docs/arquitetura.md      # Diagramas C4 e fluxo da carga
 ├── docs/banco-de-dados.md   # Tabelas, chaves e consultas
 ├── docs/imagens/            # Telas do README (claro e escuro)
+├── docs/edicao-anual.md     # Conteúdo da edição anual dos relatórios
 ├── recursos/icone.svg       # Ícone do projeto
+├── referencias/             # PDFs de terceiros (IBGE, bdc); fora de docs/, que será o site
 ├── CONTEXT.md                 # Glossário de domínio
 └── go.mod / go.sum
 ```
@@ -87,7 +89,7 @@ IPT_SOURCES_CSV=./ipt_sources.csv
 
 ## Arquitetura — Posição atual
 
-Este repositório é de propósito único: baixar, harmonizar e gravar dados de espécies e ocorrências num único arquivo DuckDB. As páginas de visualização e os futuros relatórios de rodada ficam só no servidor web (`S:\appsdata\web.dalc.in\BiodiversidadeDB`, <https://web.dalc.in/BiodiversidadeDB/>), nunca neste repositório, nem os programas que geram os dados delas. Não há mais suite multi-contexto (Curadoria/Enriquecimento/Apresentação foram removidos do escopo).
+Este repositório é de propósito único: baixar, harmonizar e gravar dados de espécies e ocorrências num único arquivo DuckDB. As páginas de visualização e os futuros relatórios de rodada ficam só no servidor web (`S:\appsdata\web.dalc.in\BiodiversidadeDB`, <https://web.dalc.in/BiodiversidadeDB/>), nunca neste repositório, nem os programas que geram os dados delas. **Em transição:** a [ADR 0008](docs/adr/0008-resultados-no-github-pages.md) decidiu publicar uma edição anual pelo GitHub Pages, em `docs/<ano>/`. Até a revisão no [ticket 192](https://github.com/edalcin/BiodiversidadeDB/issues/192), a regra acima vale para as páginas atuais, e nenhuma página entra em `docs/`, nem protótipo. Não há mais suite multi-contexto (Curadoria/Enriquecimento/Apresentação foram removidos do escopo).
 
 Ver `docs/arquitetura.md` para os diagramas C4. Ver `docs/adr/` para as decisões de arquitetura (DuckDB, script único, esquema fixo, tabelas de extensão).
 

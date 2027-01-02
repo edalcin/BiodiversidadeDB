@@ -117,14 +117,16 @@ Entram só coleções formadas principalmente por espécimes preservados (`PRESE
 
 Grafias de país e estado ficam como cada coleção as publicou. A lista completa está em [Harmonizações](docs/harmonizacoes-darwin-core.md).
 
-## Em preparação: limpeza e retorno às coleções
+## Em preparação: limpeza, evidências e edição anual
 
-Estas etapas já estão especificadas, mas **não existem no programa**. O [dashboard](https://web.dalc.in/BiodiversidadeDB/) mostra uma prévia da limpeza, feita com código de teste:
+Estas etapas **ainda não existem no programa**. As três primeiras já estão especificadas; a edição anual está em planejamento. O [dashboard](https://web.dalc.in/BiodiversidadeDB/) mostra uma prévia da limpeza, feita com código de teste:
 
 - **Limpeza das ocorrências:** rotinas que testam e corrigem nomes, locais e datas, sem alterar a base original. Amostras da mesma coleta guardadas em herbários diferentes ajudam a completar e corrigir umas às outras.
 - **Relatório para os curadores:** um comando separado e opcional vai gerar, para cada coleção brasileira, um relatório com o que deveria ser corrigido ou acrescentado nos dados da sua coleção. O objetivo é que a correção seja feita na fonte e chegue a todos que usam esses dados.
+- **Verificação de evidências:** confere se há material em coleção que comprove o que a Flora e Funga do Brasil e o Catálogo da Fauna declaram para cada espécie.
+- **Edição anual dos relatórios:** páginas e um PDF por ano, publicados a partir deste repositório, com comparativo entre os anos. A primeira analisará os dados até 2026.
 
-Acompanhe na [especificação da limpeza](dataClean/index.md) e no [relatório para o curador](dataClean/processo.md#o-relatório-para-o-curador).
+Acompanhe na [especificação da limpeza](dataClean/index.md) no [relatório para o curador](dataClean/processo.md#o-relatório-para-o-curador), na [verificação de evidências](dataClean/evidencias.md) e na [edição anual](docs/edicao-anual.md).
 
 ## Instalar e executar
 
@@ -241,6 +243,7 @@ go vet ./...
 - [Harmonizações](docs/harmonizacoes-darwin-core.md): o que muda em cada registro.
 - [Arquitetura](docs/arquitetura.md): diagramas, etapas e falhas.
 - [Decisões de arquitetura](docs/adr/index.md): os motivos das escolhas.
+- [Edição anual dos relatórios](docs/edicao-anual.md): o que a edição vai conter, ainda em planejamento.
 - [Limpeza das ocorrências](dataClean/index.md): especificação aprovada, ainda sem código, e problemas medidos na base.
 - [Glossário](CONTEXT.md): termos do projeto.
 - [Próximos passos](docs/proximosPassos.md): estado atual e pendências.

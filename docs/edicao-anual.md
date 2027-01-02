@@ -127,6 +127,15 @@ Uma página na introdução do PDF, com texto curto e linha do tempo. No site, a
 
 As datas vêm da [pesquisa sobre a história do projeto](./divulgacao/202622gtRepositorios/pesquisa/historico.md) e dos [próximos passos](./proximosPassos.md). O texto cita a participação de Henrique Pinheiro, creditado como autor no [README](../README.md#autores-e-licença).
 
+## DOI
+
+**Decidido pelo responsável em 2027-01-02:** depois de finalizar e publicar os relatórios da edição 2026, ele cria uma Release no GitHub, e o Zenodo gera o DOI.
+
+O repositório já está ligado ao Zenodo. O [registro da versão 7.0](https://doi.org/10.5281/zenodo.25767002), consultado em 2027-01-02, mostra o que precisa ser resolvido antes dessa Release, no [ticket de autoria e DOI](https://github.com/edalcin/BiodiversidadeDB/issues/186):
+
+- **Arquivos:** o registro guarda só o código do repositório compactado. Falta confirmar se arquivos anexados à Release, como o PDF e o pacote de dados, entram no registro. Se não entrarem, o PDF precisa estar também no repositório ou ser enviado ao Zenodo à parte.
+- **Autores:** o registro traz Henrique Pinheiro em primeiro lugar e Eduardo Dalcin em segundo. O repositório não tem `CITATION.cff` nem `.zenodo.json`, que permitem definir autores, título e licença.
+
 ## Alternativas recusadas
 
 | Decisão | Recusada | Motivo |
@@ -141,7 +150,7 @@ As datas vêm da [pesquisa sobre a história do projeto](./divulgacao/202622gtRe
 
 ## O que falta decidir
 
-- [Autoria, licença, forma de citar e DOI](https://github.com/edalcin/BiodiversidadeDB/issues/186)
+- [Autoria, licença, forma de citar e o que entra no registro do DOI](https://github.com/edalcin/BiodiversidadeDB/issues/186)
 - [Como explicar as diferenças em relação ao IBGE](https://github.com/edalcin/BiodiversidadeDB/issues/189)
 - [O que entra nos anexos por espécie, por coleção e de regras](https://github.com/edalcin/BiodiversidadeDB/issues/190)
 - [O comparativo entre anos](https://github.com/edalcin/BiodiversidadeDB/issues/191)

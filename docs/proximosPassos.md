@@ -18,11 +18,18 @@ Atualizado em 2027-01-02.
 - **Números:** só os do programa definitivo. A edição espera a implementação da limpeza e da verificação de evidências; a prévia serve apenas para protótipos, que não são publicados.
 - **Decidido em 2027-01-02:** [onde e com que ferramentas publicar](./adr/0008-resultados-no-github-pages.md). GitHub Pages pela pasta `docs/`, PDF com Pandoc e Typst, páginas de leitura do mesmo Markdown. O Pages ainda não foi ativado.
 - **Decidido em 2027-01-02:** [relatórios da edição e estrutura do PDF](./edicao-anual.md). Cinco relatórios, cada um com resumo executivo de uma página, e cinco anexos. O capítulo 5 explica a reunião das coletas pelo `gatheringID`, com estatísticas.
+- **DOI, decidido em 2027-01-02:** com a edição 2026 finalizada e publicada, o responsável cria uma Release, e o Zenodo gera o DOI. Antes, falta definir os autores e os arquivos do registro ([detalhe](./edicao-anual.md#doi)).
 - **A especificar:** as contagens do relatório de lacunas e do relatório estatístico do `gatheringID`.
 - **Pesquisas prontas:** [onde publicar](https://github.com/edalcin/BiodiversidadeDB/issues/183), [relatórios do IBGE](https://github.com/edalcin/BiodiversidadeDB/issues/184) e [ferramentas](https://github.com/edalcin/BiodiversidadeDB/issues/185).
 - **Falta decidir:** [autoria, licença, citação e DOI](https://github.com/edalcin/BiodiversidadeDB/issues/186); [diferenças em relação ao IBGE](https://github.com/edalcin/BiodiversidadeDB/issues/189); [anexos](https://github.com/edalcin/BiodiversidadeDB/issues/190); [comparativo entre anos](https://github.com/edalcin/BiodiversidadeDB/issues/191); e [o que muda nas decisões que dependem do servidor web](https://github.com/edalcin/BiodiversidadeDB/issues/192). Depois vêm os protótipos das [páginas](https://github.com/edalcin/BiodiversidadeDB/issues/193) e do [PDF](https://github.com/edalcin/BiodiversidadeDB/issues/194).
 
-Até a revisão dessas decisões, as páginas atuais continuam no servidor web. Para retomar no Claude Code: `/wayfinder 182`.
+Até a revisão dessas decisões, as páginas atuais continuam no servidor web.
+
+**Como continuar:** no Claude Code, `/wayfinder 182`. O próximo ticket recomendado é o dos [anexos](https://github.com/edalcin/BiodiversidadeDB/issues/190), o único que ainda bloqueia o protótipo do PDF.
+
+**Arquivos locais a manter:** `G:\temp\pesquisa-185` (3,9 GB) tem o Typst portátil, os filtros e o modelo de teste, que servem ao protótipo do PDF. `G:\temp\prototipo-evidencias` e `G:\temp\evidencias` servem ao protótipo das páginas.
+
+**Dois esforços em paralelo:** o mapa da edição define a apresentação. A implementação do `dataclean`, que gera os números definitivos, ainda não tem tickets.
 
 ## Limpeza e qualificação das ocorrências
 
@@ -98,7 +105,7 @@ A pesquisa [Levantar o que cada atributo declarado significa e como outros proje
 
 ## Páginas de visualização
 
-As páginas ficam só no servidor web, em <https://web.dalc.in/BiodiversidadeDB/>. O repositório não guarda páginas nem geradores (decisão de 2026-12-31; a pasta `dataVis/` foi removida e segue no histórico do git).
+**Em transição** para o GitHub Pages ([ADR 0008](./adr/0008-resultados-no-github-pages.md)). Por enquanto, as páginas ficam só no servidor web, em <https://web.dalc.in/BiodiversidadeDB/>. O repositório não guarda páginas nem geradores (decisão de 2026-12-31; a pasta `dataVis/` foi removida e segue no histórico do git).
 
 - `index.html`: dashboard da base limpa, com dados, estatísticas e mapas. Mostra uma **prévia**, gerada em 2026-12-31 com código descartável, fora do repositório. Os números mudam na versão final.
 - `resumo.html`: resumo da base original, com a carga de 2026-12-29.
