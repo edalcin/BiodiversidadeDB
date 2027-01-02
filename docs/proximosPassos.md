@@ -59,7 +59,9 @@ Falta definir, em outro esforço, como os especialistas registram as decisões e
 
 **Medido em 2027-01-02:** [quanto as ocorrências comprovam](../dataClean/pesquisa/medicao-das-evidencias.md). Na UF, 85% das declarações da Flora e 31% das da Fauna; no bioma, 81% das da Flora.
 
-Tickets livres: [Definir o que vale como evidência](https://github.com/edalcin/BiodiversidadeDB/issues/173) e [Classificar os atributos por verificabilidade](https://github.com/edalcin/BiodiversidadeDB/issues/174).
+**Decidido em 2027-01-02:** [o que vale como evidência](../dataClean/decisoes-evidencia.md). Uma coleta da base limpa basta. Rejeitado, cultivado de espécie não exótica e testemunho citado sem ocorrência na UF são só indício.
+
+Tickets livres: [Classificar os atributos por verificabilidade](https://github.com/edalcin/BiodiversidadeDB/issues/174), [Definir as regras de UF e bioma](https://github.com/edalcin/BiodiversidadeDB/issues/175) e [Definir como tratar ocorrências fora do declarado](https://github.com/edalcin/BiodiversidadeDB/issues/176).
 
 **Leitura da Flora corrigida no código em 2027-01-01, banco atual ainda não atualizado** ([ticket](https://github.com/edalcin/BiodiversidadeDB/issues/169)). A carga quebrava nas vírgulas o JSON com forma de vida, hábitat e vegetação. Os valores corretos estão em uma cópia das tabelas de táxon, em `G:\temp\perfil-flora\taxon-corrigido.duckdb`. O banco recebe a correção quando a Flora for carregada em uma versão diferente da 393.434: com a mesma versão, a carga ignora a fonte. A leitura do arquivo publicado ainda não foi testada, porque o IPT do JBRJ estava fora do ar.
 

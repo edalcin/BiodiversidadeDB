@@ -30,6 +30,7 @@ Especificação, aprovada pelo responsável em 2027-01-01, das rotinas que vão 
 - [Decisões sobre a validação das regras](./decisoes-validacao.md) - O mesmo, para os casos de teste, a amostra conferida pelo responsável e a parada da rodada.
 - [Decisões sobre comandos e configuração](./decisoes-comandos.md) - O mesmo, para o programa, os subcomandos, os caminhos, a simulação e os códigos de saída.
 - [Decisões sobre a ligação entre ocorrência e espécie](./decisoes-ligacao.md) - O mesmo, para quando uma ocorrência conta para uma espécie na [verificação de evidências](https://github.com/edalcin/BiodiversidadeDB/issues/168), etapa ainda em definição.
+- [Decisões sobre o que vale como evidência](./decisoes-evidencia.md) - O mesmo, para que ocorrência comprova um atributo declarado e o que é só indício.
 - [Glossário](./CONTEXT.md) - Base RAW, rotina de limpeza, coleta numerada, duplicata de herbário, registro incompleto, registro rejeitado e registro fora de escopo.
 - [ADR 0001: rastro das alterações em dois níveis](./adr/0001-rastro-em-dois-niveis.md) - Correções por ocorrência, padronizações em resumo.
 - [ADR 0002: GBIF só como diagnóstico dos nomes](./adr/0002-gbif-so-como-diagnostico.md) - Os catálogos nacionais definem o nome aceito.

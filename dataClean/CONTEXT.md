@@ -83,8 +83,12 @@ Nome publicado só com o epíteto, da espécie ou da subespécie, e o gênero em
 **Identificação incerta**:
 Identificação que o taxonomista qualificou com `cf.`, `aff.`, `gr.` ou `?`. Vale só até gênero e não é erro.
 
+**Evidência**:
+Coleta da Base limpa, ligada à espécie, que comprova um atributo declarado por um Catálogo nacional. Uma basta.
+_Avoid_: "prova da identificação", porque ela não diz que o nome está certo.
+
 **Indício**:
-Ocorrência que sugere a presença de uma espécie, mas não a comprova, porque a identificação é incerta, o nome é ambíguo ou a espécie vem só da Identificação da coleta.
+Registro ou testemunho citado que sugere um atributo declarado, mas não o comprova: identificação incerta, nome ambíguo, espécie vinda só da Identificação da coleta, Registro rejeitado, material cultivado de espécie que não é exótica ou testemunho citado sem ocorrência na UF.
 _Avoid_: "evidência", que comprova; e usar para a ocorrência fora do que o catálogo declara.
 
 **Fórmula de híbrido**:

@@ -10,7 +10,7 @@ status: stable
 
 A verificação de evidências confere se as ocorrências comprovam o que a Flora e Funga do Brasil e o Catálogo Taxonômico da Fauna do Brasil declaram para cada espécie. Este documento define **quais táxons são avaliados** e **quando uma ocorrência conta para uma espécie**. As decisões foram tomadas pelo responsável em 2027-01-02, no ticket [Definir como a ocorrência é ligada à espécie](https://github.com/edalcin/BiodiversidadeDB/issues/171), do [mapa da verificação](https://github.com/edalcin/BiodiversidadeDB/issues/168).
 
-Ser ligada à espécie não basta: o que a ocorrência precisa ter para valer como evidência será definido no ticket [Definir o que vale como evidência](https://github.com/edalcin/BiodiversidadeDB/issues/173).
+Ser ligada à espécie não basta: o que a ocorrência precisa ter para valer como evidência está em [Decisões sobre o que vale como evidência](./decisoes-evidencia.md).
 
 ## A regra
 
